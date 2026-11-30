@@ -442,14 +442,14 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   pointer-events: none;
 }
 
-/* ⚰️ ENTERRÉ — 5 défaites d'affilée : gris pierre tombale, pulsation lente et sans lueur criarde */
+/* ⚰️ ENTERRÉ — 5 défaites d'affilée : blanc os, halo large qui bat à 2 s (aussi marqué que Maudit) */
 @keyframes doomed-pulse {
-  0%,100% { box-shadow: 0 0 5px 1px #4b5563, 0 0 14px 3px #1f2937, 0 0 24px 5px #4b556344; border-color: #6b7280; }
-  50%      { box-shadow: 0 0 8px 2px #9ca3af, 0 0 18px 4px #4b5563, 0 0 28px 6px #9ca3af33; border-color: #d1d5db; }
+  0%,100% { box-shadow: 0 0 8px 3px #9ca3af, 0 0 20px 6px #374151, 0 0 34px 10px #9ca3af55; border-color: #9ca3af; }
+  50%      { box-shadow: 0 0 14px 5px #f9fafb, 0 0 28px 9px #9ca3af, 0 0 44px 14px #f9fafb55; border-color: #f9fafb; }
 }
 .badge-doomed .card {
-  border-color: #6b7280 !important;
-  animation: doomed-pulse 3s ease-in-out infinite, curse-flicker 5s ease-in-out infinite;
+  border-color: #e5e7eb !important;
+  animation: doomed-pulse 2s ease-in-out infinite, curse-flicker 4s ease-in-out infinite;
   overflow: visible !important;
 }
 
@@ -8418,7 +8418,7 @@ function injectTrophies() {
       if(badge.cls==='badge-fire')       lbl.style.color='#ffa04a';
       if(badge.cls==='badge-invincible') lbl.style.color='#FFE49B';
       if(badge.cls==='badge-curse')      lbl.style.color='#b44fff';
-      if(badge.cls==='badge-doomed')     lbl.style.color='#d1d5db';
+      if(badge.cls==='badge-doomed')     lbl.style.color='#f9fafb';
       if(badge.cls==='badge-up')         lbl.style.color='#4ade80';
       if(badge.cls==='badge-down')       lbl.style.color='#ef4444';
       if(badge.cls==='badge-newcomer')   lbl.style.color='#00e5ff';
