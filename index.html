@@ -442,14 +442,19 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   pointer-events: none;
 }
 
-/* ⚰️ ENTERRÉ — 5 défaites d'affilée : blanc os, halo large qui bat à 2 s (aussi marqué que Maudit) */
+/* ⚰️ ENTERRÉ — 5 défaites d'affilée : ça pue la mort. Halo noir, liseré vert-de-gris moisi,
+   joueur décoloré (grayscale), souffle lent et sursauts de néon qui meurt. */
 @keyframes doomed-pulse {
-  0%,100% { box-shadow: 0 0 8px 3px #9ca3af, 0 0 20px 6px #374151, 0 0 34px 10px #9ca3af55; border-color: #9ca3af; }
-  50%      { box-shadow: 0 0 14px 5px #f9fafb, 0 0 28px 9px #9ca3af, 0 0 44px 14px #f9fafb55; border-color: #f9fafb; }
+  0%,100% { box-shadow: 0 0 0 2px #0b0f0a, 0 0 12px 4px #000, 0 0 30px 10px #1a2414cc; border-color: #4a5a3c; }
+  50%      { box-shadow: 0 0 0 2px #0b0f0a, 0 0 18px 7px #000, 0 0 40px 14px #5c7a3acc; border-color: #8aa06a; }
+}
+@keyframes doomed-flicker {
+  0%,100% { opacity: 1; } 8% { opacity: .35; } 10% { opacity: 1; } 48% { opacity: 1; } 50% { opacity: .5; } 52% { opacity: 1; } 90% { opacity: .7; } 92% { opacity: 1; }
 }
 .badge-doomed .card {
-  border-color: #e5e7eb !important;
-  animation: doomed-pulse 2s ease-in-out infinite, curse-flicker 4s ease-in-out infinite;
+  border-color: #4a5a3c !important;
+  filter: grayscale(.85) brightness(.75) contrast(1.1);
+  animation: doomed-pulse 3.5s ease-in-out infinite, doomed-flicker 5s steps(1) infinite;
   overflow: visible !important;
 }
 
@@ -8418,7 +8423,7 @@ function injectTrophies() {
       if(badge.cls==='badge-fire')       lbl.style.color='#ffa04a';
       if(badge.cls==='badge-invincible') lbl.style.color='#FFE49B';
       if(badge.cls==='badge-curse')      lbl.style.color='#b44fff';
-      if(badge.cls==='badge-doomed')     lbl.style.color='#f9fafb';
+      if(badge.cls==='badge-doomed')     lbl.style.color='#a3b87a';
       if(badge.cls==='badge-up')         lbl.style.color='#4ade80';
       if(badge.cls==='badge-down')       lbl.style.color='#ef4444';
       if(badge.cls==='badge-newcomer')   lbl.style.color='#00e5ff';
