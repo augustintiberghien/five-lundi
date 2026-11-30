@@ -442,6 +442,17 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   pointer-events: none;
 }
 
+/* ⚰️ ENTERRÉ — 5 défaites d'affilée : même pulsation que Maudit, vert cimetière */
+@keyframes doomed-pulse {
+  0%,100% { box-shadow: 0 0 6px 2px #3f6b52, 0 0 16px 4px #1f3a2c, 0 0 28px 6px #3f6b5244; border-color: #3f6b52; }
+  50%      { box-shadow: 0 0 10px 3px #9fd0b0, 0 0 22px 6px #3f6b52, 0 0 34px 8px #9fd0b044; border-color: #9fd0b0; }
+}
+.badge-doomed .card {
+  border-color: #3f6b52 !important;
+  animation: doomed-pulse 1.6s ease-in-out infinite, curse-flicker 3s ease-in-out infinite;
+  overflow: visible !important;
+}
+
 /* 📈 EN FORME — contour vert vif qui pulse avec glow fort */
 @keyframes form-up {
   0%,100% {
@@ -8367,6 +8378,9 @@ function getTrophy(name) {
     return {cls:'badge-invincible', label:'🛡 Invincible'};
   if(last3.length === 3 && last3.every(function(r){ return r==='W'; }))
     return {cls:'badge-fire', label:'🔥 En feu'};
+  /* 5 défaites d'affilée (novembre 2026) : le cran au-dessus de Maudit, qui s'arrête à 3. */
+  if(last5.length === 5 && last5.every(function(r){ return r==='L'; }))
+    return {cls:'badge-doomed', label:'⚰️ Enterré'};
   if(last3.length === 3 && last3.every(function(r){ return r==='L'; }))
     return {cls:'badge-curse', label:'💀 Maudit'};
   /* Les series de deux (« En forme » / « En galere ») ne donnent plus de
@@ -8386,7 +8400,7 @@ function injectTrophies() {
   if(!layer) return;
   // Reset tous les badges
   layer.querySelectorAll('.player').forEach(function(playerDiv) {
-    playerDiv.classList.remove('badge-fire','badge-invincible','badge-curse','badge-up','badge-down','badge-newcomer');
+    playerDiv.classList.remove('badge-fire','badge-invincible','badge-curse','badge-doomed','badge-up','badge-down','badge-newcomer');
     var old = playerDiv.querySelector('.badge-label');
     if(old) old.remove();
     playerDiv.querySelectorAll('.fire-layer,.dbz-aura').forEach(function(el){ el.remove(); });
@@ -8404,6 +8418,7 @@ function injectTrophies() {
       if(badge.cls==='badge-fire')       lbl.style.color='#ffa04a';
       if(badge.cls==='badge-invincible') lbl.style.color='#FFE49B';
       if(badge.cls==='badge-curse')      lbl.style.color='#b44fff';
+      if(badge.cls==='badge-doomed')     lbl.style.color='#9fd0b0';
       if(badge.cls==='badge-up')         lbl.style.color='#4ade80';
       if(badge.cls==='badge-down')       lbl.style.color='#ef4444';
       if(badge.cls==='badge-newcomer')   lbl.style.color='#00e5ff';
