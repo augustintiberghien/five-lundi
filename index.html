@@ -377,7 +377,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   animation: ember-glow 2.6s ease-in-out infinite;
 }
 
-/* 🛡️ INVINCIBLE — contour or qui tourne */
+/* 🐐 INVINCIBLE — contour or qui tourne */
 @keyframes gold-glow {
   0%,100% { box-shadow: 0 0 8px 3px #FFE49B, 0 0 22px 6px #ffaa00, 0 0 0 1px #FFE49B; border-color: #FFE49B; }
   50%      { box-shadow: 0 0 14px 5px #FFF0C4, 0 0 32px 10px #FFE49B, 0 0 0 1px #FFF0C4; border-color: #FFF0C4; }
@@ -8375,7 +8375,7 @@ function getTrophy(name) {
   var last5 = results.slice(-5);
 
   if(last5.length === 5 && last5.every(function(r){ return r==='W'; }))
-    return {cls:'badge-invincible', label:'🛡 Invincible'};
+    return {cls:'badge-invincible', label:'🐐 Invincible'};
   if(last3.length === 3 && last3.every(function(r){ return r==='W'; }))
     return {cls:'badge-fire', label:'🔥 En feu'};
   /* 5 défaites d'affilée (novembre 2026) : le cran au-dessus de Maudit, qui s'arrête à 3. */
