@@ -4099,14 +4099,18 @@ function _genBalancedTeams(names10, together) {
 
   // Contrainte exceptionnelle (slot.together) : garder ces joueurs dans la même équipe.
   // Seuls les membres effectivement présents comptent ; à 0 ou 1 présent, pas de contrainte.
-  var grp = (together || []).filter(function(n){ return names10.indexOf(n) !== -1; });
-  if (grp.length < 2) grp = null;
+  // `together` : un groupe (['A','B','C']) ou plusieurs (  [['A','B'],['C','D']]  ), chacun indépendant.
+  var groups = (together || []);
+  if (groups.length && typeof groups[0] === 'string') groups = [groups];
+  groups = groups.map(function(g){ return g.filter(function(n){ return names10.indexOf(n) !== -1; }); })
+                 .filter(function(g){ return g.length >= 2; });
 
   // Collecter toutes les combinaisons C(10,5)
   var allCombos = [];
   function combo(start, chosen) {
     if (chosen.length === 5) {
-      if (grp) {
+      for (var gi = 0; gi < groups.length; gi++) {
+        var grp = groups[gi];
         var gIn = grp.filter(function(n){ return chosen.indexOf(n) !== -1; }).length;
         if (gIn !== 0 && gIn !== grp.length) return; // groupe séparé → split exclu
       }
@@ -4559,7 +4563,7 @@ var INSCRIPTION_SLOTS = [
   { id:'ins_nov_16', label:'Lundi 16 novembre 2026',  open:false },
   { id:'ins_nov_23', label:'Lundi 23 novembre 2026',  open:false },
   { id:'ins_nov_30', label:'Lundi 30 novembre 2026',  open:false },
-  { id:'ins_dec_07', label:'Lundi 7 décembre 2026',   open:true },
+  { id:'ins_dec_07', label:'Lundi 7 décembre 2026',   open:true, together:[['Invité','Landry'],['Michael','Samba']] },
 ];
 var SONDAGE_JUILLET = {
   dates: [
