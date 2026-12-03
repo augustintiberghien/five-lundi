@@ -35,6 +35,16 @@ SB_KEY = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6
           'MjA5MzUzNTI0MH0.UnLqDjHSG4NwDOYmKfBW55uruEQeL6q_cijrddFQDYM')
 
 
+def parse_together(line):
+    """Lit `together:[...]` d'un créneau : un groupe plat ['A','B'] ou plusieurs [['A','B'],['C','D']].
+    Rend toujours une liste de groupes."""
+    m = re.search(r"together:(\[(?:[^\[\]]|\[[^\]]*\])*\])", line)
+    if not m:
+        return []
+    raw = json.loads(m.group(1).replace("'", '"'))
+    return [raw] if raw and isinstance(raw[0], str) else raw
+
+
 def _req(path, method='GET', body=None, extra=None):
     headers = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY}
     if extra:
@@ -71,8 +81,7 @@ def main():
         print('❌ Créneau %s introuvable dans index.html' % args.slot_id)
         sys.exit(1)
     line = m_slot.group(0)
-    m_tog = re.search(r"together:\[([^\]]*)\]", line)
-    together = re.findall(r"'([^']+)'", m_tog.group(1)) if m_tog else []
+    together = parse_together(line)
 
     sid = urllib.parse.quote(args.slot_id)
     regs = json.loads(_req('/rest/v1/registrations?slot_id=eq.%s&order=registered_at.asc'
@@ -91,7 +100,7 @@ def main():
     print('Inscrits  :', ', '.join(names))
     print('Absents   :', ', '.join(sorted(absents)) or '—')
     print('Titulaires:', ', '.join(effective))
-    print('Contrainte together :', ', '.join(together) or '—')
+    print('Contrainte together :', ' | '.join(', '.join(g) for g in together) or '—')
     if len(effective) < 10:
         print('❌ Seulement %d titulaires effectifs — on ne republie pas.' % len(effective))
         sys.exit(1)
@@ -157,8 +166,8 @@ def main():
     _show('APRÈS ', players, note_a, note_b)
     if together:
         white = {p['name'] for p in players if p['teamA']}
-        ok = all((n in white) for n in together) or all((n not in white) for n in together)
-        present = [n for n in together if n in effective]
+        ok = all(all((n in white) for n in g) or all((n not in white) for n in g) for g in together)
+        present = [n for g in together for n in g if n in effective]
         print('   contrainte together respectée : %s (présents : %s)'
               % (ok, ', '.join(present) or '—'))
         if not ok:

@@ -113,6 +113,16 @@ if len(effective) < 10:
     sys.exit(0)
 
 
+def parse_together(line):
+    """Lit `together:[...]` d'un créneau : un groupe plat ['A','B'] ou plusieurs [['A','B'],['C','D']].
+    Rend toujours une liste de groupes."""
+    m = re.search(r"together:(\[(?:[^\[\]]|\[[^\]]*\])*\])", line)
+    if not m:
+        return []
+    raw = json.loads(m.group(1).replace("'", '"'))
+    return [raw] if raw and isinstance(raw[0], str) else raw
+
+
 def generate_compo(html, roster, together):
     """Rejoue l'algo d'équilibrage du site (fonctions extraites de index.html) via node."""
     import subprocess
@@ -165,10 +175,9 @@ note_a, note_b = row.get('note_a'), row.get('note_b')
 
 if {p['name'] for p in players} != set(effective):
     print('Compo publiée absente ou périmée — régénération avec l\'algo du site')
-    m_tog = re.search(r"together:\[([^\]]*)\]", today_slot['line'])
-    together = re.findall(r"'([^']+)'", m_tog.group(1)) if m_tog else []
+    together = parse_together(today_slot['line'])
     if together:
-        print('Contrainte together :', ', '.join(together))
+        print('Contrainte together :', ' | '.join(', '.join(g) for g in together))
     gen = generate_compo(content, effective, together)
     players, note_a, note_b = gen['players'], gen['note_a'], gen['note_b']
 
