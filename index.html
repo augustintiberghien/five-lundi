@@ -1033,6 +1033,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .un-bg{position:absolute;inset:-24px;background-size:cover;background-position:center top;filter:blur(14px) brightness(.5) saturate(1.2)}
 .un-ph{position:relative;height:100%;aspect-ratio:240/260;object-fit:cover;object-position:top;flex:none}
 .un-ph+.un-ph{margin-left:-12px;border-left:3px solid #f1ebdc}
+.un-ph.small{border:3px solid #f1ebdc;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .un-init{display:flex;align-items:center;justify-content:center;background:#3a342c;color:#f3eee2;font:900 3rem 'Playfair Display',Georgia,serif}
 .un-panel{position:relative;align-self:center;text-align:center;color:#f3eee2}
 .un-panel b{display:block;font:900 3.4rem/1 'Playfair Display',Georgia,serif;letter-spacing:-.02em}
@@ -9255,7 +9256,12 @@ function updateCountdown() {
       if(c.names&&c.names.length){
         var first=srcs.filter(function(x){return x[1];})[0];
         if(first){ var bg=h('un-bg'); bg.style.backgroundImage='url("'+first[1]+'")'; ph.appendChild(bg); }
-        srcs.forEach(function(x){ var f; if(x[1]){ f=document.createElement('img'); f.src=x[1]; f.alt=x[0]; f.className='un-ph'; }
+        srcs.forEach(function(x){ var f; if(x[1]){ f=document.createElement('img'); f.src=x[1]; f.alt=x[0]; f.className='un-ph';
+            /* taille d'affichage bornée par la définition réelle : une photo 80×100 agrandie à 158 px est floue,
+               on la montre plus petite, cadrée façon tirage papier, devant le fond flouté */
+            f.onload=function(){ var nw=f.naturalWidth, nh=f.naturalHeight; if(!nh) return;
+              f.style.aspectRatio=nw+'/'+nh; var hh=Math.min(158,Math.round(nh*1.1));
+              if(hh<158){ f.style.height=hh+'px'; f.style.alignSelf='center'; f.classList.add('small'); } if(window._faFit) window._faFit(); }; }
           else{ f=h('un-ph un-init',x[0].slice(0,1).toUpperCase()); } ph.appendChild(f); });
       } else if(c.panel){ var pn=h('un-panel'); pn.appendChild(h('',c.panel[0],'b')); if(c.panel[1]) pn.appendChild(h('',c.panel[1],'span')); ph.appendChild(pn); }
       if(c.big&&c.names&&c.names.length) ph.appendChild(h('un-big',c.big));
