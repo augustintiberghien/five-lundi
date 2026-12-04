@@ -1013,6 +1013,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .fake-ad-card.on{opacity:1;pointer-events:auto}
 .fa-dotsrow{display:flex;justify-content:center;align-items:center;gap:.28rem;width:min(calc(100vw - 2rem),480px);margin:.6rem auto 0}
 .fa-dotsrow i{flex:none}
+.fa-count{font:600 .72rem Saira Condensed,sans-serif;letter-spacing:.1em;color:rgba(255,255,255,.6);min-width:3.4rem;text-align:center}
 .fake-ad{touch-action:pan-y}
 .fa-arrow{display:none;background:none;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.7);width:26px;height:26px;border-radius:50%;font-size:1rem;line-height:1;cursor:pointer;padding:0;margin:0 .25rem;flex:none}
 .fa-arrow:hover{background:rgba(255,255,255,.1)}
@@ -9302,7 +9303,9 @@ function updateCountdown() {
     list=playlist(); box.textContent=''; dots.textContent='';
     cards=list.map(function(a){var c=card(a);box.appendChild(c);return c;});
     dots.appendChild(prev);
-    dotEls=cards.map(function(_,i){var d=h('','','i');d.onclick=function(){show(i);start();};dots.appendChild(d);return d;});
+    /* au-delà de ~20 cartes la rangée de points déborde à 320 px : on passe à un compteur « 3 / 27 » */
+    if(cards.length>20){ var ct=h('fa-count','','span'); dots.appendChild(ct); dotEls=cards.map(function(_,i){return {classList:{toggle:function(_c,on){ if(on) ct.textContent=(i+1)+' / '+cards.length; }}};}); }
+    else dotEls=cards.map(function(_,i){var d=h('','','i');d.onclick=function(){show(i);start();};dots.appendChild(d);return d;});
     dots.appendChild(next);
     var i=keepA?list.indexOf(keepA):0; show(i<0?0:i);
   }
