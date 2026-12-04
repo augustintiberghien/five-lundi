@@ -5512,6 +5512,14 @@ function renderPresence(s) {
       return;
     }
     grid.innerHTML = html;
+    /* Relance : ceux des dix qui n'ont pas répondu (titulaires et remplaçants appelés). */
+    var _unanswered = noReply.concat(calledNoReply);
+    window._nudgeNames = _unanswered;
+    if (_unanswered.length) {
+      grid.insertAdjacentHTML('afterbegin',
+        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 RELANCER LES '
+        + _unanswered.length + ' SANS RÉPONSE</button>');
+    }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
       var _msep=document.createElement('div');
@@ -5621,6 +5629,26 @@ async function notifySubstituteIfNeeded(s, absentName) {
   } catch(e) {
     console.warn('notifySubstituteIfNeeded:', e);
   }
+}
+
+/* Relance WhatsApp des joueurs sans réponse. Même principe que le désistement : un
+   message pré-rempli, la personne choisit le groupe et envoie. Le texte est construit
+   et ouvert dans le clic lui-même, sinon le navigateur bloque l'ouverture. */
+function _nudgeMessage(s, names) {
+  var d = _matchDayFromLabel(s.shortDate || s.date);
+  var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
+  var url = location.origin + location.pathname;
+  var msg = names.length === 1
+    ? '⏰ ' + names[0] + ', tu joues ' + jour + ' ? On attend ta réponse.\n'
+    : '⏰ Il manque ' + names.length + ' réponses pour ' + jour + ' : ' + names.join(', ') + '. Vous jouez ?\n';
+  return msg + 'Confirmez sur le site 👇\n' + url;
+}
+function nudgeUnanswered() {
+  var s = window._cur, names = window._nudgeNames || [];
+  if (!s || !names.length) return;
+  var url = 'https://wa.me/?text=' + encodeURIComponent(_nudgeMessage(s, names));
+  var w = window.open(url, '_blank', 'noopener');
+  if (!w) location.href = url;
 }
 
 /* ── Désistement : confirmation + message WhatsApp pré-rempli ──
