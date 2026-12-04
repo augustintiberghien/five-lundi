@@ -857,6 +857,18 @@ tirées sans remise ; `localStorage` `fa_notif_seen` retient celles déjà vues)
 sur **toutes** les pages ; ils tiennent aujourd'hui en ~282 px. Au-delà d'environ
 25 pubs, il faudra réduire encore l'écart ou passer à un compteur « 3 / 20 ».
 
+### Spots « À la une » (décembre 2026)
+
+Le carrousel alterne les fausses pubs avec des **cartes vraies** (badge vert « À la une · pour de vrai »,
+étiquette sous le carrousel « À la une · pas une pub », bouton qui ouvre vraiment la vue concernée) :
+dernier homme du match (`spotMotm`, via `sbGetAllVotes` + `_computeMotmTitles`, inséré à l'arrivée du
+réseau sans recharger), dernier article (`spotArticle`, ouvre la Presse dépliée) et 3 stats de saison tirées
+au hasard parmi `seasonStats()` : série de victoires/défaites en cours, duo en or, duo en zone rouge,
+**duo sorti de la zone rouge** (saison rejouée match par match, seuil 50 %, 4 derniers matchs), bilan
+Blancs/Bleus, série de matchs à un but. **Rien n'est écrit à la main** : ça suit `SESSIONS`/`ARTICLES`.
+Chaque spot est dans un `try` — une donnée absente ne casse jamais le carrousel. Pour une nouvelle stat :
+ajouter un `out.push(spot(...))` dans `seasonStats()`, avec une condition qui la rend muette quand elle ne dit rien.
+
 ⚠️ Les commentaires et « déjà commandé » sont des **propos fictifs prêtés à de vrais
 joueurs** : toujours les faire valider par l'utilisateur avant publication.
 
