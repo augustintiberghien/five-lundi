@@ -5661,9 +5661,9 @@ function _returnImpact(s, name) {
 function _returnMessage(s, name, bumped, status) {
   var d = _matchDayFromLabel(s.shortDate || s.date);
   var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
-  var msg = (status === 'maybe' ? '🤞 ' + name + ' serait peut-être dispo' : '✅ ' + name + ' est finalement dispo')
+  var msg = (status === 'maybe' ? '🤞 Je serais peut-être dispo' : '✅ Finalement je suis dispo')
           + ' pour ' + jour + ' !\n';
-  if (bumped) msg += name + ' reprend sa place, ' + bumped + ' repasse au banc : merci d\'avoir dépanné 🙏\n';
+  if (bumped) msg += 'Je reprends ma place, ' + bumped + ' repasse au banc : merci d\'avoir dépanné 🙏\n';
   else msg += 'La compo ne bouge pas, tout est bon 👍\n';
   return msg + location.origin + location.pathname;
 }
@@ -5671,9 +5671,9 @@ function _absenceMessage(s, name, substitute) {
   var d = _matchDayFromLabel(s.shortDate || s.date);
   var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
   var url = location.origin + location.pathname;
-  var msg = '🔁 ' + name + ' se désiste pour ' + jour + '.\n';
+  var msg = '🔁 Je me désiste pour ' + jour + '.\n';
   msg += substitute
-    ? substitute + ', tu prends sa place : tu joues ? Dis-le-nous ici ou confirme sur le site 👇\n'
+    ? substitute + ', tu prends ma place : tu joues ? Dis-le-nous ici ou confirme sur le site 👇\n'
     : 'Il nous manque un joueur et il n\'y a plus personne au banc : qui est dispo ? 👇\n';
   return msg + url;
 }
