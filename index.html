@@ -5332,6 +5332,8 @@ function renderPresence(s) {
     var byName = {};
     presences.forEach(function(p) { byName[p.name] = p.status; });
 
+    window._presByName = byName;   /* lu par _absenceImpact (confirmation + WhatsApp) */
+
     var starterNames = (s._originalPlayers || s.players.map(function(p){ return p.name; }));
     var absentStarters = starterNames.filter(function(n){ return byName[n] === 'absent'; });
     var bench = s.bench || [];
@@ -5621,7 +5623,100 @@ async function notifySubstituteIfNeeded(s, absentName) {
   }
 }
 
-function setPresence(sessionId, name, clickedStatus) {
+/* ── Désistement : confirmation + message WhatsApp pré-rempli ──
+   Aucun envoi automatique : le site ouvre WhatsApp avec le texte écrit, la personne
+   choisit le groupe et appuie sur envoyer (0 €, rien à héberger, pas de risque de
+   bannissement). L'ouverture doit partir du clic sur le bouton de confirmation
+   lui-même, sinon le navigateur la bloque : le remplaçant est donc calculé AVANT,
+   sur la feuille de match mise en cache par renderPresence. */
+function _effective10(s, byName) {
+  var starters = (s._originalPlayers || s.players.map(function(p){ return p.name; }));
+  var bench = s.bench || [];
+  var absentStarters = starters.filter(function(n){ return byName[n] === 'absent'; });
+  var called = [], bi = 0;
+  for (var i = 0; i < absentStarters.length; i++) {
+    while (bi < bench.length && byName[bench[bi]] === 'absent') bi++;
+    if (bi < bench.length) { called.push(bench[bi]); bi++; }
+  }
+  return starters.filter(function(n){ return byName[n] !== 'absent'; }).concat(called);
+}
+/* Rend {inPlay, substitute} : le joueur fait-il partie des dix, et qui prend sa place. */
+function _absenceImpact(s, name) {
+  var before = window._presByName || {};
+  var after = {}; Object.keys(before).forEach(function(k){ after[k] = before[k]; });
+  after[name] = 'absent';
+  var b = _effective10(s, before), a = _effective10(s, after);
+  return { inPlay: b.indexOf(name) !== -1,
+           substitute: a.filter(function(n){ return b.indexOf(n) === -1; })[0] || null };
+}
+/* Retour d'un absent : reprend-il une place parmi les dix, et qui repart au banc. */
+function _returnImpact(s, name) {
+  var before = window._presByName || {};
+  var after = {}; Object.keys(before).forEach(function(k){ after[k] = before[k]; });
+  delete after[name];
+  var b = _effective10(s, before), a = _effective10(s, after);
+  return { back: a.indexOf(name) !== -1,
+           bumped: b.filter(function(n){ return a.indexOf(n) === -1; })[0] || null };
+}
+function _returnMessage(s, name, bumped, status) {
+  var d = _matchDayFromLabel(s.shortDate || s.date);
+  var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
+  var msg = (status === 'maybe' ? '🤞 Je serais peut-être dispo' : '✅ Finalement je suis dispo')
+          + ' pour ' + jour + ' !\n';
+  if (bumped) msg += 'Je reprends ma place, ' + bumped + ' repasse au banc : merci d\'avoir dépanné 🙏\n';
+  else msg += 'La compo ne bouge pas, tout est bon 👍\n';
+  return msg + location.origin + location.pathname;
+}
+function _absenceMessage(s, name, substitute) {
+  var d = _matchDayFromLabel(s.shortDate || s.date);
+  var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
+  var url = location.origin + location.pathname;
+  var msg = '🔁 Je me désiste pour ' + jour + '.\n';
+  msg += substitute
+    ? substitute + ', tu prends ma place : tu joues ? Dis-le-nous ici ou confirme sur le site 👇\n'
+    : 'Il nous manque un joueur et il n\'y a plus personne au banc : qui est dispo ? 👇\n';
+  return msg + url;
+}
+/* Renvoie true si la fenêtre de confirmation a été affichée (setPresence s'arrête alors). */
+function _askAbsenceConfirm(sessionId, name, backStatus) {
+  var s = window._cur, ov = document.getElementById('abs-confirm-overlay');
+  if (!s || s.id !== sessionId || !ov) return false;
+  var back = !!backStatus, imp, msg;
+  if (back) {
+    imp = _returnImpact(s, name);
+    if (!imp.back) return false;               /* retombe au banc : rien à annoncer */
+    msg = _returnMessage(s, name, imp.bumped, backStatus);
+  } else {
+    imp = _absenceImpact(s, name);
+    if (!imp.inPlay) return false;             /* remplaçant en attente : rien à annoncer */
+    msg = _absenceMessage(s, name, imp.substitute);
+  }
+  document.getElementById('abs-confirm-title').textContent = back ? 'Finalement dispo' : 'Se désister';
+  document.getElementById('abs-confirm-quiet').textContent = back
+    ? 'Reprendre ma place sans prévenir le groupe' : 'Se désister sans prévenir le groupe';
+  document.getElementById('abs-confirm-name').textContent = name;
+  document.getElementById('abs-confirm-sub').textContent = back
+    ? (imp.bumped ? name + ' reprend sa place, ' + imp.bumped + ' repasse au banc.' : 'La compo ne change pas.')
+    : (imp.substitute ? imp.substitute + ' prend sa place.' : 'Personne au banc pour le remplacer.');
+  /* 'back' = clic sur son ❌ actif pour l'annuler : re-cliquer ❌ le désélectionne. */
+  var status = (back && backStatus !== 'back') ? backStatus : 'absent';
+  var close = function(){ ov.style.display = 'none'; };
+  document.getElementById('abs-confirm-cancel').onclick = close;
+  document.getElementById('abs-confirm-quiet').onclick = function(){
+    close(); setPresence(sessionId, name, status, true);
+  };
+  document.getElementById('abs-confirm-ok').onclick = function(){
+    close();
+    var url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    var w = window.open(url, '_blank', 'noopener');   /* dans le clic : pas bloqué */
+    if (!w) location.href = url;
+    setPresence(sessionId, name, status, true);
+  };
+  ov.style.display = 'flex';
+  return true;
+}
+
+function setPresence(sessionId, name, clickedStatus, skipConfirm) {
   var prevName = localStorage.getItem('presence_name');
   localStorage.setItem('presence_name', name);
   if (name !== prevName) registerPushSubscription(name);
@@ -5635,6 +5730,12 @@ function setPresence(sessionId, name, clickedStatus) {
 
   // Clic sur le bouton déjà actif → déselectionner
   var newStatus = (clickedStatus === currentStatus) ? null : clickedStatus;
+
+  /* ❌ : on demande confirmation, puis on propose de prévenir le groupe WhatsApp.
+     Rien n'est écrit tant que la personne n'a pas confirmé. */
+  if (!skipConfirm && newStatus === 'absent' && _askAbsenceConfirm(sessionId, name)) return;
+  /* Retour : un absent redevient dispo (✅, ❓ ou clic sur son ❌ pour l'annuler). */
+  if (!skipConfirm && currentStatus === 'absent' && newStatus !== 'absent' && _askAbsenceConfirm(sessionId, name, newStatus || 'back')) return;
 
   // Optimistic UI — boutons
   ['playing','maybe','absent'].forEach(function(st) {
@@ -8761,6 +8862,18 @@ function updateCountdown() {
   });
 })();
 </script>
+<div id="abs-confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#1a1a2e;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem 1.2rem;width:min(320px,100%);text-align:center">
+    <div style="font-family:Saira Condensed,sans-serif;font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem" id="abs-confirm-title">Se désister</div>
+    <div id="abs-confirm-name" style="font-family:Saira Condensed,sans-serif;font-size:1.3rem;color:#fff;font-weight:700;margin-bottom:.3rem"></div>
+    <div id="abs-confirm-sub" style="font-family:Saira,sans-serif;font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:1.2rem"></div>
+    <div style="display:flex;gap:.7rem;justify-content:center">
+      <button id="abs-confirm-cancel" style="flex:1;background:rgba(255,255,255,.08);border:none;border-radius:10px;color:rgba(255,255,255,.6);font-family:Saira,sans-serif;font-size:.85rem;padding:.6rem;cursor:pointer">Annuler</button>
+      <button id="abs-confirm-ok" style="flex:2;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-size:.85rem;font-weight:700;padding:.6rem;cursor:pointer;letter-spacing:.05em">CONFIRMER + PRÉVENIR 📲</button>
+    </div>
+    <button id="abs-confirm-quiet" style="margin-top:.8rem;background:none;border:none;color:rgba(255,255,255,.4);font-family:Saira,sans-serif;font-size:.72rem;text-decoration:underline;cursor:pointer">Se désister sans prévenir le groupe</button>
+  </div>
+</div>
 <div id="ins-confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:1rem">
   <div style="background:#1a1a2e;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem 1.2rem;width:min(320px,100%);text-align:center">
     <div style="font-family:Saira Condensed,sans-serif;font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem">Désinscrire</div>
