@@ -859,15 +859,20 @@ sur **toutes** les pages ; ils tiennent aujourd'hui en ~282 px. Au-delà d'envir
 
 ### Spots « À la une » (décembre 2026)
 
-Le carrousel alterne les fausses pubs avec des **cartes vraies** (badge vert « À la une · pour de vrai »,
-étiquette sous le carrousel « À la une · pas une pub », bouton qui ouvre vraiment la vue concernée) :
-dernier homme du match (`spotMotm`, via `sbGetAllVotes` + `_computeMotmTitles`, inséré à l'arrivée du
-réseau sans recharger), dernier article (`spotArticle`, ouvre la Presse dépliée) et 3 stats de saison tirées
-au hasard parmi `seasonStats()` : série de victoires/défaites en cours, duo en or, duo en zone rouge,
-**duo sorti de la zone rouge** (saison rejouée match par match, seuil 50 %, 4 derniers matchs), bilan
-Blancs/Bleus, série de matchs à un but. **Rien n'est écrit à la main** : ça suit `SESSIONS`/`ARTICLES`.
-Chaque spot est dans un `try` — une donnée absente ne casse jamais le carrousel. Pour une nouvelle stat :
-ajouter un `out.push(spot(...))` dans `seasonStats()`, avec une condition qui la rend muette quand elle ne dit rien.
+Le carrousel alterne les fausses pubs avec des **cartes vraies**, au look « une de journal » (papier crème,
+Playfair, accent rouge, photo du joueur sur fond flouté, titre façon presse). Étiquette sous le carrousel :
+« À la une · pas une pub ». Chaque carte propose des **onglets de période** (chaque saison + « Toujours »)
+qui la recalculent sur place, et un lien qui ouvre la vue concernée au bon périmètre.
+
+Tout est dans le tableau `SPOTS` (dernier `<script>`), un générateur `gen(saison)` par spot — renvoie
+`{kick, names, big|panel, head, dek, cta}` ou `null` s'il n'a rien à dire (le spot, ou l'onglet, disparaît) :
+solo (série de victoires/défaites, meilleur taux, assidu), duos (gagnant, invaincus, zone rouge, **sortis /
+tombés en zone rouge** — saison rejouée match par match, seuil 50 %, 4 derniers matchs —, inséparables),
+équipes (Blancs/Bleus, matchs serrés), hommes du match (`motmLast`, `motmKing`, via `sbGetAllVotes`) et
+`PRESS` (dernier article, photo = homme du match du soir). Tirage de la visite : un duo, un solo, deux autres.
+**Rien n'est écrit à la main**, tout suit `SESSIONS`/`ARTICLES` ; les votes sont relus toutes les 2 min et au retour
+sur l'onglet. Les séries « en cours » ne s'affichent que sur la saison courante / Toujours (`live(sc)`).
+Pour une nouvelle stat : ajouter un objet à `SPOTS`.
 
 ⚠️ Les commentaires et « déjà commandé » sont des **propos fictifs prêtés à de vrais
 joueurs** : toujours les faire valider par l'utilisateur avant publication.
