@@ -7529,6 +7529,7 @@ function renderInscriptions(){
 
 function _updateSlotUI(slot, regs, myName, matchRegs){
   matchRegs=matchRegs||[];
+  (window._slotRegs=window._slotRegs||{})[slot.id]=regs;   /* lu par insConfirm (message WhatsApp) */
   var matchNames=matchRegs.map(function(r){return r.player_name;});
   var listEl=document.getElementById('ins-list-'+slot.id);
   var countEl=document.getElementById('ins-count-'+slot.id);
@@ -7625,6 +7626,8 @@ function insConfirmMatch(matchSlotId, playerName){
   var overlay=document.getElementById('ins-confirm-overlay');
   if(!overlay) return;
   document.getElementById('ins-confirm-name').textContent=playerName;
+  document.getElementById('ins-confirm-sub').textContent='';
+  document.getElementById('ins-confirm-ok').textContent='SE DÉSINSCRIRE';
   document.getElementById('ins-confirm-ok').onclick=function(){
     overlay.style.display='none';
     sbUnregister(matchSlotId, playerName).then(function(){ return sbGetRegistrations(matchSlotId); }).then(function(regs){
@@ -7642,12 +7645,34 @@ function insConfirmMatch(matchSlotId, playerName){
   overlay.style.display='flex';
 }
 
+/* Désinscription depuis la liste : si le joueur était parmi les dix, on propose aussi
+   de prévenir le groupe (même message que le ❌ de la feuille de match). Le remplaçant
+   est calculé ici, de façon synchrone, sur les inscrits mis en cache par _updateSlotUI :
+   window.open doit partir du clic lui-même, sinon le navigateur le bloque. */
+function _unregisterImpact(slot, name){
+  var regs=(window._slotRegs||{})[slot.id];
+  if(!regs) return {inPlay:false};
+  var by=(window._cur&&window._cur.id===slot.id&&window._presByName)||{};
+  var before=_effectiveRoster(slot, regs, by);
+  if(before.indexOf(name)===-1) return {inPlay:false};
+  var after=_effectiveRoster(slot, regs.filter(function(r){return r.player_name!==name;}), by);
+  return {inPlay:true, substitute:after.filter(function(n){return before.indexOf(n)===-1;})[0]||null};
+}
 function insConfirm(slotId, playerName){
   var overlay=document.getElementById('ins-confirm-overlay');
   if(!overlay) return;
+  var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
+  var imp=slot?_unregisterImpact(slot, playerName):{inPlay:false};
   document.getElementById('ins-confirm-name').textContent=playerName;
+  document.getElementById('ins-confirm-sub').textContent=!imp.inPlay?'':(imp.substitute?imp.substitute+' prend sa place.':'Personne au banc pour le remplacer.');
+  document.getElementById('ins-confirm-ok').textContent=imp.inPlay?'SE DÉSINSCRIRE + PRÉVENIR 📲':'SE DÉSINSCRIRE';
   document.getElementById('ins-confirm-ok').onclick=function(){
     overlay.style.display='none';
+    if(imp.inPlay){
+      var url='https://wa.me/?text='+encodeURIComponent(_absenceMessage({date:slot.label}, playerName, imp.substitute));
+      var w=window.open(url,'_blank','noopener');
+      if(!w) location.href=url;
+    }
     doUnregister(slotId, playerName);
   };
   document.getElementById('ins-confirm-cancel').onclick=function(){
@@ -8877,7 +8902,8 @@ function updateCountdown() {
 <div id="ins-confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:1rem">
   <div style="background:#1a1a2e;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem 1.2rem;width:min(320px,100%);text-align:center">
     <div style="font-family:Saira Condensed,sans-serif;font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem">Désinscrire</div>
-    <div id="ins-confirm-name" style="font-family:Saira Condensed,sans-serif;font-size:1.3rem;color:#fff;font-weight:700;margin-bottom:1.2rem"></div>
+    <div id="ins-confirm-name" style="font-family:Saira Condensed,sans-serif;font-size:1.3rem;color:#fff;font-weight:700;margin-bottom:.3rem"></div>
+    <div id="ins-confirm-sub" style="font-family:Saira,sans-serif;font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:1.2rem;min-height:0"></div>
     <div style="display:flex;gap:.7rem;justify-content:center">
       <button id="ins-confirm-cancel" style="flex:1;background:rgba(255,255,255,.08);border:none;border-radius:10px;color:rgba(255,255,255,.6);font-family:Saira,sans-serif;font-size:.85rem;padding:.6rem;cursor:pointer">Annuler</button>
       <button id="ins-confirm-ok" style="flex:1;background:#FFE49B;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-size:.85rem;font-weight:700;padding:.6rem;cursor:pointer;letter-spacing:.05em">SE DÉSINSCRIRE</button>
