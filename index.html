@@ -5649,6 +5649,24 @@ function _absenceImpact(s, name) {
   return { inPlay: b.indexOf(name) !== -1,
            substitute: a.filter(function(n){ return b.indexOf(n) === -1; })[0] || null };
 }
+/* Retour d'un absent : reprend-il une place parmi les dix, et qui repart au banc. */
+function _returnImpact(s, name) {
+  var before = window._presByName || {};
+  var after = {}; Object.keys(before).forEach(function(k){ after[k] = before[k]; });
+  delete after[name];
+  var b = _effective10(s, before), a = _effective10(s, after);
+  return { back: a.indexOf(name) !== -1,
+           bumped: b.filter(function(n){ return a.indexOf(n) === -1; })[0] || null };
+}
+function _returnMessage(s, name, bumped, status) {
+  var d = _matchDayFromLabel(s.shortDate || s.date);
+  var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
+  var msg = (status === 'maybe' ? '🤞 ' + name + ' serait peut-être dispo' : '✅ ' + name + ' est finalement dispo')
+          + ' pour ' + jour + ' !\n';
+  if (bumped) msg += name + ' reprend sa place, ' + bumped + ' repasse au banc : merci d\'avoir dépanné 🙏\n';
+  else msg += 'La compo ne bouge pas, tout est bon 👍\n';
+  return msg + location.origin + location.pathname;
+}
 function _absenceMessage(s, name, substitute) {
   var d = _matchDayFromLabel(s.shortDate || s.date);
   var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
@@ -5660,25 +5678,39 @@ function _absenceMessage(s, name, substitute) {
   return msg + url;
 }
 /* Renvoie true si la fenêtre de confirmation a été affichée (setPresence s'arrête alors). */
-function _askAbsenceConfirm(sessionId, name) {
+function _askAbsenceConfirm(sessionId, name, backStatus) {
   var s = window._cur, ov = document.getElementById('abs-confirm-overlay');
   if (!s || s.id !== sessionId || !ov) return false;
-  var imp = _absenceImpact(s, name);
-  if (!imp.inPlay) return false;               /* remplaçant en attente : rien à annoncer */
+  var back = !!backStatus, imp, msg;
+  if (back) {
+    imp = _returnImpact(s, name);
+    if (!imp.back) return false;               /* retombe au banc : rien à annoncer */
+    msg = _returnMessage(s, name, imp.bumped, backStatus);
+  } else {
+    imp = _absenceImpact(s, name);
+    if (!imp.inPlay) return false;             /* remplaçant en attente : rien à annoncer */
+    msg = _absenceMessage(s, name, imp.substitute);
+  }
+  document.getElementById('abs-confirm-title').textContent = back ? 'Finalement dispo' : 'Se désister';
+  document.getElementById('abs-confirm-quiet').textContent = back
+    ? 'Reprendre ma place sans prévenir le groupe' : 'Se désister sans prévenir le groupe';
   document.getElementById('abs-confirm-name').textContent = name;
-  document.getElementById('abs-confirm-sub').textContent = imp.substitute
-    ? imp.substitute + ' prend sa place.' : 'Personne au banc pour le remplacer.';
+  document.getElementById('abs-confirm-sub').textContent = back
+    ? (imp.bumped ? name + ' reprend sa place, ' + imp.bumped + ' repasse au banc.' : 'La compo ne change pas.')
+    : (imp.substitute ? imp.substitute + ' prend sa place.' : 'Personne au banc pour le remplacer.');
+  /* 'back' = clic sur son ❌ actif pour l'annuler : re-cliquer ❌ le désélectionne. */
+  var status = (back && backStatus !== 'back') ? backStatus : 'absent';
   var close = function(){ ov.style.display = 'none'; };
   document.getElementById('abs-confirm-cancel').onclick = close;
   document.getElementById('abs-confirm-quiet').onclick = function(){
-    close(); setPresence(sessionId, name, 'absent', true);
+    close(); setPresence(sessionId, name, status, true);
   };
   document.getElementById('abs-confirm-ok').onclick = function(){
     close();
-    var url = 'https://wa.me/?text=' + encodeURIComponent(_absenceMessage(s, name, imp.substitute));
+    var url = 'https://wa.me/?text=' + encodeURIComponent(msg);
     var w = window.open(url, '_blank', 'noopener');   /* dans le clic : pas bloqué */
     if (!w) location.href = url;
-    setPresence(sessionId, name, 'absent', true);
+    setPresence(sessionId, name, status, true);
   };
   ov.style.display = 'flex';
   return true;
@@ -5701,7 +5733,9 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
 
   /* ❌ : on demande confirmation, puis on propose de prévenir le groupe WhatsApp.
      Rien n'est écrit tant que la personne n'a pas confirmé. */
-  if (newStatus === 'absent' && !skipConfirm && _askAbsenceConfirm(sessionId, name)) return;
+  if (!skipConfirm && newStatus === 'absent' && _askAbsenceConfirm(sessionId, name)) return;
+  /* Retour : un absent redevient dispo (✅, ❓ ou clic sur son ❌ pour l'annuler). */
+  if (!skipConfirm && currentStatus === 'absent' && newStatus !== 'absent' && _askAbsenceConfirm(sessionId, name, newStatus || 'back')) return;
 
   // Optimistic UI — boutons
   ['playing','maybe','absent'].forEach(function(st) {
@@ -8830,7 +8864,7 @@ function updateCountdown() {
 </script>
 <div id="abs-confirm-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;padding:1rem">
   <div style="background:#1a1a2e;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem 1.2rem;width:min(320px,100%);text-align:center">
-    <div style="font-family:Saira Condensed,sans-serif;font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem">Se désister</div>
+    <div style="font-family:Saira Condensed,sans-serif;font-size:.65rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem" id="abs-confirm-title">Se désister</div>
     <div id="abs-confirm-name" style="font-family:Saira Condensed,sans-serif;font-size:1.3rem;color:#fff;font-weight:700;margin-bottom:.3rem"></div>
     <div id="abs-confirm-sub" style="font-family:Saira,sans-serif;font-size:.8rem;color:rgba(255,255,255,.6);margin-bottom:1.2rem"></div>
     <div style="display:flex;gap:.7rem;justify-content:center">
