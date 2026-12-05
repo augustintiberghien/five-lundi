@@ -1076,6 +1076,28 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .uc.sm .uc-big{font-size:2.1rem}
 .uc.sm .uc-d{font-size:.72rem;-webkit-line-clamp:2}
 .uc.sm .uc-num{font-size:3.4rem}
+/* ── Focus : mini-article dédié à un joueur ou à un duo (modale façon journal) ── */
+.uc[data-k="focus"]{--k:#b9a4ff;--kt:#17102e}
+#focus-modal{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(3,10,6,.9);padding:.8rem .5rem 3rem}
+#focus-modal.on{display:block}
+.fm-in{position:relative;width:min(100%,560px);margin:0 auto}
+.fm-x{position:sticky;top:.3rem;z-index:5;display:flex;margin:0 0 .4rem auto;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid rgba(255,228,155,.4);border-radius:50%;background:rgba(7,20,13,.92);color:#FFE49B;font-size:1.3rem;cursor:pointer}
+.fm-hero{position:relative;isolation:isolate;overflow:hidden;height:190px;margin:-1.25rem -1.2rem 1.1rem;background:linear-gradient(135deg,#10301f,#07140d);color:#fff}
+.fm-hero .uc-ph{width:48%}
+.fm-hero-t{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding:1rem 1.2rem;max-width:58%}
+.fm-hero-n{font:900 2.2rem/.95 'Saira Condensed',sans-serif;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.6);overflow-wrap:anywhere}
+.fm-stats{margin:.2rem 0 1.1rem;padding:.7rem .75rem;border:1px solid rgba(26,22,18,.35);border-left:4px solid #a3241b;background:rgba(26,22,18,.04)}
+.fm-chips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:.6rem}
+.fm-c{width:21px;height:21px;display:inline-flex;align-items:center;justify-content:center;font:800 .62rem 'Saira Condensed',sans-serif;color:#fff;border-radius:3px}
+.fm-c.v{background:#1e8f4e}.fm-c.d{background:#b3261e}.fm-c.x{background:transparent;color:#9a9082;border:1px dashed #b8ae9c}
+.fm-tiles{display:flex;gap:1.1rem;flex-wrap:wrap}
+.fm-tiles b{display:block;font:900 1.5rem/1 'Playfair Display',Georgia,serif;color:#1a1612}
+.fm-tiles span{font:600 .6rem 'Saira Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b6155}
+.fm-note{margin-top:.55rem;font:italic .72rem 'Source Serif 4',Georgia,serif;color:#6b6155}
+.pr-focus{margin:.7rem .4rem 0}
+.pr-focus h4{margin:0 0 .4rem;font:800 .72rem 'Saira Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#b9a4ff}
+.pr-focus button{display:block;width:100%;text-align:left;margin:0 0 .35rem;padding:.6rem .7rem;border:1px solid rgba(185,164,255,.3);border-radius:8px;background:rgba(185,164,255,.06);color:#fff;font:700 .95rem/1.2 'Saira Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
+.pr-focus button small{display:block;margin-top:.15rem;font:500 .62rem Saira,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.55)}
 .fa-sep{width:min(calc(100vw - 2rem),480px);margin:2.2rem auto -1.2rem;display:flex;align-items:center;gap:.7rem;font:700 .62rem 'Saira Condensed',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .fa-sep::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
 @media (prefers-reduced-motion:reduce){.uc,.uc.uc-new{animation:none;transition:none}.uc:hover{transform:none}}
@@ -1311,6 +1333,21 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .jr-by-t b{display:block;color:#1a1612;letter-spacing:.24em}
 .journal .fake-ad-inline{margin:1.35rem 0 1.5rem;padding:.6rem 0 .3rem;border-top:1px solid rgba(26,22,18,.22);border-bottom:1px solid rgba(26,22,18,.22)}
 .journal .fake-ad-inline .fa-fake{color:#8a8175}
+
+/* Fiche du match : chiffres calculés sur SESSIONS, jamais saisis. */
+.jr-fiche{margin:0 0 1.15rem;border:1px solid rgba(26,22,18,.35);border-top:3px solid #1a1612;background:rgba(26,22,18,.035)}
+.jr-fi-h{display:flex;justify-content:space-between;padding:.28rem .6rem;border-bottom:1px solid rgba(26,22,18,.25);font-family:'Saira Condensed',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#a3241b}
+.jr-fi-h span:last-child{color:#6b6155}
+.jr-fi-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.4rem;padding:.55rem .6rem .5rem}
+.jr-fi-t{min-width:0;font-family:'Saira Condensed',sans-serif;font-size:.7rem;line-height:1.35;color:#3a332b}
+.jr-fi-t b{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#1a1612;margin-bottom:.12rem}
+.jr-fi-t.r{text-align:right}
+.jr-fi-t.win b::after{content:' ✓';color:#a3241b}
+.jr-fi-s{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:1.7rem;line-height:1;color:#1a1612;white-space:nowrap}
+.jr-fi-f{margin:0;padding:.45rem .6rem .5rem 1.5rem;list-style:none;border-top:1px dashed rgba(26,22,18,.3);font-family:'Source Serif 4',Georgia,serif;font-size:.84rem;line-height:1.35;color:#2b251f}
+.jr-fi-f li{position:relative;margin:.12rem 0}
+.jr-fi-f li::before{content:'■';position:absolute;left:-.9rem;top:.12em;font-size:.55em;color:#a3241b}
+.jr-fi-f b{font-weight:700;color:#1a1612}
 .jr-score{display:flex;justify-content:space-between;align-items:baseline;margin-top:1rem;padding-top:.5rem;border-top:1px solid rgba(26,22,18,.3);font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#5b5247}
 .jr-score b{font-family:'Playfair Display',Georgia,serif;font-size:1.02rem;letter-spacing:.03em;color:#1a1612}
 .pr-body.journal{padding:.6rem .5rem .8rem;border-top:0}
@@ -7250,6 +7287,69 @@ function _jrQuote(q){
     + '</div>';
 }
 
+
+/* Fiche du match : les deux cinq, le score, et quelques « chiffres du soir » tirés de
+   l'historique de la saison jusqu'à ce match inclus (donc stables : un vieil article ne
+   change pas quand la saison avance). Tout est calculé, rien n'est écrit à la main. */
+function _jrScoreNums(s){
+  var m = String(s && s.score || '').match(/(\d+)\s*[–-]\s*(\d+)/);
+  return m ? [parseInt(m[1],10), parseInt(m[2],10)] : null;
+}
+function _jrFacts(s){
+  var season = _seasonOfDate(s.date), me = _jrScoreNums(s);
+  if (!me || !season) return [];
+  var all = SESSIONS.filter(function(x){ return _seasonOfDate(x.date) === season && _jrScoreNums(x); })
+    .slice().reverse();                                   /* chronologique */
+  var idx = all.map(function(x){ return x.id; }).indexOf(s.id);
+  if (idx < 0) return [];
+  var upto = all.slice(0, idx + 1), n = upto.length, F = [];
+  var gap = Math.abs(me[0] - me[1]), tot = me[0] + me[1];
+  var gaps = upto.map(function(x){ var q = _jrScoreNums(x); return Math.abs(q[0] - q[1]); });
+  var tots = upto.map(function(x){ var q = _jrScoreNums(x); return q[0] + q[1]; });
+  var prev = upto.slice(0, -1);
+  if (n >= 4) {
+    var maxG = Math.max.apply(null, gaps), minG = Math.min.apply(null, gaps), maxT = Math.max.apply(null, tots), minT = Math.min.apply(null, tots);
+    var others = function(arr, v){ return arr.slice(0, -1).indexOf(v) === -1; };
+    if (gap === maxG && others(gaps, gap) && gap >= 5) F.push('<b>Écart record</b> de la saison : ' + gap + ' buts.');
+    else if (tot === maxT && others(tots, tot)) F.push('<b>' + tot + ' buts</b> à eux deux : le match le plus prolifique de la saison.');
+    else if (tot === minT && others(tots, tot)) F.push('<b>' + tot + ' buts</b> seulement : le plus fermé de la saison.');
+  }
+  if (gap === 1) {
+    var run = 0; for (var i = gaps.length - 1; i >= 0 && gaps[i] === 1; i--) run++;
+    if (run >= 2) F.push('<b>' + run + (run === 2 ? 'ᵉ' : 'ᵉ') + ' soir d’affilée</b> décidé à un seul but.');
+    else F.push('Décidé à <b>un seul but</b> : ' + me[0] + '‑' + me[1] + '.');
+  } else if (gap >= 5 && !F.length) F.push('<b>' + gap + ' buts d’écart</b> : ça ne se joue pas à la pièce.');
+  var wins = upto.filter(function(x){ return x.scoreWinner === 'A'; }).length, wb = upto.filter(function(x){ return x.scoreWinner === 'B'; }).length;
+  var sideTxt = 'En ' + n + ' journées cette saison : <b>' + wins + ' victoires pour le cinq blanc</b>, ' + wb + ' pour le cinq bleu.';
+  if (n >= 3) F.push(sideTxt);
+  var w = s.scoreWinner;
+  if (w && n >= 3) {
+    var r = 0; for (var k = upto.length - 1; k >= 0 && upto[k].scoreWinner === w; k--) r++;
+    if (r >= 3) F.push('<b>' + r + 'ᵉ victoire de suite</b> pour le cinq ' + (w === 'A' ? 'blanc' : 'bleu') + '.');
+    else if (r === 1 && prev.length >= 3) {
+      var r2 = 0; for (var j = prev.length - 1; j >= 0 && prev[j].scoreWinner !== w; j--) r2++;
+      if (r2 >= 3) F.push('Le cinq ' + (w === 'A' ? 'blanc' : 'bleu') + ' <b>met fin à ' + r2 + ' défaites de rang</b>.');
+    }
+  }
+  var avg = tots.reduce(function(a,b){return a+b;},0) / n;
+  if (n >= 4 && F.length < 3 && Math.abs(tot - avg) >= 3) F.push('<b>' + tot + ' buts</b> au total, contre ' + (Math.round(avg * 10) / 10).toString().replace('.', ',') + ' en moyenne cette saison.');
+  return F.slice(0, 3);
+}
+function _jrFiche(s){
+  var me = _jrScoreNums(s);
+  if (!me) return '';
+  var A = [], B = [];
+  (s.players || []).forEach(function(p){ (p.teamA ? A : B).push(p.name); });
+  var nA = (s.nameA || 'Blanche').split(' ')[0], nB = (s.nameB || 'Bleue').split(' ')[0];
+  var f = _jrFacts(s);
+  return '<div class="jr-fiche"><div class="jr-fi-h"><span>La fiche du match</span><span>' + s.date + '</span></div>'
+    + '<div class="jr-fi-m"><div class="jr-fi-t' + (s.scoreWinner === 'A' ? ' win' : '') + '"><b>' + nA + '</b>' + A.join(', ') + '</div>'
+    + '<div class="jr-fi-s">' + me[0] + '‑' + me[1] + '</div>'
+    + '<div class="jr-fi-t r' + (s.scoreWinner === 'B' ? ' win' : '') + '"><b>' + nB + '</b>' + B.join(', ') + '</div></div>'
+    + (f.length ? '<ul class="jr-fi-f">' + f.map(function(x){ return '<li>' + _frTypo(x) + '</li>'; }).join('') + '</ul>' : '')
+    + '</div>';
+}
+
 function renderArticle(s) {
   var wrap = document.getElementById('article-section');
   if (!wrap) return;
@@ -7264,12 +7364,195 @@ function renderArticle(s) {
   html += '<div class="article-sub">' + _frTypo(art.sub) + '</div>';
   html += _jrByline();
   html += '<hr class="article-divider">';
+  html += _jrFiche(s);
   html += _jrBody(art, s.id);
   html += _jrScore(s) + '</article>';
   wrap.innerHTML = html;
   _fillAdSlots(wrap);
 }
 
+
+/* == FOCUS ==
+   Mini-article dédié à un joueur (ou un duo), écrit au débrief à partir d'une statistique.
+   Le TEXTE est figé à la date d'écriture ; le bandeau de stats, lui, est recalculé sur les
+   vraies données à chaque ouverture (_focusRows) : il ne peut pas dire autre chose que le site.
+   `session` = dernier match pris en compte. `draft:true` = brouillon, jamais affiché. */
+var FOCUS = [
+ {
+  "id": "alex-s31",
+  "session": "s31",
+  "who": [
+   "Alex"
+  ],
+  "kind": "slump",
+  "kicker": "Série noire",
+  "publishedAt": "2026-12-05T10:00:00Z",
+  "headline": "Alex cherche son lundi : six défaites de rang, mais la série se retourne",
+  "sub": "Une victoire le 7 septembre, puis plus rien. Le journal a regardé les chiffres de près : ils sont moins noirs que le bilan, et il reste toute la saison pour y répondre.",
+  "body": [
+   {
+    "type": "p",
+    "text": "Le 7 septembre, Alex s’imposait 9-8 aux côtés de Gugu, Spy, Hugo et Cyril. Depuis, six matchs, six défaites : 9-10, 8-12, 4-12, 4-5, 7-12 et 7-14. Un bilan d’une victoire en sept matchs, soit 14 %, le plus bas taux du groupe parmi ceux qui ont joué au moins quatre fois."
+   },
+   {
+    "type": "h3",
+    "text": "Une série moins noire qu’elle n’en a l’air"
+   },
+   {
+    "type": "p",
+    "text": "Lisons-la autrement. Deux de ces six défaites se jouent à un but : 9-10 le 14 septembre, 4-5 le 9 novembre. Celle du 12 octobre (4-12) est la plus lourde de la saison, mais c’est tout le cinq blanc, avec Michael, Landry, Hugo et Spy, qui a coulé ce soir-là : on ne la met pas sur le dos d’un seul homme. Le 30 novembre, le 7-14 dit surtout la force du cinq d’en face, qui signe le plus gros total de buts de la saison. Et Alex n’a pris part qu’à sept des quatorze journées : pas simple de trouver son rythme quand on joue un lundi sur deux."
+   },
+   {
+    "type": "h3",
+    "text": "Ce qu’on attend de lui"
+   },
+   {
+    "type": "p",
+    "text": "Le journal ne fait pas de procès. Alex organise ses 7 contre 7 du mardi, il connaît le ballon, et il sait mieux que personne qu’une mauvaise passe ne dure jamais toute la saison. Mais soyons francs : on attend mieux de lui pour la suite, et il l’attend sans doute plus que nous. Une série est faite pour être cassée : une victoire lundi, et le compteur repart dans le bon sens."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 30 novembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
+ {
+  "id": "landry-s31",
+  "session": "s31",
+  "who": [
+   "Landry"
+  ],
+  "kind": "streak",
+  "kicker": "Série en or",
+  "publishedAt": "2026-12-05T10:00:00Z",
+  "headline": "Landry ne s’arrête plus : quatre victoires de rang et l’homme du match en prime",
+  "sub": "Trois défaites de suite en octobre et novembre, puis un virage à 180 degrés : depuis le 9 novembre, le cinq de Landry a gagné 42 buts à 25.",
+  "body": [
+   {
+    "type": "p",
+    "text": "Les débuts de Landry n’ont pas été un long fleuve tranquille. Absent des trois premières journées, il gagne deux fois pour sa rentrée (10-9 le 21 septembre, 12-8 le 28), puis enchaîne trois défaites (4-12, 9-11, 7-10). Bilan à ce moment-là : deux victoires sur cinq matchs."
+   },
+   {
+    "type": "h3",
+    "text": "Le déclic du 9 novembre"
+   },
+   {
+    "type": "p",
+    "text": "Depuis, il ne perd plus. 5-4 d’abord, sur le fil, puis 12-7, 11-7 et 14-7, le plus gros total de buts de la saison. Quatre victoires avec quatre compositions différentes, 42 buts marqués pour 25 encaissés. Le 30 novembre, le vote l’a couronné homme du match : sept voix sur dix, devant Dylan."
+   },
+   {
+    "type": "h3",
+    "text": "L’astérisque de la rédaction"
+   },
+   {
+    "type": "p",
+    "text": "Les mauvaises langues feront remarquer que ses quatre victoires sont toutes venues côté blanc, et que le cinq blanc a gagné douze des quatorze journées de la saison. L’argument tient jusqu’à ce qu’on regarde le tableau : avec 67 % de victoires (6 sur 9), Landry a le troisième meilleur taux du groupe parmi ceux qui ont joué au moins quatre fois, derrière Théo et Michael. Un astérisque n’a jamais empêché personne de lever les bras."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 30 novembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
+ {
+  "id": "hugo-s31",
+  "session": "s31",
+  "who": [
+   "Hugo"
+  ],
+  "kind": "rollercoaster",
+  "kicker": "Montagnes russes",
+  "publishedAt": "2026-12-05T10:00:00Z",
+  "headline": "Hugo, du feu de septembre à la panne d’automne : quatre défaites de rang",
+  "sub": "Trois victoires pour trois premiers lundis, toutes à un but d’écart. Puis une série noire où son cinq reste bloqué à sept buts trois semaines de suite.",
+  "body": [
+   {
+    "type": "p",
+    "text": "Pour sa rentrée, le H avait la baraka des grands soirs : trois victoires en trois matchs, 10-9 le 31 août, 9-8 le 7 septembre, 10-9 le 21 septembre. Trois fois, à un seul but. Le style des joueurs qui gagnent au courage."
+   },
+   {
+    "type": "h3",
+    "text": "Puis la série noire"
+   },
+   {
+    "type": "p",
+    "text": "Depuis, Hugo a joué six fois pour une seule victoire (11-9 le 19 octobre) : 4-12 le 12 octobre, 11-12 le 26 octobre, puis 7-12, 7-11 et 7-14 les trois derniers lundis. Quatre défaites de rang, un bilan de quatre victoires en neuf matchs (44 %). Détail qui frappe : son cinq s’est arrêté à sept buts trois semaines d’affilée."
+   },
+   {
+    "type": "h3",
+    "text": "Le rebond est à portée"
+   },
+   {
+    "type": "p",
+    "text": "Regardons l’autre moitié du verre. Le 26 octobre, c’est 11-12 : à un but. Et Hugo a prouvé en septembre qu’il savait gagner les matchs qui se jouent à rien. Il lui manque, au fond, un lundi où son cinq dépasse la barre des sept buts. On attend le retour du Hugo de septembre : il lui reste toute la saison pour le montrer."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 30 novembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ }
+];
+
+function _focusPublished(){
+  return FOCUS.filter(function(f){ return !f.draft; }).sort(function(a,b){ return String(b.session).replace(/\D/g,'') - String(a.session).replace(/\D/g,''); });
+}
+/* résultats du joueur (ou du duo) match par match sur la saison de la fiche, du plus ancien au plus récent */
+function _focusRows(f){
+  var season = _seasonOfDate((SESSIONS.filter(function(x){return x.id===f.session;})[0]||{}).date) || _currentSeason();
+  return SESSIONS.filter(function(x){ return (x.scoreWinner==='A'||x.scoreWinner==='B') && _seasonOfDate(x.date)===season; }).reverse().map(function(m){
+    var ps = f.who.map(function(n){ return m.players.filter(function(p){return p.name===n;})[0]; });
+    var together = ps.every(function(p){return p;}) && ps.every(function(p){return p.teamA===ps[0].teamA;});
+    if(!together) return {id:m.id, date:m.date, res:'-'};
+    var win = (ps[0].teamA && m.scoreWinner==='A') || (!ps[0].teamA && m.scoreWinner==='B');
+    return {id:m.id, date:m.date, res:win?'V':'D', score:(m.score||'').replace(/\s*\(.\)/,'')};
+  });
+}
+function _focusSummary(f){
+  var rows=_focusRows(f), played=rows.filter(function(r){return r.res!=='-';}), w=played.filter(function(r){return r.res==='V';}).length, k=0, last=null;
+  for(var i=played.length-1;i>=0;i--){ if(last===null) last=played[i].res; if(played[i].res===last) k++; else break; }
+  return {rows:rows, played:played.length, wins:w, streak:k, last:last, season:_seasonOfDate((SESSIONS.filter(function(x){return x.id===f.session;})[0]||{}).date)};
+}
+function _focusBig(f){
+  var st=_focusSummary(f); if(!st.played) return '';
+  if(st.streak>=2) return st.streak+' '+(st.last==='V'?'victoires':'défaites')+' de rang';
+  return st.wins+'/'+st.played;
+}
+function _focusStatsHtml(f){
+  var st=_focusSummary(f), chips=st.rows.map(function(r){
+    return '<span class="fm-c '+(r.res==='V'?'v':r.res==='D'?'d':'x')+'" title="'+r.date+(r.score?' · '+r.score:'')+'">'+(r.res==='-'?'–':r.res)+'</span>'; }).join('');
+  var pct=st.played?Math.round(st.wins/st.played*100):0;
+  return '<div class="fm-stats"><div class="fm-chips">'+chips+'</div><div class="fm-tiles">'
+    +'<div><b>'+st.wins+'/'+st.played+'</b><span>'+(f.who.length>1?'victoires ensemble':'bilan')+'</span></div>'
+    +'<div><b>'+pct+' %</b><span>de victoires</span></div>'
+    +(st.streak>=2?'<div><b>'+st.streak+' '+(st.last==='V'?'V':'D')+'</b><span>série en cours</span></div>':'')
+    +'</div><div class="fm-note">Saison '+String(st.season||'').replace('-','‑')+' · V victoire · D défaite · – absent'+(f.who.length>1?' ou pas dans la même équipe':'')+'. Ce bandeau se met à jour tout seul.</div></div>';
+}
+var _focusOpener=null;
+function openFocus(id){
+  var f=FOCUS.filter(function(x){return x.id===id;})[0]; if(!f) return;
+  var s=SESSIONS.filter(function(x){return x.id===f.session;})[0]||{date:''};
+  var n=FOCUS.filter(function(x){return !x.draft;}).sort(function(a,b){return String(a.session).replace(/\D/g,'')-String(b.session).replace(/\D/g,'');}).indexOf(f)+1;
+  var src=(typeof _getPhotoSrc==='function')?f.who.map(function(w){return _getPhotoSrc(w);}).filter(Boolean):[];
+  var ph=src.length?'<div class="uc-ph">'+src.map(function(u){return '<img src="'+u+'" alt="">';}).join('')+'</div>':'';
+  var body=_jrBody({body:f.body,quote:f.quote},'focus-'+f.id).replace(/<div class="fake-ad-inline"[^>]*><\/div>/g,'');
+  var html='<button class="fm-x" aria-label="Fermer" onclick="closeFocus()">×</button><div class="fm-in journal"><article class="jr-paper">'
+    +'<div class="jr-mast"><div class="jr-mast-t">VESTIAIRE</div><div class="jr-mast-s">L’hebdo du five du lundi</div><div class="jr-rule"></div>'
+    +'<div class="jr-date"><span>Focus'+(n?' N°'+n:'')+'</span><span>Après le '+(s.date||'')+'</span><span>Prix : une Ciney</span></div></div>'
+    +'<div class="fm-hero" style="margin-top:.9rem">'+ph+'<div class="fm-hero-t"><div class="uc-k" style="background:#b9a4ff;color:#17102e;align-self:flex-start;margin-bottom:.5rem">'+(f.kicker||'Focus')+'</div><div class="fm-hero-n">'+f.who.join(' & ')+'</div></div></div>'
+    +'<div class="article-headline">'+_frTypo(f.headline)+'</div><div class="article-sub">'+_frTypo(f.sub)+'</div>'+_jrByline()+'<hr class="article-divider">'
+    +_focusStatsHtml(f)+body+'</article></div>';
+  var m=document.getElementById('focus-modal');
+  if(!m){ m=document.createElement('div'); m.id='focus-modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Focus');
+    m.addEventListener('click',function(e){ if(e.target===m) closeFocus(); }); document.body.appendChild(m); }
+  _focusOpener=document.activeElement; m.innerHTML=html; m.scrollTop=0; m.classList.add('on'); document.body.style.overflow='hidden';
+  var x=m.querySelector('.fm-x'); if(x) x.focus();
+}
+function closeFocus(){
+  var m=document.getElementById('focus-modal'); if(!m) return; m.classList.remove('on'); m.innerHTML=''; document.body.style.overflow='';
+  if(_focusOpener&&_focusOpener.focus) try{ _focusOpener.focus(); }catch(e){}
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var m=document.getElementById('focus-modal'); if(m&&m.classList.contains('on')) closeFocus(); } });
 
 /* == VUE PRESSE ==
    Les articles vivaient enfermes dans la session qui les portait : un seul lisible
@@ -7471,7 +7754,7 @@ function _prRenderList(){
     h += '</div>';
 
     if(open){
-      var body = '<div class="jr-paper">' + _jrByline()
+      var body = '<div class="jr-paper">' + _jrByline() + _jrFiche(s)
         + _jrBody(art, it.id, function(t){ return _prMark(t, re); })
         + _jrScore(s) + '</div>';
       h += '<div class="pr-body journal">' + body + '</div>';
@@ -7520,6 +7803,12 @@ function renderPresseView(){
   });
   h += '</datalist>';
 
+  var _fp = _focusPublished();
+  if(_fp.length && !_presseQuery.trim()){
+    h += '<div class="pr-focus"><h4>Focus</h4>';
+    _fp.forEach(function(f){ h += '<button onclick="openFocus(\''+f.id+'\')">'+_prEsc(f.headline)+'<small>'+_prEsc(f.who.join(' & '))+'</small></button>'; });
+    h += '</div>';
+  }
   h += '<div id="pr-list"></div>';
   h += '</div>';
   wrap.innerHTML = h;
@@ -9279,7 +9568,7 @@ function updateCountdown() {
   /* ── Rendu : une grande carte + un rail de cartes stats ──
      Chaque carte garde sa période (onglets) et se redessine seule. La carte entière est cliquable
      (hors onglets), clavier compris. Les cartes déjà montées sont réutilisées quand les votes arrivent. */
-  var KIND={press:'press',motm:'motm',duo:'duo',solo:'solo',team:'team'};
+  var KIND={press:'press',motm:'motm',duo:'duo',solo:'solo',team:'team',focus:'focus'};
   function uCard(a,size){
     var el=h('uc '+size), sc, sl=a.noScope?[null]:scopes();
     el.setAttribute('data-k',KIND[a.type]||'press'); el.tabIndex=0; el.setAttribute('role','link');
@@ -9334,12 +9623,21 @@ function updateCountdown() {
   }catch(e){}
   var _hasPress=false; try{ _hasPress=hasContent(PRESS); }catch(e){}
   function voteSpots(){ return SPOTS.filter(function(x){return x.vote&&hasContent(x);}); }
+  /* un focus devient une carte du rail : le texte est figé, le chiffre en gros est recalculé */
+  var _fspots={};
+  function focusSpot(f){
+    if(_fspots[f.id]) return _fspots[f.id];
+    return _fspots[f.id]={id:'focus-'+f.id,type:'focus',noScope:true,gen:function(){
+      return {kick:'Focus · '+f.who.join(' & '),names:f.who,big:_focusBig(f),head:f.headline,dek:f.sub,cta:['Lire le focus',function(){ openFocus(f.id); }]}; }};
+  }
   var uneBox=document.getElementById('une');
   /* grande carte : le dernier article, sinon l'homme du match ; le reste va dans le rail */
   function mountUne(){
     if(!uneBox) return;
     var vs=voteSpots(), hero=_hasPress?PRESS:(vs[0]||null); if(!hero){ uneBox.style.display='none'; return; }
-    var rail=vs.filter(function(x){return x!==hero;}).concat(_picked).slice(0,5);
+    var recent=SESSIONS.slice(0,3).map(function(x){return x.id;});
+    var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0;}).slice(0,3).map(focusSpot); }catch(e){}
+    var rail=fx.concat(vs.filter(function(x){return x!==hero;})).concat(_picked).slice(0,6);
     uneBox.style.display=''; uneBox.textContent='';
     uneBox.appendChild(h('une-h','À la une'));
     function el(sp,size){ if(!sp._el||sp._size!==size){ sp._el=uCard(sp,size); sp._size=size; } return sp._el; }
