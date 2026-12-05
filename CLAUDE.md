@@ -886,6 +886,7 @@ joueurs** : toujours les faire valider par l'utilisateur avant publication.
 Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[noms], kind, kicker, headline, sub, body:[{type:'p'|'h3'|'footer',text}], quote?, publishedAt, draft?}`. Écrit au débrief **à la demande de l'utilisateur**, jamais automatiquement ; `draft:true` = invisible. **Toujours faire valider le texte avant de publier** (vrais joueurs, dépôt public).
 - Le texte est figé, mais le **bandeau de stats** (V/D, bilan, %, série) est recalculé à chaque ouverture (`_focusRows`) : il ne peut pas contredire le site.
 - Affichage : carte violette dans le rail « À la une » tant que `session` fait partie des 3 derniers matchs ; liste « Focus » en haut de l'onglet Presse ; lecture dans la modale `#focus-modal` (`openFocus`). Les focus n'entrent ni dans la recherche ni dans le filtre de saison de la Presse.
+- **Péremption automatique :** `cond:{run:'D'|'V',min:N}` (`_focusLive`) — le focus ne reste dans le rail que tant que la série en cours du joueur est du même sens et ≥ N (Alex gagne → son focus sur les défaites sort ; une absence ne casse rien). Il passe alors en « archive » dans la liste Presse, avec la mention « série terminée » dans la modale. Toujours renseigner `cond` pour un focus de série.
 - Règles : faits tirés des données uniquement (pas de buts ni de passes inventés sans le film du match), ton taquin jamais cruel, vocabulaire « le cinq blanc / bleu ».
 - Idées d'angles : série de défaites/victoires, montagnes russes, duo sorti de la zone rouge.
 

@@ -7380,6 +7380,7 @@ function renderArticle(s) {
 var FOCUS = [
  {
   "id": "alex-s31",
+ "cond": {"run": "D", "min": 6},
   "session": "s31",
   "who": [
    "Alex"
@@ -7418,6 +7419,7 @@ var FOCUS = [
  },
  {
   "id": "landry-s31",
+ "cond": {"run": "V", "min": 4},
   "session": "s31",
   "who": [
    "Landry"
@@ -7456,6 +7458,7 @@ var FOCUS = [
  },
  {
   "id": "hugo-s31",
+ "cond": {"run": "D", "min": 4},
   "session": "s31",
   "who": [
    "Hugo"
@@ -7497,6 +7500,15 @@ var FOCUS = [
 function _focusPublished(){
   return FOCUS.filter(function(f){ return !f.draft; }).sort(function(a,b){ return String(b.session).replace(/\D/g,'') - String(a.session).replace(/\D/g,''); });
 }
+/* Un focus n'est mis en avant que tant que sa série tient : `cond` = {run:'D'|'V', min:N}.
+   Dès que la série en cours du joueur n'est plus du même sens ou tombe sous N (il gagne, alors
+   qu'on parlait de ses défaites), le focus quitte le rail et passe en « archive » dans la Presse.
+   Une absence ne casse pas la série (seuls les matchs joués comptent). */
+function _focusLive(f){
+  if(!f.cond) return true;
+  var st=_focusSummary(f);
+  return st.last===f.cond.run && st.streak>=f.cond.min;
+}
 /* résultats du joueur (ou du duo) match par match sur la saison de la fiche, du plus ancien au plus récent */
 function _focusRows(f){
   var season = _seasonOfDate((SESSIONS.filter(function(x){return x.id===f.session;})[0]||{}).date) || _currentSeason();
@@ -7526,7 +7538,7 @@ function _focusStatsHtml(f){
     +'<div><b>'+st.wins+'/'+st.played+'</b><span>'+(f.who.length>1?'victoires ensemble':'bilan')+'</span></div>'
     +'<div><b>'+pct+' %</b><span>de victoires</span></div>'
     +(st.streak>=2?'<div><b>'+st.streak+' '+(st.last==='V'?'V':'D')+'</b><span>série en cours</span></div>':'')
-    +'</div><div class="fm-note">Saison '+String(st.season||'').replace('-','‑')+' · V victoire · D défaite · – absent'+(f.who.length>1?' ou pas dans la même équipe':'')+'. Ce bandeau se met à jour tout seul.</div></div>';
+    +'</div><div class="fm-note">Saison '+String(st.season||'').replace('-','‑')+' · V victoire · D défaite · – absent'+(f.who.length>1?' ou pas dans la même équipe':'')+'. '+(_focusLive(f)?'':'<b>La série évoquée dans cet article est terminée.</b> ')+'Ce bandeau se met à jour tout seul.</div></div>';
 }
 var _focusOpener=null;
 function openFocus(id){
@@ -7806,7 +7818,7 @@ function renderPresseView(){
   var _fp = _focusPublished();
   if(_fp.length && !_presseQuery.trim()){
     h += '<div class="pr-focus"><h4>Focus</h4>';
-    _fp.forEach(function(f){ h += '<button onclick="openFocus(\''+f.id+'\')">'+_prEsc(f.headline)+'<small>'+_prEsc(f.who.join(' & '))+'</small></button>'; });
+    _fp.slice().sort(function(a,b){ return (_focusLive(b)?1:0)-(_focusLive(a)?1:0); }).forEach(function(f){ h += '<button onclick="openFocus(\''+f.id+'\')">'+_prEsc(f.headline)+'<small>'+_prEsc(f.who.join(' & '))+(_focusLive(f)?'':' · archive')+'</small></button>'; });
     h += '</div>';
   }
   h += '<div id="pr-list"></div>';
@@ -9636,7 +9648,7 @@ function updateCountdown() {
     if(!uneBox) return;
     var vs=voteSpots(), hero=_hasPress?PRESS:(vs[0]||null); if(!hero){ uneBox.style.display='none'; return; }
     var recent=SESSIONS.slice(0,3).map(function(x){return x.id;});
-    var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0;}).slice(0,3).map(focusSpot); }catch(e){}
+    var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0&&_focusLive(f);}).slice(0,3).map(focusSpot); }catch(e){}
     var rail=fx.concat(vs.filter(function(x){return x!==hero;})).concat(_picked).slice(0,6);
     uneBox.style.display=''; uneBox.textContent='';
     uneBox.appendChild(h('une-h','À la une'));
