@@ -9834,17 +9834,16 @@ function updateCountdown() {
     var base=_hasPress?PRESS:(SPOTS.filter(function(x){return x.type==='motm'&&hasContent(x);})[0]||null); if(!base) return null;
     var recent=SESSIONS.slice(0,3).map(function(x){return x.id;});
     var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0&&_focusLive(f);}).map(focusSpot); }catch(e){}
-    var cands=[base].concat(fx), last=null; try{ last=localStorage.getItem('une_hero'); }catch(e){}
-    var fresh=cands.filter(function(x){return x.id!==last;}); if(!fresh.length) fresh=cands;
-    var hero=fresh[Math.floor(Math.random()*fresh.length)]; try{ localStorage.setItem('une_hero',hero.id); }catch(e){}
-    var rail=[], used={}; used[hero.id]=1;
-    function add(sp){ if(sp&&!used[sp.id]&&rail.length<8){ used[sp.id]=1; rail.push(sp); } }
-    var fl=shuffle(fx.filter(function(x){return x!==hero;})); add(fl[0]);
-    if(hero!==base&&_hasPress) add(base);
-    var groups={}; SPOTS.filter(function(x){return hasContent(x);}).forEach(function(x){ var g=x.grp||x.type; (groups[g]=groups[g]||[]).push(x); });
-    Object.keys(groups).forEach(function(g){ groups[g]=shuffle(groups[g]); });
-    var keys=shuffle(Object.keys(groups).filter(function(g){return g!=='motm';})); if(groups.motm) keys.unshift('motm');
-    for(var round=0;round<6&&rail.length<8;round++) keys.forEach(function(g){ var sp=groups[g][round]; if(sp) add(sp); });
+    /* Tirage UNIFORME sur toutes les cartes (focus, fiches joueur, records, duos, presse, votes…) : aucune famille
+       n'est favorisée. Seul le dernier article est boosté : il a 4 chances sur 10 d'être la grande carte et, sinon,
+       une place assurée en tête du rail. Jamais la même grande carte deux fois de suite (localStorage). */
+    var pool=SPOTS.filter(function(x){return hasContent(x);}).concat(fx), last=null; try{ last=localStorage.getItem('une_hero'); }catch(e){}
+    pool=pool.filter(function(x){return x!==base;});
+    var others=pool.filter(function(x){return x.id!==last;}); if(!others.length) others=pool;
+    var hero=(base.id!==last&&(!others.length||Math.random()<.4))?base:shuffle(others)[0]||base;
+    try{ localStorage.setItem('une_hero',hero.id); }catch(e){}
+    var rail=[]; if(hero!==base&&_hasPress) rail.push(base);
+    shuffle(pool.filter(function(x){return x!==hero;})).forEach(function(x){ if(rail.length<8) rail.push(x); });
     return {hero:hero.id,rail:rail.map(function(x){return x.id;})};
   }
   function mountUne(){
