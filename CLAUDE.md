@@ -887,6 +887,7 @@ Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[
 - Le texte est figé, mais le **bandeau de stats** (V/D, bilan, %, série) est recalculé à chaque ouverture (`_focusRows`) : il ne peut pas contredire le site.
 - Affichage : carte violette dans le rail « À la une » tant que `session` fait partie des 3 derniers matchs ; liste « Focus » en haut de l'onglet Presse ; lecture dans la modale `#focus-modal` (`openFocus`). Les focus n'entrent ni dans la recherche ni dans le filtre de saison de la Presse.
 - **Péremption automatique :** `cond:{run:'D'|'V',min:N}` (`_focusLive`) — le focus ne reste dans le rail que tant que la série en cours du joueur est du même sens et ≥ N (Alex gagne → son focus sur les défaites sort ; une absence ne casse rien). Il passe alors en « archive » dans la liste Presse, avec la mention « série terminée » dans la modale. Toujours renseigner `cond` pour un focus de série.
+- **Rotation :** à chaque ouverture, la grande carte « À la une » est tirée au sort parmi le dernier article et les focus encore vivants (jamais la même deux fois de suite, `localStorage` `une_hero`), un focus occupe la 1ʳᵉ place du rail et le reste du rail est mélangé.
 - Règles : faits tirés des données uniquement (pas de buts ni de passes inventés sans le film du match), ton taquin jamais cruel, vocabulaire « le cinq blanc / bleu ».
 - Idées d'angles : série de défaites/victoires, montagnes russes, duo sorti de la zone rouge.
 

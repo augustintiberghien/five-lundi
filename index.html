@@ -9646,10 +9646,19 @@ function updateCountdown() {
   /* grande carte : le dernier article, sinon l'homme du match ; le reste va dans le rail */
   function mountUne(){
     if(!uneBox) return;
-    var vs=voteSpots(), hero=_hasPress?PRESS:(vs[0]||null); if(!hero){ uneBox.style.display='none'; return; }
+    var vs=voteSpots(), base=_hasPress?PRESS:(vs[0]||null); if(!base){ uneBox.style.display='none'; return; }
     var recent=SESSIONS.slice(0,3).map(function(x){return x.id;});
-    var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0&&_focusLive(f);}).slice(0,3).map(focusSpot); }catch(e){}
-    var rail=fx.concat(vs.filter(function(x){return x!==hero;})).concat(_picked).slice(0,6);
+    var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0&&_focusLive(f);}).map(focusSpot); }catch(e){}
+    /* Rotation : la grande carte et le focus du rail changent à chaque ouverture (jamais deux fois de suite
+       la même à la une, mémoire dans localStorage). Les focus récents se relaient, le dernier article reste
+       l'un des candidats de la une. */
+    var cands=[base].concat(fx), last=null; try{ last=localStorage.getItem('une_hero'); }catch(e){}
+    var fresh=cands.filter(function(x){return x.id!==last;}); if(!fresh.length) fresh=cands;
+    var hero=fresh[Math.floor(Math.random()*fresh.length)]; try{ localStorage.setItem('une_hero',hero.id); }catch(e){}
+    var fxLeft=shuffle(fx.filter(function(x){return x!==hero;}));
+    var rest=shuffle(vs.filter(function(x){return x!==hero;}).concat(_picked.filter(function(x){return x!==hero;})));
+    if(hero!==base&&_hasPress) rest.unshift(base);
+    var rail=fxLeft.slice(0,1).concat(rest).slice(0,6);
     uneBox.style.display=''; uneBox.textContent='';
     uneBox.appendChild(h('une-h','À la une'));
     function el(sp,size){ if(!sp._el||sp._size!==size){ sp._el=uCard(sp,size); sp._size=size; } return sp._el; }
