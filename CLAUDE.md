@@ -859,10 +859,14 @@ sur **toutes** les pages ; ils tiennent aujourd'hui en ~282 px. Au-delà d'envir
 
 ### Spots « À la une » (décembre 2026)
 
-Le carrousel alterne les fausses pubs avec des **cartes vraies**, au look « une de journal » (papier crème,
-Playfair, accent rouge, photo du joueur sur fond flouté, titre façon presse). Étiquette sous le carrousel :
-« À la une · pas une pub ». Chaque carte propose des **onglets de période** (chaque saison + « Toujours »)
-qui la recalculent sur place, et un lien qui ouvre la vue concernée au bon périmètre.
+Un bloc éditorial `#une` **au-dessus** des fausses pubs (séparées par un filet « Publicités »), sans
+rotation automatique : une **grande carte** (dernier article, sinon homme du match) + un **rail** horizontal de
+cartes stats. Direction « sport » : fond vert nuit, titres Saira Condensed en capitales, pastille de rubrique colorée
+(`data-k` : press rouge, motm or, duo vert, solo bleu, team orange), portrait **en duotone vert/or + grain** qui se
+fond dans la carte (uniformise des photos de définitions inégales ; les 80×100 sont affichées à ~1,9× max, fondues
+vers le haut). Chaque carte a des **onglets de période** (chaque saison + « Toujours ») qui la recalculent, est
+cliquable en entier (clavier compris) et ouvre la vue concernée au bon périmètre. Le carrousel de pubs, lui, se met
+en pause au survol/focus et passe en compteur « n / N » au-delà de 20 cartes.
 
 Tout est dans le tableau `SPOTS` (dernier `<script>`), un générateur `gen(saison)` par spot — renvoie
 `{kick, names, big|panel, head, dek, cta}` ou `null` s'il n'a rien à dire (le spot, ou l'onglet, disparaît) :
