@@ -881,6 +881,17 @@ Pour une nouvelle stat : ajouter un objet à `SPOTS`.
 ⚠️ Les commentaires et « déjà commandé » sont des **propos fictifs prêtés à de vrais
 joueurs** : toujours les faire valider par l'utilisateur avant publication.
 
+### Focus : mini-articles individuels hebdomadaires (décembre 2026)
+
+Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[noms], kind, kicker, headline, sub, body:[{type:'p'|'h3'|'footer',text}], quote?, publishedAt, draft?}`. Écrit au débrief **à la demande de l'utilisateur**, jamais automatiquement ; `draft:true` = invisible. **Toujours faire valider le texte avant de publier** (vrais joueurs, dépôt public).
+- Le texte est figé, mais le **bandeau de stats** (V/D, bilan, %, série) est recalculé à chaque ouverture (`_focusRows`) : il ne peut pas contredire le site.
+- Affichage : carte violette dans le rail « À la une » tant que `session` fait partie des 3 derniers matchs ; liste « Focus » en haut de l'onglet Presse ; lecture dans la modale `#focus-modal` (`openFocus`). Les focus n'entrent ni dans la recherche ni dans le filtre de saison de la Presse.
+- Règles : faits tirés des données uniquement (pas de buts ni de passes inventés sans le film du match), ton taquin jamais cruel, vocabulaire « le cinq blanc / bleu ».
+- Idées d'angles : série de défaites/victoires, montagnes russes, duo sorti de la zone rouge.
+
+### Fiche du match (décembre 2026)
+`_jrFiche(s)` / `_jrFacts(s)` ajoutent en tête de chaque article les deux cinq, le score et 2-3 « chiffres du soir » calculés sur `SESSIONS` jusqu'à ce match inclus (stables dans le temps). Rien à écrire à la main.
+
 ## Articles façon journal (depuis septembre 2026)
 
 Tous les articles (page de session **et** onglet Presse) s'affichent comme une page de
