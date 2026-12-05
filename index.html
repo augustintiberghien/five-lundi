@@ -9566,6 +9566,183 @@ function updateCountdown() {
         dek:'Le plus de titres d’homme du match '+sTxt(sc)+(nx?', devant '+nx+' ('+cnt[nx]+').':'.'),cta:['Voir le palmarès',statsGo(sc)]}; }}
   ];
 
+  /* ── Stock élargi : records, face-à-face, presse, votes, et une fiche par joueur ──
+     Même principe que plus haut : tout est calculé sur SESSIONS / ARTICLES / votes clos. */
+  function list(l){ return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1]; }
+  function dFr(m){ return String(m.date||'').replace(/\s*\d{4}\s*$/,''); }
+  function sc2(x){ return Math.max(x[0],x[1])+HY+Math.min(x[0],x[1]); }
+  function de(n){ return /^[AEIOUHÉÈÂÎÔ]/i.test(n)?'d’'+n:'de '+n; }
+  function fr1(v){ return (Math.round(v*10)/10).toString().replace('.',','); }
+  function esc(t){ return String(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  /* matchs d'un joueur sur la période : résultat, côté, buts pour/contre, coéquipiers, adversaires */
+  function hist(n,sc){
+    var out=[]; chronoOf(sc).forEach(function(m){
+      var p=m.players.filter(function(x){return x.name===n;})[0], x=scoreOf(m); if(!p||!x) return;
+      var a=p.teamA;
+      out.push({m:m,win:(a&&m.scoreWinner==='A')||(!a&&m.scoreWinner==='B'),side:a?'A':'B',gf:a?x[0]:x[1],ga:a?x[1]:x[0],
+        mates:m.players.filter(function(q){return q.teamA===a&&q.name!==n&&q.name!=='Invité';}).map(function(q){return q.name;}),
+        opp:m.players.filter(function(q){return q.teamA!==a&&q.name!=='Invité';}).map(function(q){return q.name;})});
+    }); return out;
+  }
+  function bestRun(l,val){ var b=0,c=0,e=-1; l.forEach(function(x,i){ if(val(x)){ c++; if(c>b){ b=c; e=i; } } else c=0; }); return {n:b,end:e}; }
+  /* articles : nombre de mentions d'un prénom, par période */
+  var _artCnt={};
+  function artCounts(sc){
+    var k=sc||'all'; if(_artCnt[k]) return _artCnt[k]; var cnt={}, names=Object.keys(PLAYER_NOTES||{}).filter(function(n){return n!=='Invité';});
+    SESSIONS.forEach(function(s){
+      var art=ARTICLES[s.id]; if(!art||(sc&&_seasonOfDate(s.date)!==sc)) return;
+      var txt=[art.headline,art.sub].concat((art.body||[]).map(function(b){return b.text;})).join(' ').replace(/<[^>]+>/g,' ');
+      names.forEach(function(n){ var m=txt.match(new RegExp('(^|[^A-Za-zÀ-ÿ])'+esc(n)+'(?![A-Za-zÀ-ÿ])','g')); if(m) cnt[n]=(cnt[n]||0)+1; });
+    });
+    return _artCnt[k]=cnt;
+  }
+  function pressGo(n,sc){ return function(){ _presseSeason=sc; _presseQuery=n||''; showPresse(); }; }
+  /* votes clos de la période : lignes brutes des soirs dont le vote est terminé */
+  function closedVotes(sc){
+    if(!_votes) return []; var t=_computeMotmTitles(_votes,sc).titlesBySession;
+    return _votes.filter(function(v){ return t[v.session_id]; });
+  }
+  function sessOf(id){ return SESSIONS.filter(function(x){return x.id===id;})[0]||{date:''}; }
+
+  function playerFacts(n,sc){
+    var H=hist(n,sc), p=H.length; if(!p) return [];
+    var w=H.filter(function(x){return x.win;}).length, F=[], who=[n], cta=soloCta(sc);
+    var pct=w/p, ws=sTxt(sc);
+    F.push({kick:'Le bilan · '+sLab(sc),names:who,big:pc(pct),
+      head:pct>=.6?n+' gagne plus qu’il ne perd':pct<=.34?n+' attend son heure':n+', pile au milieu du peloton',
+      dek:pl(w,'victoire','victoires')+' en '+pl(p,'match','matchs')+' '+ws+'.',cta:cta});
+    var br=bestRun(H,function(x){return x.win;});
+    if(br.n>=3) F.push({kick:'Plus belle série · '+sLab(sc),names:who,big:br.n+NB+'de suite',head:n+' a déjà gagné '+nw(br.n)+' matchs de rang',
+      dek:'Sa meilleure série '+ws+', arrêtée le '+(H[br.end+1]?dFr(H[br.end+1].m):'… pas encore')+'.',cta:cta});
+    var lr=bestRun(H,function(x){return !x.win;});
+    if(lr.n>=3) F.push({kick:'Traversée du désert · '+sLab(sc),names:who,big:lr.n+NB+'défaites',head:n+' a connu '+nw(lr.n)+' défaites de rang',
+      dek:'La pire série '+ws+'. Ça forge le caractère, paraît-il.',cta:cta});
+    var a=H.filter(function(x){return x.side==='A';}).length, mx=Math.max(a,p-a);
+    if(p>=5&&mx/p>=.75){ var bl=a>=p-a, sw=H.filter(function(x){return x.side===(bl?'A':'B');}).filter(function(x){return x.win;}).length;
+      F.push({kick:'Sa couleur · '+sLab(sc),names:who,big:mx+NB+'sur'+NB+p,head:n+', fidèle au cinq '+(bl?'blanc':'bleu'),
+        dek:'Joue sous cette couleur '+mx+' fois sur '+p+' '+ws+', pour '+pl(sw,'victoire','victoires')+'.',cta:cta}); }
+    var mt={}, op={};
+    H.forEach(function(x){
+      x.mates.forEach(function(m){ var o=mt[m]||(mt[m]={t:0,w:0}); o.t++; if(x.win) o.w++; });
+      x.opp.forEach(function(m){ var o=op[m]||(op[m]={t:0,w:0}); o.t++; if(x.win) o.w++; });
+    });
+    var ml=Object.keys(mt).filter(function(k){return mt[k].t>=3;}).map(function(k){return {k:k,t:mt[k].t,w:mt[k].w,pct:mt[k].w/mt[k].t};});
+    var good=ml.filter(function(x){return x.pct>=.7;}).sort(function(x,y){return y.pct-x.pct||y.t-x.t;})[0];
+    if(good) F.push({kick:'Porte-bonheur · '+sLab(sc),names:[n,good.k],big:good.w+NB+'sur'+NB+good.t,head:'Avec '+good.k+', '+n+' gagne presque tout',
+      dek:pl(good.w,'victoire','victoires')+' en '+pl(good.t,'match','matchs')+' ensemble '+ws+'.',cta:duoCta(sc)});
+    var bad=ml.filter(function(x){return x.pct<=.34;}).sort(function(x,y){return x.pct-y.pct||y.t-x.t;})[0];
+    if(bad) F.push({kick:'À régler · '+sLab(sc),names:[n,bad.k],big:bad.w+NB+'sur'+NB+bad.t,head:n+' et '+bad.k+' cherchent le bon réglage',
+      dek:pl(bad.w,'victoire','victoires')+' seulement en '+pl(bad.t,'match','matchs')+' côte à côte '+ws+'.',cta:duoCta(sc)});
+    var ol=Object.keys(op).filter(function(k){return op[k].t>=4;}).map(function(k){return {k:k,t:op[k].t,w:op[k].w,pct:op[k].w/op[k].t};});
+    var nem=ol.filter(function(x){return x.pct<=.3;}).sort(function(x,y){return x.pct-y.pct||y.t-x.t;})[0];
+    if(nem) F.push({kick:'Bête noire · '+sLab(sc),names:[n,nem.k],big:nem.w+NB+'sur'+NB+nem.t,head:nem.k+', la bête noire d'+(/^[AEIOUHÉÈÂÎÔ]/i.test(n)?'’':'e ')+n,
+      dek:'Face à face, '+n+' ne gagne que '+nem.w+' fois sur '+nem.t+' quand '+nem.k+' est dans l’autre cinq.',cta:duoCta(sc)});
+    var cli=ol.filter(function(x){return x.pct>=.75;}).sort(function(x,y){return y.pct-x.pct||y.t-x.t;})[0];
+    if(cli) F.push({kick:'Face à face · '+sLab(sc),names:[n,cli.k],big:cli.w+NB+'sur'+NB+cli.t,head:n+' adore affronter '+cli.k,
+      dek:pl(cli.w,'victoire','victoires')+' en '+pl(cli.t,'confrontation','confrontations')+' quand '+cli.k+' joue de l’autre côté.',cta:duoCta(sc)});
+    if(p>=5){ var gf=0,ga=0; H.forEach(function(x){gf+=x.gf;ga+=x.ga;});
+      F.push({kick:'Les buts · '+sLab(sc),names:who,big:fr1(gf/p),head:'Quand '+n+' joue, son cinq marque '+fr1(gf/p)+' buts',
+        dek:'En moyenne '+ws+', pour '+fr1(ga/p)+' encaissés.',cta:cta}); }
+    var bw=null, bd=null; H.forEach(function(x){ var g=x.gf-x.ga; if(g>=5&&(!bw||g>=bw.g)) bw={g:g,x:x}; if(-g>=5&&(!bd||-g>=bd.g)) bd={g:-g,x:x}; });
+    if(bw) F.push({kick:'Le carton · '+sLab(sc),names:who,big:bw.x.gf+HY+bw.x.ga,head:'Le '+dFr(bw.x.m)+', '+n+' s’offre un carton',
+      dek:'Sa plus large victoire '+ws+' : '+bw.g+' buts d’écart.',cta:cta});
+    if(bd) F.push({kick:'Soirée à oublier · '+sLab(sc),names:who,big:bd.x.gf+HY+bd.x.ga,head:'Le '+dFr(bd.x.m)+', '+n+' préfère ne plus en parler',
+      dek:'Sa plus lourde défaite '+ws+' : '+bd.g+' buts d’écart. La suite ne peut être que meilleure.',cta:cta});
+    var og=H.filter(function(x){return Math.abs(x.gf-x.ga)===1;}); if(p>=5&&og.length>=3){ var ow=og.filter(function(x){return x.win;}).length;
+      F.push({kick:'Suspense · '+sLab(sc),names:who,big:og.length+NB+'sur'+NB+p,head:n+', spécialiste des matchs à un but',
+        dek:pl(og.length,'match','matchs')+' décidés à un seul but '+ws+' : '+pl(ow,'victoire','victoires')+', '+pl(og.length-ow,'défaite','défaites')+'.',cta:cta}); }
+    if(p<=2&&!sc) F.push({kick:'Nouveau venu',names:who,big:pl(p,'match','matchs'),head:n+' a débuté le '+dFr(H[0].m),
+      dek:pl(w,'victoire','victoires')+' pour l’instant. Bienvenue dans le vestiaire.',cta:cta});
+    var ac=artCounts(sc), k=ac[n]||0;
+    if(k>=2){ var rk=1+Object.keys(ac).filter(function(x){return ac[x]>k;}).length;
+      F.push({kick:'Revue de presse · '+sLab(sc),names:who,big:pl(k,'article','articles'),head:n+', cité dans '+nw(k)+' articles',
+        dek:(rk<=3?'Sur le podium des plus cités ':'Rang '+rk+' des plus cités ')+ws+'.',cta:['Lire la presse',pressGo(n,sc)]}); }
+    var cv=closedVotes(sc), rec=cv.filter(function(v){return v.motm===n;});
+    if(rec.length>=2) F.push({kick:'Cote de popularité · '+sLab(sc),names:who,big:pl(rec.length,'voix','voix'),head:n+' : '+rec.length+' voix d’homme du match',
+      dek:'Reçues '+ws+', sur les soirs où le vote est clos.',cta:['Voir le palmarès',statsGo(sc)]});
+    var mu=null; Object.keys(mt).forEach(function(m){
+      var a1=cv.filter(function(v){return v.voter===n&&v.motm===m;}).length, a2=cv.filter(function(v){return v.voter===m&&v.motm===n;}).length;
+      if(a1&&a2&&(!mu||a1+a2>mu.c)) mu={m:m,c:a1+a2}; });
+    if(mu) F.push({kick:'Amour réciproque · '+sLab(sc),names:[n,mu.m],big:mu.c+NB+'votes',head:n+' et '+mu.m+' se sont votés l’un l’autre',
+      dek:'Un classique du vestiaire : chacun a trouvé l’autre homme du match.',cta:['Voir le palmarès',statsGo(sc)]});
+    var cm=cv.filter(function(v){return v.motm===n&&v.voter!==n&&v.comment&&v.comment.trim().length>=25&&v.comment.trim().length<=140;});
+    if(cm.length){ var c1=cm[(n.length+cm.length)%cm.length]; F.push({kick:'Ce qu’on en dit',names:who,head:'« '+c1.comment.trim().replace(/\s+/g,' ')+' »',
+      dek:c1.voter+', après le '+dFr(sessOf(c1.session_id))+'.',cta:['Voir le palmarès',statsGo(sc)]}); }
+    return F;
+  }
+  /* une fiche par joueur : chaque visite en tire un fait au hasard (fixe pour la durée de la visite) */
+  try{ Object.keys(_computeStats(null).players).forEach(function(n){
+    var seed=Math.floor(Math.random()*1000);
+    SPOTS.push({id:'pl-'+n,type:'solo',grp:'joueur',gen:function(sc){ var F=playerFacts(n,sc); return F.length?F[seed%F.length]:null; }});
+  }); }catch(e){}
+
+  /* records et curiosités de la saison, du groupe entier */
+  SPOTS.push(
+   {id:'recBlowout',type:'team',grp:'record',gen:function(sc){
+      var c=ctx(sc); if(c.chrono.length<4) return null; var b=null;
+      c.chrono.forEach(function(m){ var x=scoreOf(m); if(!x) return; var g=Math.abs(x[0]-x[1]); if(!b||g>=b.g) b={m:m,x:x,g:g}; });
+      if(!b||b.g<5) return null; var W=b.m.players.filter(function(q){return q.teamA===(b.m.scoreWinner==='A');}).map(function(q){return q.name;});
+      return {kick:'Le carton · '+sLab(sc),names:W.slice(0,3),big:sc2(b.x),head:sc2(b.x)+' : le plus gros écart '+sTxt(sc),
+        dek:'Le cinq '+(b.m.scoreWinner==='A'?'blanc':'bleu')+' ('+list(W)+') s’impose avec '+b.g+' buts d’écart le '+dFr(b.m)+'.',cta:['Voir les stats',statsGo(sc)]}; }},
+   {id:'recGoals',type:'team',grp:'record',gen:function(sc){
+      var c=ctx(sc); if(c.chrono.length<4) return null; var b=null;
+      c.chrono.forEach(function(m){ var x=scoreOf(m); if(!x) return; if(!b||x[0]+x[1]>=b.t) b={m:m,x:x,t:x[0]+x[1]}; });
+      return b?{kick:'Match fou · '+sLab(sc),panel:[String(b.t),'buts au total'],head:b.t+' buts en une soirée : le record '+sTxt(sc),
+        dek:'Le '+dFr(b.m)+', '+sc2(b.x)+'. Les gardiens s’en souviennent encore.',cta:['Voir les stats',statsGo(sc)]}:null; }},
+   {id:'recTight',type:'team',grp:'record',gen:function(sc){
+      var c=ctx(sc); if(c.chrono.length<4) return null; var b=null;
+      c.chrono.forEach(function(m){ var x=scoreOf(m); if(!x) return; if(!b||x[0]+x[1]<=b.t) b={m:m,x:x,t:x[0]+x[1]}; });
+      return b?{kick:'Verrou · '+sLab(sc),panel:[String(b.t),'buts au total'],head:'Le match le plus fermé '+sTxt(sc)+' : '+b.t+' buts',
+        dek:'Le '+dFr(b.m)+', '+sc2(b.x)+'. Les défenses avaient le dernier mot.',cta:['Voir les stats',statsGo(sc)]}:null; }},
+   {id:'oneGoal',type:'team',grp:'record',gen:function(sc){
+      var c=ctx(sc), n=c.chrono.length; if(n<5) return null;
+      var k=c.chrono.filter(function(m){ var x=scoreOf(m); return x&&Math.abs(x[0]-x[1])===1; }).length; if(k<3) return null;
+      return {kick:'Au courage · '+sLab(sc),panel:[k+'/'+n,'à un but'],head:k+' matchs sur '+n+' décidés à un seul but',
+        dek:'Soit '+pc(k/n)+' des journées '+sTxt(sc)+'. Rien ne se joue à la légère le lundi.',cta:['Voir les stats',statsGo(sc)]}; }},
+   {id:'sideRun',type:'team',grp:'record',gen:function(sc){
+      var c=ctx(sc); if(c.chrono.length<6) return null;
+      var a=bestRun(c.chrono,function(m){return m.scoreWinner==='A';}), b=bestRun(c.chrono,function(m){return m.scoreWinner==='B';}), t=a.n>=b.n?['A',a]:['B',b];
+      if(t[1].n<4) return null; var side=t[0]==='A'?'blanc':'bleu';
+      return {kick:'Le règne · '+sLab(sc),panel:[String(t[1].n),'victoires de rang'],head:'Le cinq '+side+' a gagné '+nw(t[1].n)+' fois de suite',
+        dek:'La plus longue série d’une couleur '+sTxt(sc)+', arrêtée le '+(c.chrono[t[1].end+1]?dFr(c.chrono[t[1].end+1]):'… elle court toujours')+'.',cta:['Voir les stats',statsGo(sc)]}; }},
+   {id:'duoRun',type:'duo',gen:function(sc){
+      var c=ctx(sc), run={}, best=null;
+      c.chrono.forEach(function(m){ ['A','B'].forEach(function(sd){
+        var t=m.players.filter(function(p){return (p.teamA?'A':'B')===sd&&p.name!=='Invité'&&c.st.players[p.name];}).map(function(p){return p.name;}).sort();
+        for(var x=0;x<t.length;x++) for(var y=x+1;y<t.length;y++){ var k=t[x]+'|'+t[y];
+          if(m.scoreWinner===sd){ run[k]=(run[k]||0)+1; if(!best||run[k]>best.n) best={k:k,n:run[k]}; } else run[k]=0; } }); });
+      if(!best||best.n<3) return null; var ab=best.k.split('|');
+      return {kick:'Série à deux · '+sLab(sc),names:ab,big:best.n+NB+'de suite',head:ab[0]+' et '+ab[1]+' ont gagné '+nw(best.n)+' fois ensemble',
+        dek:'La plus longue série d’un duo '+sTxt(sc)+'.',cta:duoCta(sc)}; }},
+   {id:'faceLop',type:'duo',grp:'face',gen:function(sc){
+      var c=ctx(sc), r={}; c.chrono.forEach(function(m){ m.players.forEach(function(a){ m.players.forEach(function(b){
+        if(a.teamA!==b.teamA&&a.name<b.name&&a.name!=='Invité'&&b.name!=='Invité'&&c.st.players[a.name]&&c.st.players[b.name]){
+          var k=a.name+'|'+b.name, o=r[k]||(r[k]={t:0,a:0}); o.t++; if((a.teamA&&m.scoreWinner==='A')||(!a.teamA&&m.scoreWinner==='B')) o.a++; } }); }); });
+      var l=Object.keys(r).filter(function(k){return r[k].t>=c.minT+1;}).map(function(k){var o=r[k], ab=k.split('|'); return o.a>=o.t-o.a?{w:ab[0],l:ab[1],x:o.a,y:o.t-o.a,t:o.t}:{w:ab[1],l:ab[0],x:o.t-o.a,y:o.a,t:o.t};})
+        .sort(function(p,q){return (q.x-q.y)/q.t-(p.x-p.y)/p.t||q.t-p.t;});
+      if(!l.length||(l[0].x-l[0].y)/l[0].t<.5) return null; var t=l[0];
+      return {kick:'Domination · '+sLab(sc),names:[t.w,t.l],big:t.x+HY+t.y,head:t.w+' a pris le dessus sur '+t.l,
+        dek:'Dans les '+t.t+' matchs où ils se sont affrontés '+sTxt(sc)+', '+t.w+' en gagne '+t.x+' et '+t.l+' '+t.y+'.',cta:duoCta(sc)}; }},
+   {id:'faceEven',type:'duo',grp:'face',gen:function(sc){
+      var c=ctx(sc), r={}; c.chrono.forEach(function(m){ m.players.forEach(function(a){ m.players.forEach(function(b){
+        if(a.teamA!==b.teamA&&a.name<b.name&&a.name!=='Invité'&&b.name!=='Invité'&&c.st.players[a.name]&&c.st.players[b.name]){
+          var k=a.name+'|'+b.name, o=r[k]||(r[k]={t:0,a:0}); o.t++; if((a.teamA&&m.scoreWinner==='A')||(!a.teamA&&m.scoreWinner==='B')) o.a++; } }); }); });
+      var l=Object.keys(r).filter(function(k){return r[k].t>=c.minT+2&&Math.abs(2*r[k].a-r[k].t)<=1;}).sort(function(p,q){return r[q].t-r[p].t;});
+      if(!l.length) return null; var ab=l[0].split('|'), o=r[l[0]];
+      return {kick:'Duel à égalité · '+sLab(sc),names:ab,big:o.a+HY+(o.t-o.a),head:ab[0]+' contre '+ab[1]+' : impossible de les départager',
+        dek:o.t+' confrontations '+sTxt(sc)+', un match d’écart au plus entre eux.',cta:duoCta(sc)}; }},
+   {id:'pressKing',type:'press',grp:'presse',gen:function(sc){
+      var ac=artCounts(sc), l=Object.keys(ac).sort(function(a,b){return ac[b]-ac[a]||a.localeCompare(b);}); if(!l.length||ac[l[0]]<3) return null;
+      var top=l.filter(function(n){return ac[n]===ac[l[0]];}).slice(0,3);
+      return {kick:'Revue de presse · '+sLab(sc),names:top,big:pl(ac[l[0]],'article','articles'),head:top.length>1?list(top)+' en tête des plus cités':top[0]+', la une de la presse',
+        dek:'Le plus de mentions dans les comptes rendus '+sTxt(sc)+'.',cta:['Lire la presse',pressGo('',sc)]}; }},
+   {id:'voteFav',type:'motm',vote:true,gen:function(sc){
+      var cv=closedVotes(sc), r={}; cv.forEach(function(v){ r[v.motm]=(r[v.motm]||0)+1; });
+      var l=Object.keys(r).sort(function(a,b){return r[b]-r[a]||a.localeCompare(b);}); if(!l.length||r[l[0]]<3) return null; var top=l.filter(function(n){return r[n]===r[l[0]];}).slice(0,3);
+      return {kick:'Chouchou du vestiaire · '+sLab(sc),names:top,big:pl(r[l[0]],'voix','voix'),head:top.length>1?list(top)+', les plus plébiscités':top[0]+', le plus plébiscité',
+        dek:'Le plus de voix d’homme du match reçues '+sTxt(sc)+', tous soirs confondus.',cta:['Voir le palmarès',statsGo(sc)]}; }}
+  );
+
   /* dernier article de presse : photo = homme du match de ce soir-là, sinon l'auteur de la citation */
   var PRESS={id:'press',type:'press',gen:function(){
     var s=SESSIONS.filter(function(x){return ARTICLES[x.id];})[0]; if(!s) return null; var art=ARTICLES[s.id], who=null;
@@ -9626,13 +9803,6 @@ function updateCountdown() {
   function shuffle(l){ return l.map(function(x){return [Math.random(),x];}).sort(function(x,y){return x[0]-y[0];}).map(function(x){return x[1];}); }
   var _fakes=shuffle(ADS.slice());
   function hasContent(sp){ var sl=sp.noScope?[null]:scopes(); for(var i=0;i<sl.length;i++){ try{ if(sp.gen(sl[i])) return true; }catch(e){} } return false; }
-  /* tirage de la visite : un duo, un solo, puis deux autres au hasard — variété garantie à chaque ouverture */
-  var _picked=[];
-  try{
-    var pool=shuffle(SPOTS.filter(function(x){return !x.vote&&hasContent(x);})), take=function(t){ var i=pool.findIndex(function(x){return x.type===t;}); return i<0?null:pool.splice(i,1)[0]; };
-    [take('duo'),take('solo')].forEach(function(x){ if(x) _picked.push(x); });
-    _picked=_picked.concat(pool.slice(0,2));
-  }catch(e){}
   var _hasPress=false; try{ _hasPress=hasContent(PRESS); }catch(e){}
   function voteSpots(){ return SPOTS.filter(function(x){return x.vote&&hasContent(x);}); }
   /* un focus devient une carte du rail : le texte est figé, le chiffre en gros est recalculé */
@@ -9642,23 +9812,40 @@ function updateCountdown() {
     return _fspots[f.id]={id:'focus-'+f.id,type:'focus',noScope:true,gen:function(){
       return {kick:'Focus · '+f.who.join(' & '),names:f.who,big:_focusBig(f),head:f.headline,dek:f.sub,cta:['Lire le focus',function(){ openFocus(f.id); }]}; }};
   }
-  var uneBox=document.getElementById('une');
-  /* grande carte : le dernier article, sinon l'homme du match ; le reste va dans le rail */
-  function mountUne(){
-    if(!uneBox) return;
-    var vs=voteSpots(), base=_hasPress?PRESS:(vs[0]||null); if(!base){ uneBox.style.display='none'; return; }
+  /* Tirage de la visite, fait UNE fois (et refait une seule fois quand les votes arrivent) : les relectures
+     toutes les 2 min ne doivent jamais changer les cartes sous les yeux du lecteur.
+     Grande carte : le dernier article ou un focus vivant, jamais la même deux fois de suite (localStorage).
+     Rail (8 cartes max) : un homme du match garanti, un focus, puis UNE carte par famille (duo, joueur, record,
+     face-à-face, presse, équipe…) dans un ordre aléatoire, puis on complète — sans quoi les 25 fiches
+     joueur noieraient le reste. */
+  var uneBox=document.getElementById('une'), _plan=null, _planV=null;
+  function spotById(id){
+    var l=SPOTS.concat([PRESS]); try{ _focusPublished().forEach(function(f){ l.push(focusSpot(f)); }); }catch(e){}
+    return l.filter(function(x){return x.id===id;})[0]||null;
+  }
+  function buildPlan(){
+    var base=_hasPress?PRESS:(SPOTS.filter(function(x){return x.type==='motm'&&hasContent(x);})[0]||null); if(!base) return null;
     var recent=SESSIONS.slice(0,3).map(function(x){return x.id;});
     var fx=[]; try{ fx=_focusPublished().filter(function(f){return recent.indexOf(f.session)>=0&&_focusLive(f);}).map(focusSpot); }catch(e){}
-    /* Rotation : la grande carte et le focus du rail changent à chaque ouverture (jamais deux fois de suite
-       la même à la une, mémoire dans localStorage). Les focus récents se relaient, le dernier article reste
-       l'un des candidats de la une. */
     var cands=[base].concat(fx), last=null; try{ last=localStorage.getItem('une_hero'); }catch(e){}
     var fresh=cands.filter(function(x){return x.id!==last;}); if(!fresh.length) fresh=cands;
     var hero=fresh[Math.floor(Math.random()*fresh.length)]; try{ localStorage.setItem('une_hero',hero.id); }catch(e){}
-    var fxLeft=shuffle(fx.filter(function(x){return x!==hero;}));
-    var rest=shuffle(vs.filter(function(x){return x!==hero;}).concat(_picked.filter(function(x){return x!==hero;})));
-    if(hero!==base&&_hasPress) rest.unshift(base);
-    var rail=fxLeft.slice(0,1).concat(rest).slice(0,6);
+    var rail=[], used={}; used[hero.id]=1;
+    function add(sp){ if(sp&&!used[sp.id]&&rail.length<8){ used[sp.id]=1; rail.push(sp); } }
+    var fl=shuffle(fx.filter(function(x){return x!==hero;})); add(fl[0]);
+    if(hero!==base&&_hasPress) add(base);
+    var groups={}; SPOTS.filter(function(x){return hasContent(x);}).forEach(function(x){ var g=x.grp||x.type; (groups[g]=groups[g]||[]).push(x); });
+    Object.keys(groups).forEach(function(g){ groups[g]=shuffle(groups[g]); });
+    var keys=shuffle(Object.keys(groups).filter(function(g){return g!=='motm';})); if(groups.motm) keys.unshift('motm');
+    for(var round=0;round<6&&rail.length<8;round++) keys.forEach(function(g){ var sp=groups[g][round]; if(sp) add(sp); });
+    return {hero:hero.id,rail:rail.map(function(x){return x.id;})};
+  }
+  function mountUne(){
+    if(!uneBox) return;
+    if(!_plan||_planV!==!!_votes){ _plan=buildPlan(); _planV=!!_votes; }
+    var hero=_plan&&spotById(_plan.hero); if(!hero||!hasContent(hero)){ _plan=buildPlan(); hero=_plan&&spotById(_plan.hero); }
+    if(!hero){ uneBox.style.display='none'; return; }
+    var rail=_plan.rail.map(spotById).filter(function(sp){ return sp&&hasContent(sp); });
     uneBox.style.display=''; uneBox.textContent='';
     uneBox.appendChild(h('une-h','À la une'));
     function el(sp,size){ if(!sp._el||sp._size!==size){ sp._el=uCard(sp,size); sp._size=size; } return sp._el; }
