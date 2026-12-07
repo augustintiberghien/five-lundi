@@ -343,6 +343,7 @@ qu'on n'a pas vu jouer. Plus gênant : `_getPlayerForm('Invité')` **accumule la
 tous les invités successifs** (au 21 septembre, −0,5 hérité de la défaite du 14, jouée
 par Samba). Demander le niveau à l'utilisateur et remettre la note à jour **à chaque
 invité** ; la vraie correction serait un nom par invité, comme `Samba`.
+**Samba a désormais un vrai profil** (s32, 7 décembre 2026 : `name:"Samba"`, note 17 / sm 54, stats propres) — ses titres et ses votes s'inscrivent sous son nom, plus sous « Invité ». Les mentions « Invité (Samba) » des sessions s20 et s26 ci-dessous restent historiques.
 
 **Appliqué le 19 septembre 2026 sur `ins_sep_21`**, à la demande du groupe : la Blanche
 passe d'Alex/Ibrahima/Landry/Quentin/Spy à Edouard/Gugu/Johann/Khalid/Rémi (équilibrage
@@ -1065,7 +1066,9 @@ que rien ne pouvait partir, ce qui a fait croire pendant des mois que la fonctio
 ## Sessions existantes
 | ID | Date | Score | current |
 |----|------|-------|---------|
-| s30 | 23 novembre 2026 | 11 – 7 (A) | ✅ |
+| s32 | 7 décembre 2026 | 11 – 7 (A) | ✅ |
+| s31 | 30 novembre 2026 | 14 – 7 (A) | |
+| s30 | 23 novembre 2026 | 11 – 7 (A) | |
 | s29 | 16 novembre 2026 | 12 – 7 (A) | |
 | s28 | 9 novembre 2026 | 5 – 4 (A) | |
 | s27 | 2 novembre 2026 | 10 – 7 (A) | |
@@ -1157,6 +1160,16 @@ Deux points laissés en l'état, volontairement :
   14 septembre 2026**, en même temps qu'un défaut bien plus visible : il ignorait les
   créneaux ouverts et annonçait le match de ce soir dans une semaine. Cf. « Compte à
   rebours » plus haut.
+
+## Joueurs actifs (s32 — 7 décembre 2026)
+Blanche ⚪ : Michael, Ibrahima, Jack, Henri, Samba
+Bleue 🔵 : Rémi, Khalid, Landry, Dylan, Invité
+La Blanche l'emporte 11-7 (aucun banc). Équilibrage **74,5 – 75**. Créneau avec `together:[['Invité','Landry'],['Michael','Samba']]`. **Samba joue sous son propre nom** (profil, première apparition au tableau : 1 match, 1 victoire). Score saisi depuis le site, commit « Auto : score s32 » à 23h23 UTC. Votes à 2 voix au débrief : Khalid et Michael ont voté Samba. Pas d'article à ce stade.
+
+## Joueurs actifs (s31 — 30 novembre 2026)
+Blanche ⚪ : Cyril, Spy, Dylan, Gugu, Landry
+Bleue 🔵 : Michael, Alex, Théo, Hugo, Thomas D
+La Blanche l'emporte 14-7 (banc : Jack). Équilibrage **73 – 73**.
 
 ## Joueurs actifs (s30 — 23 novembre 2026)
 Blanche ⚪ : Rémi, Michael, Johann, Landry, Flo
