@@ -1858,6 +1858,12 @@ function renderScoreForm(s) {
   var aLabel = (s.nameA || 'Blanche').replace(/[⚪🔵]/g,'').trim();
   var bLabel = (s.nameB || 'Bleue').replace(/[⚪🔵]/g,'').trim();
 
+  // Score déjà envoyé mais pas encore publié (workflow GitHub + déploiement Pages ≈ 1-3 min) :
+  // on n'affiche PAS le formulaire à nouveau, sinon on croit que rien n'est parti et on renvoie.
+  var pend = _scorePending(s.id);
+  if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); return; }
+  var expired = _scorePendingExpired(s.id);
+
   wrap.style.display = 'block';
   wrap.innerHTML =
     '<div class="score-inputs">' +
@@ -1868,11 +1874,56 @@ function renderScoreForm(s) {
       '<span style="font-size:.7rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em">' + bLabel + '</span>' +
     '</div>' +
         '<button class="score-submit-btn" id="sc-btn">Valider le score</button>' +
-    '<div id="score-form-status"></div>';
+    '<div id="score-form-status">' + (expired ? '⚠️ Le score envoyé n\'est toujours pas apparu — tu peux le renvoyer (sans risque : un score déjà enregistré n\'est jamais écrasé).' : '') + '</div>';
 
   document.getElementById('sc-btn').addEventListener('click', function() {
     _submitScore(s.id);
   });
+}
+
+var _SCORE_PENDING_MAX_MS = 15 * 60 * 1000;
+var _scorePollTimer = null;
+function _scorePending(id) {
+  try {
+    var o = JSON.parse(localStorage.getItem('score_pending_' + id) || 'null');
+    if (o && Date.now() - o.t < _SCORE_PENDING_MAX_MS) return o;
+  } catch(e) {}
+  return null;
+}
+function _scorePendingExpired(id) {
+  try {
+    var o = JSON.parse(localStorage.getItem('score_pending_' + id) || 'null');
+    if (o && Date.now() - o.t >= _SCORE_PENDING_MAX_MS) { localStorage.removeItem('score_pending_' + id); return true; }
+  } catch(e) {}
+  return false;
+}
+// Le score est-il publié ? On relit index.html sur le serveur (cache contourné) et on cherche
+// scoreWinner dans le bloc de la session — même lecture que set_score.py.
+async function _scorePublished(id) {
+  try {
+    var r = await fetch(location.pathname + '?_=' + Date.now(), {cache: 'no-store'});
+    if (!r.ok) return false;
+    var t = await r.text();
+    var m = new RegExp("id:'" + id + "'[^{]*?scoreWinner:'([AB])'").exec(t);
+    return !!m;
+  } catch(e) { return false; }
+}
+function _renderScoreWaiting(s, pend, aLabel, bLabel) {
+  var wrap = document.getElementById('score-form-wrap');
+  wrap.style.display = 'block';
+  wrap.innerHTML =
+    '<div style="font-family:Saira Condensed,sans-serif;font-size:1.6rem;font-weight:700;color:#fff">' + pend.a + ' – ' + pend.b + '</div>' +
+    '<div style="font-size:.8rem;color:#7CE0A0;margin-top:.2rem">✓ Score bien reçu — ne le renvoie pas</div>' +
+    '<div id="score-form-status" style="font-size:.72rem;color:rgba(255,255,255,.6);margin-top:.35rem">Enregistrement en cours (1 à 3 min). La page se met à jour toute seule.</div>';
+  if (_scorePollTimer) return;
+  _scorePollTimer = setInterval(async function() {
+    if (!_scorePending(s.id)) { clearInterval(_scorePollTimer); _scorePollTimer = null; renderScoreForm(s); return; }
+    if (await _scorePublished(s.id)) {
+      clearInterval(_scorePollTimer); _scorePollTimer = null;
+      try { localStorage.removeItem('score_pending_' + s.id); } catch(e) {}
+      location.reload();
+    }
+  }, 10000);
 }
 
 async function _submitScore(sessionId) {
@@ -1898,8 +1949,9 @@ async function _submitScore(sessionId) {
     });
     var text = await res.text();
     if (res.ok) {
-      status.textContent = '✓ Score enregistré — le site se met à jour dans ~1 min';
-      document.getElementById('score-form-wrap').style.display = 'none';
+      try { localStorage.setItem('score_pending_' + sessionId, JSON.stringify({a: a, b: b, t: Date.now()})); } catch(e) {}
+      var cur = (typeof SESSIONS !== 'undefined') ? SESSIONS.filter(function(x){ return x.id === sessionId; })[0] : null;
+      renderScoreForm(cur || {id: sessionId, date: '', nameA: 'Blanche', nameB: 'Bleue'});
     } else {
       status.textContent = 'Erreur : ' + text;
       btn.disabled = false;
