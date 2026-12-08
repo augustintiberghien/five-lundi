@@ -6533,6 +6533,35 @@ async function submitTmotmVote(sid) {
    ARTICLES — DÉBRIEF SESSIONS
    ══════════════════════════════════════════ */
 var ARTICLES = {
+  's32': {
+    publishedAt: '2026-12-08T12:13:00Z',
+    kicker: 'Five Lundi · 7 décembre 2026',
+    quote: { text: 'Toute l’équipe blanche l’aurait mérité, y’a pas eu match.', by: 'Dylan', ctx: 'vote pour Michael' },
+    headline: 'Le cinq blanc file à 11-7, Samba rafle le titre devant les cinq buts de Michael',
+    sub: 'Sans Gugu ni Spy, un lundi à découvert : Henri ouvre le score puis garde la cage une bonne partie du match, Michael empile les buts, mais c’est Samba, pour sa première sous son propre nom, qui ramasse cinq voix sur dix. Le cinq bleu, pourtant favori de la balance à un demi-point, ne reviendra jamais',
+    body: [
+      { type: 'p', text: '<strong>74,5 contre 75</strong> à l’équilibrage : sur le papier, le cinq bleu avait un demi-point d’avance. Sur le terrain, c’est le cinq blanc qui l’emporte <strong>11-7</strong>, sa treizième victoire en quinze journées cette saison. Les hommes en blanc : <strong>Michael</strong>, <strong>Ibrahima</strong>, <strong>Jack</strong>, <strong>Henri</strong> et <strong>Samba</strong>. En face, <strong>Rémi</strong>, <strong>Khalid</strong>, <strong>Landry</strong>, <strong>Dylan</strong> et un invité pour ses débuts.' },
+
+      { type: 'h3', text: 'Un lundi sans Gugu ni Spy' },
+      { type: 'p', text: 'Le récit du soir arrive en note vocale, enregistrée depuis une voiture par <strong>Rémi</strong>, reporter côté bleu, avec <strong>Henri</strong> en modérateur sur le siège d’à côté. Premier constat, sans appel : un lundi sans Gugu ni Spy, c’est « un Ricard sans glaçon, une tartiflette sans reblochon ». Un peu fade. Le match, lui, a été mieux que ça : très ouvert, beaucoup d’espace, des ballons pour tout le monde, et, de l’avis des deux voix du reportage, un match où l’on s’est plutôt amusé.' },
+
+      { type: 'h3', text: 'Henri ouvre, Henri ferme' },
+      { type: 'p', text: 'Il n’a fallu que quelques minutes pour voir de quel côté pencherait la soirée. <strong>Henri</strong> ouvre le score, puis file dans les buts, où il passera, d’après Rémi, « à peu près 40 minutes sur 60 ». Des arrêts « incalculables », et surtout une présence qui a usé la défense bleue : à chaque tentative, Rémi retrouvait Henri en face. « Rien ne passe. » Ce n’est pas la première fois : le 14 septembre, c’était déjà lui qui « sauvait la baraque » dans les cages. Trois victoires en quatre matchs cette saison, 75 %, à égalité avec Théo en tête du groupe parmi ceux qui ont joué au moins quatre fois.' },
+
+      { type: 'h3', text: 'Samba « énormissime », Michael cinq fois' },
+      { type: 'p', text: 'Pour la première fois sous son propre nom, <strong>Samba</strong> a tout de suite pris la mesure du terrain : « vif, véloce, rapide, précis, létal », résume Rémi, qui n’a « rien à dire ». <strong>Ibrahima</strong> a placé quelques frappes sous la barre, <strong>Jack</strong>, arrivé avec un quart d’heure de retard (la 86 était en travaux), a joué « en sénateur » : il a juste fait son jeu.' },
+      { type: 'p', text: 'Mais le premier rôle revient à <strong>Michael</strong> : <strong>cinq buts</strong>, dont son petit pont avec le mur, et « beaucoup d’activité, beaucoup de précision, beaucoup de tracés, beaucoup de défense ». Le score file : <strong>4-1</strong>, <strong>4-2</strong>, <strong>5-2</strong>, <strong>5-3</strong> (Rémi), <strong>6-3</strong>, puis le cinq blanc s’envole et ne se retourne plus. Avec cette victoire, Michael passe à <strong>dix succès en quatorze matchs</strong>, soit 71 %, troisième du groupe derrière Henri et Théo. Rémi le dit en une phrase : « C’est Michael qui marche sur l’eau. »' },
+
+      { type: 'h3', text: 'Les Bleus, entre bonne volonté et Henri' },
+      { type: 'p', text: 'Côté bleu, <strong>Dylan</strong> a fait ce qu’il a pu, un peu énervé contre des coéquipiers qui « faisaient un peu ce qu’ils voulaient ». <strong>Landry</strong> a été bon, moins précis que d’habitude avec son pointu : ses quatre victoires de rang s’arrêtent là. <strong>Rémi</strong> signe <strong>deux buts</strong> et un « match correct, sans plus », qu’il juge sans pitié. Quant à l’invité, venu avec Landry, c’étaient ses débuts : en jogging, un peu brouillon, mais volontaire. Personne ne lui en veut.' },
+
+      { type: 'h3', text: 'Le vote' },
+      { type: 'p', text: '<strong>Samba</strong> l’emporte avec <strong>5 voix sur 10</strong>, devant <strong>Michael</strong> (3) et <strong>Jack</strong> (2). Son premier titre sous son propre nom, dès sa première apparition avec ce profil. Il avait déjà partagé celui du 26 octobre, avec Jack, à l’époque où il jouait encore en invité. Ses cinq voix : <strong>Michael</strong> (« Il est inarrêtable quand il suit mes conseils. Encore une grosse perf de Samba »), <strong>Khalid</strong> (« Précis »), <strong>Jack</strong> (« Masterclass ce soir »), <strong>Landry</strong> (sans commentaire) et <strong>Ibrahima</strong> : « Honneur à l’invité. Jackson aussi l’aurait mérité. »' },
+      { type: 'p', text: 'Le détail qui fait sourire : <strong>Michael</strong>, auteur des cinq buts, a voté pour Samba, tandis que les trois voix de Michael viennent de <strong>Rémi</strong> (« L’homme en forme a encore sévi. 5 buts, beaucoup d’activité, quelques coups d’épaule bien sentis, une nouvelle démonstration du papy du 5 »), de <strong>Dylan</strong>, qui a dû « le découper pour l’empêcher d’aggraver le score », et d’<strong>Henri</strong> : « Omniprésent tout le match. Il a été au four et au moulin. » Deux Bleus, donc, ont voté pour le meilleur Blanc. Quant à <strong>Jack</strong>, ses deux voix viennent de <strong>Samba</strong>, qui salue « le poumon de l’équipe : des conseils à chaque action, des retours défensifs marathoniens, des passes millimétrées, et surtout de la voix », et de l’Invité. Les deux hommes se sont donc votés l’un l’autre.' },
+
+      { type: 'footer', text: 'Prochain rendez-vous : lundi 14 décembre.' }
+    ]
+  },
   's31': {
     publishedAt: '2026-12-01T07:35:00Z',
     kicker: 'Five Lundi · 30 novembre 2026',
@@ -7439,6 +7468,132 @@ function renderArticle(s) {
    vraies données à chaque ouverture (_focusRows) : il ne peut pas dire autre chose que le site.
    `session` = dernier match pris en compte. `draft:true` = brouillon, jamais affiché. */
 var FOCUS = [
+{
+ "id": "henri-s32",
+ "cond": {
+  "run": "V",
+  "min": 1
+ },
+ "session": "s32",
+ "who": [
+  "Henri"
+ ],
+ "kind": "streak",
+ "publishedAt": "2026-12-08T12:15:00Z",
+  "kicker": "Le dernier rempart",
+ "headline": "Henri, le gardien qui marque : trois victoires en quatre matchs",
+ "sub": "Il ouvre le score, passe la majeure partie du match dans les buts et repart avec 75 % de victoires, à égalité avec Théo en tête du groupe.",
+ "body": [
+  {
+   "type": "p",
+   "text": "Quatre apparitions cette saison, trois victoires : 10-9 le 14 septembre, 12-11 le 26 octobre, 11-7 le 7 décembre. Seule ombre au tableau, un 4-5 le 9 novembre. Deux de ses trois succès se sont joués à un but."
+  },
+  {
+   "type": "h3",
+   "text": "Un rôle sur mesure"
+  },
+  {
+   "type": "p",
+   "text": "Le 7 décembre, d’après le débrief de Rémi, Henri a ouvert le score avant de passer à peu près 40 minutes sur 60 dans les buts, avec des arrêts « incalculables ». Un rôle qu’il tenait déjà le 14 septembre, quand il « sauvait la baraque » dans la cage. Au five, tout le monde tourne dans les buts. Lui, c’est surtout là qu’on le remarque."
+  },
+  {
+   "type": "h3",
+   "text": "Ce que disent les chiffres"
+  },
+  {
+   "type": "p",
+   "text": "Parmi ceux qui ont joué au moins quatre fois, personne ne gagne plus souvent que lui et Théo. L’échantillon est petit, quatre matchs, mais la tendance est nette : quand Henri est là, son cinq a plutôt tendance à gagner."
+  },
+  {
+   "type": "footer",
+   "text": "Chiffres arrêtés au 7 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+  }
+ ]
+},
+{
+ "id": "michael-s32",
+ "cond": {
+  "run": "V",
+  "min": 1
+ },
+ "session": "s32",
+ "who": [
+  "Michael"
+ ],
+ "kind": "streak",
+ "publishedAt": "2026-12-08T12:15:00Z",
+  "kicker": "Le métronome",
+ "headline": "Michael, cinq buts et dix victoires en quatorze matchs",
+ "sub": "Deuxième du vote d’homme du match, derrière Samba (3 voix contre 5), il remet les compteurs à l’endroit après la défaite du 30 novembre : 71 % de victoires, troisième du groupe.",
+ "body": [
+  {
+   "type": "p",
+   "text": "Dix victoires en quatorze journées cette saison : Michael est le joueur qui compte le plus de succès, et de loin, devant Landry et Gugu. Il a joué presque chaque lundi, ce qui rend son taux de 71 % d’autant plus solide."
+  },
+  {
+   "type": "h3",
+   "text": "Le 7 décembre"
+  },
+  {
+   "type": "p",
+   "text": "D’après Rémi, le reporter du soir, Michael a marqué cinq buts, dont un petit pont avec le mur, et fourni « beaucoup d’activité, de précision, de tracés, de défense ». Verdict : « C’est Michael qui marche sur l’eau. » Rémi lui a donné sa voix : « L’homme en forme a encore sévi. » Mais le vote a préféré Samba, de cinq voix à trois."
+  },
+  {
+   "type": "h3",
+   "text": "Une saison en dents de scie"
+  },
+  {
+   "type": "p",
+   "text": "Quatre victoires de rang du 2 au 23 novembre, une défaite le 30 novembre, retour au succès le 7 décembre : la régularité de Michael est aussi ce qui fait de lui le repère du cinq blanc."
+  },
+  {
+   "type": "footer",
+   "text": "Chiffres arrêtés au 7 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+  }
+ ]
+},
+{
+ "id": "samba-s32",
+ "cond": {
+  "run": "V",
+  "min": 1
+ },
+ "session": "s32",
+ "who": [
+  "Samba"
+ ],
+ "kind": "streak",
+ "publishedAt": "2026-12-08T12:15:00Z",
+  "kicker": "Les débuts",
+ "headline": "Samba, la première sous son propre nom : 1 match, 1 victoire",
+ "sub": "Ancien invité du groupe, il joue pour la première fois avec un profil à son nom et remporte l’homme du match : cinq voix sur dix.",
+ "body": [
+  {
+   "type": "p",
+   "text": "Le 7 décembre, Samba apparaît dans la compo sous son nom, après deux passages en invité (14 septembre, 26 octobre). Cinq contre cinq, il a vite pris ses marques : « vif, véloce, rapide, précis, létal », résume Rémi."
+  },
+  {
+   "type": "h3",
+   "text": "Un guest à part"
+  },
+  {
+   "type": "p",
+   "text": "Le vote le consacre homme du match avec cinq voix sur dix, devant Michael (3) et Jack (2). Parmi ses électeurs, Michael lui-même, auteur de cinq buts : « inarrêtable quand il suit mes conseils ». Il avait déjà partagé le titre du 26 octobre avec Jack, du temps où il jouait en invité. Le créneau portait d’ailleurs la consigne de le réunir avec Michael, et le cinq blanc n’a pas eu à s’en plaindre."
+  },
+  {
+   "type": "h3",
+   "text": "Et maintenant ?"
+  },
+  {
+   "type": "p",
+   "text": "Un match, une victoire, un titre : le bilan est parfait. Reste à le tenir le 14 décembre."
+  },
+  {
+   "type": "footer",
+   "text": "Chiffres arrêtés au 7 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+  }
+ ]
+},
  {
   "id": "alex-s31",
  "cond": {"run": "D", "min": 6},
