@@ -498,9 +498,9 @@ soit dans `main` :
 **`switch-session` est retiré (9 décembre 2026).** Depuis que le lock crée chaque lundi la
 session `current:true`, le workflow ne trouvait jamais rien à faire, mais chaque 10ᵉ vote
 lançait un run qui dormait 3 h avant de le constater. Workflow supprimé, script dans
-`archive/`. `trigger-switch` reste déployée et **répond 200 sans rien faire** : le webhook
-de la base l'appelle encore et une erreur le ferait rejouer. Pour finir : supprimer le
-webhook dans Supabase (Database → Webhooks), puis le dossier `supabase/functions/trigger-switch`.
+`archive/`. Le webhook `webhookvotesclaude` (table `votes`, INSERT) a été supprimé dans
+Supabase le 10 décembre, puis le dossier `supabase/functions/trigger-switch`. Le passage au
+lundi suivant ne dépend que de l'atterrissage (`_landingSession`) et du lock.
 
 ## Section « Récap 25-26 » (bilan de saison) — depuis juillet 2026
 
