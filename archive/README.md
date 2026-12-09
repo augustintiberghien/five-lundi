@@ -8,6 +8,9 @@ workflows, ni la doc). Ils restent là pour mémoire ; l'historique git garde au
   le fichier a beaucoup changé depuis. Elles supposent d'être lancées depuis la racine.
   `update_tournament_stats.py` est remplacé par `.github/scripts/update_stats.py`, qui
   recalcule championnat **et** tournois.
+- `scripts/add_sondage_juillet.py` et `scripts/inject_score_form.py` — rangés le 9 décembre
+  2026 depuis `.github/scripts/` : injections ponctuelles déjà appliquées, aucun workflow ne
+  les appelle. Le sondage de juillet 2026 a été retiré d'`index.html` le même jour.
 - `sources/` — photos de joueurs et écussons de clubs d'origine, avant réduction. Les
   versions utilisées sont en base64 dans `index.html` (`PLAYER_PHOTOS`, `CLUB_LOGOS`).
 
