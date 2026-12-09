@@ -76,6 +76,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
    le gazon sombre comme un sapin de Noel. */
 .lines [stroke]{stroke:rgba(255,238,205,.42)}
 .lines [fill]:not([fill="none"]){fill:rgba(255,238,205,.5)}
+.lines .gl-a{stroke:#f6f3ea;stroke-opacity:.9}.lines .gl-b{stroke:#3D9BFF;stroke-opacity:.95}
 .pitch-wrap{position:relative;width:min(calc(100vw - 2rem),480px);aspect-ratio:8/12;overflow:visible}
 .pitch{width:100%;height:100%;border-radius:10px;overflow:visible;background:radial-gradient(64% 30% at 50% 17%, #2C7040 0%, rgba(44,112,64,0) 68%),radial-gradient(64% 30% at 50% 83%, #2C7040 0%, rgba(44,112,64,0) 68%),linear-gradient(180deg,#12351F 0%,#0A2214 50%,#12351F 100%);position:relative}
 .pitch-bg{position:absolute;inset:0;border-radius:10px;overflow:hidden;background:radial-gradient(85% 34% at 50% 9%, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 72%),radial-gradient(85% 34% at 50% 91%, rgba(56,132,255,.46) 0%, rgba(56,132,255,0) 72%),linear-gradient(180deg, rgba(235,244,255,.13) 0%, rgba(235,244,255,0) 46%),linear-gradient(0deg, rgba(40,110,255,.20) 0%, rgba(40,110,255,0) 46%),radial-gradient(64% 30% at 50% 17%, #2C7040 0%, rgba(44,112,64,0) 68%),radial-gradient(64% 30% at 50% 83%, #2C7040 0%, rgba(44,112,64,0) 68%),linear-gradient(180deg,#12351F 0%,#0A2214 50%,#12351F 100%);box-shadow:inset 0 0 72px 20px rgba(0,0,0,.52)}
@@ -602,6 +603,10 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 /* Teinte d'équipe sur le bandeau du nom — c'est ce qui rend les deux camps
    lisibles d'un coup d'œil à la taille réelle des cartes sur le terrain. */
 .team-a .cname { background: linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(0,0,0,.92) 100%); }
+/* Décembre 2026 : le bandeau des Blancs était vert presque noir, rien sur la carte ne
+   disait « blanc ». Il porte maintenant le maillot : blanc cassé, prénom foncé. */
+.team-a .cname { background: linear-gradient(180deg, #f6f3ea 0%, #dcd7c9 100%); color: #0d1f14; text-shadow: none; }
+.team-a .cname::after { color: #0d1f14; opacity: .35; }
 .team-b .cname { background: linear-gradient(180deg, rgba(45,120,235,.55) 0%, rgba(0,0,0,.94) 100%); }
 /* Barre accent sous la photo — pleine largeur, couleur de l'équipe */
 .cname::before {
@@ -866,11 +871,6 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .sr-bar{height:100%;border-radius:3px;transition:width .3s}
 
 /* LÉGENDE */
-.legend{display:flex;gap:2rem;justify-content:center;margin-top:.8rem}
-.leg{display:flex;align-items:center;gap:.4rem;font-size:.65rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em}
-.leg-dot{width:10px;height:10px;border-radius:2px;border:2px solid}
-.leg-a .leg-dot{border-color:rgba(255,255,255,.8)}
-.leg-b .leg-dot{border-color:#63B0FF}
 
 /* VUE STATS */
 #view-stats{display:none;width:min(calc(100vw - 2rem),480px)}
@@ -1536,7 +1536,7 @@ header{padding-top:.7rem}
   font-size:.72rem;padding:.35rem .95rem}
 /* Balisage statique sorti des attributs style (décembre 2026). */
 #players{position:absolute;inset:0;overflow:visible}
-#pitch-legend{margin-top:1.2rem}
+#pitch-duos{margin-top:1.2rem}
 #countdown-wrap{margin-top:.5rem}
 .gap-l{height:1.8rem}.gap-m{height:1.4rem}
 .foot-logo{height:4rem;opacity:.7;display:block}
@@ -1612,6 +1612,9 @@ header{padding-top:.7rem}
           <circle cx="240" cy="360" r="4" fill="rgba(255,255,255,.55)"/>
           <rect x="130" y="12" width="220" height="82" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
           <rect x="130" y="626" width="220" height="82" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+          <!-- Ligne de fond de chaque camp à la couleur de l'équipe qui le défend (décembre 2026) -->
+          <line class="gl gl-a" x1="18" y1="12" x2="462" y2="12" stroke-width="2.6"/>
+          <line class="gl gl-b" x1="18" y1="708" x2="462" y2="708" stroke-width="2.6"/>
           <rect x="178" y="6" width="124" height="20" rx="2" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
           <rect x="178" y="694" width="124" height="20" rx="2" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
           <circle cx="240" cy="116" r="3.5" fill="rgba(255,255,255,.4)"/>
@@ -1622,10 +1625,6 @@ header{padding-top:.7rem}
     </div>
   </div>
 
-<div id="pitch-legend" class="legend">
-  <div class="leg leg-a"><div class="leg-dot"></div><span id="leg-a-txt">Blanche</span></div>
-  <div class="leg leg-b"><div class="leg-dot"></div><span id="leg-b-txt">Bleue</span></div>
-</div>
 <button type="button" id="pitch-duos" class="pitch-duos" onclick="_openDuos()" aria-label="Voir les duos dans Stats">
   <span class="pd-t">Lignes = victoires ensemble</span>
   <span class="pd-k"><span class="pd-i" style="color:#4ade80"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/></svg>≥67%</span><span class="pd-i" style="color:#FFE49B"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#FFE49B" stroke-width="2.5" stroke-linecap="round"/></svg>50–66%</span><span class="pd-i" style="color:#ef4444"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/></svg>&lt;50%</span><span class="pd-go">Duos ›</span></span>
@@ -2163,9 +2162,7 @@ function renderInFormation(s){
   if(pitchWrap) pitchWrap.style.display='none';
   var scoreBlockEl=document.getElementById('score-block');
   if(scoreBlockEl) scoreBlockEl.style.display='none';
-  var legendEl=document.getElementById('pitch-legend');
   var duosEl=document.getElementById('pitch-duos');
-  if(legendEl) legendEl.style.display='none';
   if(duosEl) duosEl.style.display='none';
   var headerEl=document.getElementById('session-header');
   if(headerEl) headerEl.style.display='none';
@@ -2300,9 +2297,7 @@ function renderTournament(s) {
   if (pitchWrap) pitchWrap.style.display = 'none';
   var scoreBlockEl = document.getElementById('score-block');
   if (scoreBlockEl) scoreBlockEl.style.display = 'none';
-  var legendEl = document.getElementById('pitch-legend');
   var duosEl = document.getElementById('pitch-duos');
-  if (legendEl) legendEl.style.display = 'none';
   if (duosEl) duosEl.style.display = 'none';
   var headerEl = document.getElementById('session-header');
   if (headerEl) headerEl.style.display = 'none';
@@ -2485,9 +2480,7 @@ function renderSession(s){
   if(pitchWrap) pitchWrap.style.display='';
   var scoreBlockEl2=document.getElementById('score-block');
   if(scoreBlockEl2) scoreBlockEl2.style.display='';
-  var legendEl=document.getElementById('pitch-legend');
   var duosEl=document.getElementById('pitch-duos');
-  if(legendEl) legendEl.style.display='';
   if(duosEl) duosEl.style.display='';
   var headerEl=document.getElementById('session-header');
   if(headerEl) headerEl.style.display='';
@@ -2505,8 +2498,6 @@ function renderSession(s){
   elB.className='team-pill ' + (aIsBlue ? 'pill-a' : 'pill-b');
   renderScore(s);
   renderScoreForm(s);
-  document.getElementById('leg-a-txt').textContent=s.nameA.replace(/[⚪🔵]/g,'').trim();
-  document.getElementById('leg-b-txt').textContent=s.nameB.replace(/[⚪🔵]/g,'').trim();
   var layer=document.getElementById('players');
   layer.innerHTML='';
   s.players.forEach(function(p){
@@ -2553,7 +2544,7 @@ function renderSession(s){
   var _openTab = _visibleViewTab();
   if(_openTab){
     ['session-header','mvp-section','article-section','bench-section','presence-section',
-     'balance-explain','pitch-legend','pitch-duos','tournament-section'].forEach(function(id){
+     'balance-explain','pitch-duos','tournament-section'].forEach(function(id){
       var e = document.getElementById(id); if(e) e.style.display = 'none';
     });
     setActiveTab(_openTab);

@@ -1141,6 +1141,12 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
   part et laissait la page vide ; une ancre inconnue est ignorée.
 - **Feuille de match** resserrée (~38 px par ligne) mais **tout le monde reste listé** : c'est
   ce qui sert à relancer ceux qui n'ont pas répondu.
+- **Couleur des équipes sur le terrain** : le bandeau du prénom des cartes blanches est blanc
+  cassé, prénom foncé (`.team-a .cname`) ; les bleues gardent leur bandeau bleu. La ligne de
+  fond de chaque camp est à la couleur de l'équipe qui le défend (`.gl-a` / `.gl-b` dans le SVG
+  du terrain ; ⚠️ la règle `.lines [stroke]` écrase tout attribut `stroke`, d'où des classes).
+  La légende « □ Blanche □ Bleue » sous le terrain a été supprimée (doublon) ; pas de pastille
+  de couleur dans l'en-tête (refusée).
 - **Légende des duos** sous le terrain : bouton « Lignes = victoires ensemble · Duos › »
   qui ouvre Stats sur la section Duos (`_openDuos`).
 - **Icônes** : `manifest.json`, `icon-192.png` (aussi utilisée par `sw.js`), `icon-512.png`,
