@@ -1526,11 +1526,13 @@ header{padding-top:.7rem}
 .month-row>:first-child{margin-left:auto}.month-row>:last-child{margin-right:auto}
 .day-row{margin-top:.4rem;padding-top:.45rem}
 .session-header{margin-top:.5rem;margin-bottom:.8rem}
-.team-side{flex-direction:column;justify-content:center;gap:.15rem}
-.side-a,.side-b{align-items:center}
-.hb-n{font-family:'Saira Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.04em;
-  opacity:.8;padding:0 .2rem;white-space:nowrap}
-.hb-k{opacity:.6;font-size:.75em}
+.session-header{flex-wrap:wrap;row-gap:.35rem}
+.sess-date{flex:0 0 100%;text-align:center;font-family:'Saira Condensed',sans-serif;font-size:.72rem;
+  font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,230,138,.75)}
+/* Section repliée (créneau complet) : bouton discret en tête de la feuille de match. */
+.ins-cta-in .ins-cta{margin:0 0 .9rem}
+.ins-cta-in .ins-cta-btn{background:transparent;border-color:rgba(74,222,128,.25);color:rgba(74,222,128,.85);
+  font-size:.72rem;padding:.35rem .95rem}
 /* Balisage statique sorti des attributs style (décembre 2026). */
 #players{position:absolute;inset:0;overflow:visible}
 #pitch-legend{margin-top:1.2rem}
@@ -1586,6 +1588,7 @@ header{padding-top:.7rem}
 <div class="tabs" id="tabs"></div>
 
 <div class="session-header" id="session-header">
+  <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
   <div class="vs-block" id="score-block"></div>
   <div class="team-side side-b"><span class="team-pill pill-b" id="name-b">—</span></div>
@@ -1595,7 +1598,7 @@ header{padding-top:.7rem}
 
 <div class="mvp-section" id="mvp-section" style="display:none;margin-bottom:1.6rem"></div>
 
-<div id="view-pitch"><div id="forming-banner"><div class="loading-banner"><div class="loading-ball">⚽</div><div class="loading-phrases"><div class="loading-pair"><span>Vérification des pubalgies…</span><span>Rémi enfile ses gants…</span></div><div class="loading-pair"><span>Ibrahima cherche le terrain…</span><span>Gugu s’entraîne à viser au but…</span></div><div class="loading-pair"><span>Jack te met un petit pont…</span><span>Spy te la met sur la tête…</span></div><div class="loading-pair"><span>Michael muscle les épaules…</span><span>Khalid chauffe ses mains…</span></div><div class="loading-pair"><span>Henri cherche une excuse…</span><span>Quentin bosse la tactique…</span></div><div class="loading-pair"><span>Alex tricote et pas un pull…</span><span>Hugo consulte une IA…</span></div><div class="loading-pair"><span>Johann fait des squats…</span><span>Edouard boit du bon vin…</span></div><div class="loading-pair"><span>Flo voit avec sa femme…</span><span>Cyril se rachète un genou…</span></div><div class="loading-pair"><span>Théo place les plots…</span><span>Landry est sur le banc…</span></div><div class="loading-pair"><span>Marc n’est toujours pas revenu…</span><span>Claude raconte n’imp…</span></div></div></div></div>  <div id="roster-alert" style="display:none"></div><div id="ins-cta" class="ins-cta" style="display:none"></div>
+<div id="view-pitch"><div id="forming-banner"><div class="loading-banner"><div class="loading-ball">⚽</div><div class="loading-phrases"><div class="loading-pair"><span>Vérification des pubalgies…</span><span>Rémi enfile ses gants…</span></div><div class="loading-pair"><span>Ibrahima cherche le terrain…</span><span>Gugu s’entraîne à viser au but…</span></div><div class="loading-pair"><span>Jack te met un petit pont…</span><span>Spy te la met sur la tête…</span></div><div class="loading-pair"><span>Michael muscle les épaules…</span><span>Khalid chauffe ses mains…</span></div><div class="loading-pair"><span>Henri cherche une excuse…</span><span>Quentin bosse la tactique…</span></div><div class="loading-pair"><span>Alex tricote et pas un pull…</span><span>Hugo consulte une IA…</span></div><div class="loading-pair"><span>Johann fait des squats…</span><span>Edouard boit du bon vin…</span></div><div class="loading-pair"><span>Flo voit avec sa femme…</span><span>Cyril se rachète un genou…</span></div><div class="loading-pair"><span>Théo place les plots…</span><span>Landry est sur le banc…</span></div><div class="loading-pair"><span>Marc n’est toujours pas revenu…</span><span>Claude raconte n’imp…</span></div></div></div></div>  <div id="roster-alert" style="display:none"></div>
   <div class="pitch-wrap" style="display:none">
     <div class="pitch" id="pitch">
       <div class="pitch-bg">
@@ -1917,16 +1920,21 @@ async function _submitScore(sessionId) {
   }
 }
 
-function _setBalTag(bal){
-  [['a','.side-a'],['b','.side-b']].forEach(function(x){
-    var side=document.querySelector('.session-header '+x[1]); if(!side) return;
-    var t=side.querySelector('.hb-n');
-    if(!bal){ if(t) t.remove(); return; }
-    if(!t){ t=document.createElement('span'); t.className='hb-n'; side.appendChild(t); }
-    t.style.color=x[0]==='a'?bal.colA:bal.colB;
-    t.innerHTML='<span class="hb-k">⚖</span> '+_fmtNote(x[0]==='a'?bal.a:bal.b);
-    t.title='Note d\'équilibrage';
-  });
+/* Ligne de date au-dessus des équipes : dit sur quel match on atterrit (décembre 2026).
+   Heure affichée seulement tant que le match n'a pas de score. */
+var _JOURS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+function _renderSessDate(s){
+  var el=document.getElementById('sess-date'); if(!el) return;
+  var src=(s&&(s.label||s.date||s.shortDate))||'';
+  var d=_matchDayFromLabel(src);
+  if(!d){ el.textContent=''; el.style.display='none'; return; }
+  var t='';
+  if(!s.scoreWinner){
+    var m=/(\d{1,2})h(\d{2})?/.exec(src);
+    t=' · '+(m?m[1]+'h'+(m[2]||'00'):'21h30');
+  }
+  el.textContent=_JOURS_FR[d.getDay()]+' '+d.getDate()+(d.getDate()===1?'ᵉʳ':'')+' '+_MOIS_FR[d.getMonth()]+t;
+  el.style.display='';
 }
 
 function renderScore(s){
@@ -1937,13 +1945,11 @@ function renderScore(s){
   if(!s.scoreWinner){
     /* Pas encore de score : on affiche l'équilibrage, chaque note à la couleur de
        son équipe, pour qu'on voie d'un coup d'œil qui est qui (décembre 2026). */
-    /* Pas encore de score : « VS » au centre, et la note d'équilibrage de chaque
-       équipe sous son nom, à sa couleur (décembre 2026). Au centre, « 74 – 74,5 »
-       se lisait comme un score. */
+    /* Pas encore de score : « VS ». Les notes d'équilibrage ont été essayées ici
+       (au centre puis sous chaque équipe) et retirées : elles sont dans le bloc
+       Équilibre sous le terrain (décembre 2026). */
     el.innerHTML='<span style="'+vs+'"><span style="color:'+cA+'">V</span><span style="color:'+cB+'">S</span></span>';
-    _setBalTag(_balanceNotes(s));
   } else {
-    _setBalTag(null);
     var c=s.scoreWinner==='A'?cA:cB;
     el.innerHTML='<span style="font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.05em;color:'+c+'" id="score-num">'+s.score.replace(/ \([AB]\)$/,'')+'</span>';
     var num=document.getElementById('score-num');
@@ -2181,7 +2187,6 @@ function renderInFormation(s){
      le décompte de la bannière « en formation » porte déjà la même information. */
   var rosterAlertEl=document.getElementById('roster-alert');
   if(rosterAlertEl){ rosterAlertEl.style.display='none'; rosterAlertEl.innerHTML=''; }
-  renderInsCta(null);   /* la bannière « en formation » porte son propre bouton */
 
   var viewPitch=document.getElementById('view-pitch');
   var _ts2=document.getElementById('tournament-section');
@@ -2289,7 +2294,6 @@ function renderTournament(s) {
   /* Le workflow de lock ne gère pas les tournois, la règle des dix non plus. */
   var _ra = document.getElementById('roster-alert');
   if (_ra) { _ra.style.display = 'none'; _ra.innerHTML = ''; }
-  renderInsCta(null);
   var layer = document.getElementById('players');
   if (layer) layer.innerHTML = '';
   var pitchWrap = document.querySelector('.pitch-wrap');
@@ -2494,6 +2498,7 @@ function renderSession(s){
   var elB=document.getElementById('name-b');
   elA.textContent='ÉQUIPE '+s.nameA.replace(/[⚪🔵]/g,'').trim();
   elB.textContent='ÉQUIPE '+s.nameB.replace(/[⚪🔵]/g,'').trim();
+  _renderSessDate(s);
   // Couleur dynamique : Bleu/Bleue → pill-b (bleu), tout le reste → pill-a (blanc)
   var aIsBlue = s.nameA && (s.nameA.indexOf('Bleu')!==-1);
   elA.className='team-pill ' + (aIsBlue ? 'pill-b' : 'pill-a');
@@ -5336,14 +5341,6 @@ function _insCtaHtml(s, regs){
   var label = regs.length >= 10 ? '🪑 S\'inscrire sur le banc' : '✍️ S\'inscrire';
   return '<div class="ins-cta"><span class="ins-cta-btn" onclick="showInscriptions(\'' + s.id + '\')">' + label + '</span></div>';
 }
-function renderInsCta(s) {
-  var el = document.getElementById('ins-cta');
-  if (!el) return;
-  var h = (s && s.fromInscription) ? _insCtaHtml(s) : '';
-  el.innerHTML = h ? h.replace('<div class="ins-cta">','').replace(/<\/div>$/,'') : '';
-  el.style.display = h ? 'block' : 'none';
-}
-
 function renderRosterAlert(s, missing, holes, absentCount, regCount) {
   var el = document.getElementById('roster-alert');
   if (!el) return;
@@ -5367,7 +5364,6 @@ function renderRosterAlert(s, missing, holes, absentCount, regCount) {
 function renderPresence(s) {
   var wrap = document.getElementById('presence-section');
   if (!wrap) return;
-  renderInsCta(s);
 
   if (!isPresenceVisible(s)) {
     wrap.style.display = 'none';
@@ -5399,9 +5395,15 @@ function renderPresence(s) {
 
   var myName = localStorage.getItem('presence_name') || '';
   var locked = isPresenceLocked(s);
+  /* La feuille n'est construite qu'une fois : le bouton, lui, suit la session affichée. */
+  var _cta = wrap.querySelector('.ins-cta-in');
+  if (_cta) _cta.innerHTML = _insCtaHtml(s);
 
   if (!document.getElementById('presence-grid')) {
-    wrap.innerHTML = '<div class="presence-title">📋 Feuille de match</div><div class="presence-summary" id="presence-summary"></div><div class="presence-grid" id="presence-grid">' + (locked ? '<div class="presence-locked">Les présences sont verrouillées pour ce match.</div>' : '') + '</div>';
+    /* Bouton d'inscription en tête de la feuille de match, plus au-dessus du terrain :
+       complet, il ne sert qu'au banc et passait avant la compo (décembre 2026). Il vit
+       dans #presence-section, donc chaque vue qui masque la feuille le masque aussi. */
+    wrap.innerHTML = '<div class="ins-cta-in">' + _insCtaHtml(s) + '</div><div class="presence-title">📋 Feuille de match</div><div class="presence-summary" id="presence-summary"></div><div class="presence-grid" id="presence-grid">' + (locked ? '<div class="presence-locked">Les présences sont verrouillées pour ce match.</div>' : '') + '</div>';
   }
   // Grid content is replaced directly by the fetch result — no pre-clear to avoid scroll jump
 
