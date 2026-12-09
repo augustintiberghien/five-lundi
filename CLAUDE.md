@@ -1147,6 +1147,11 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
   du terrain ; ⚠️ la règle `.lines [stroke]` écrase tout attribut `stroke`, d'où des classes).
   La légende « □ Blanche □ Bleue » sous le terrain a été supprimée (doublon) ; pas de pastille
   de couleur dans l'en-tête (refusée).
+- **Bloc Équilibre** (`renderBalanceExplain`), collé sous la légende des duos : la note ajustée
+  de chaque cinq et l'écart, puis une rangée de sept cases (critères de `CRITERIA`, sommés par
+  équipe) qui n'affichent que **l'écart, à la couleur de l'équipe qui mène** (`=` si égal ; la
+  somme exacte est dans l'infobulle). Si un joueur n'a pas de critères, seule la note s'affiche.
+  Remplace la barre 50 % / 50 %, qui ne parlait que de la note globale. 113 px de haut.
 - **Légende des duos** sous le terrain : bouton « Lignes = victoires ensemble · Duos › »
   qui ouvre Stats sur la section Duos (`_openDuos`).
 - **Icônes** : `manifest.json`, `icon-192.png` (aussi utilisée par `sw.js`), `icon-512.png`,
