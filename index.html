@@ -905,6 +905,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 
 /* VUE STATS */
 #view-stats{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem;--st-bar-h:110px}
+#view-presse{--st-bar-h:110px}
 /* Barre collante : période (pour toute la page) + raccourcis vers les 3 sections */
 .st-bar{position:sticky;top:0;z-index:20;margin:0 -.5rem .9rem;padding:.6rem .7rem .55rem;
   background:rgba(8,16,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
@@ -1120,10 +1121,26 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .fm-tiles b{display:block;font:900 1.5rem/1 'Playfair Display',Georgia,serif;color:#1a1612}
 .fm-tiles span{font:600 .6rem 'Saira Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b6155}
 .fm-note{margin-top:.55rem;font:italic .72rem 'Source Serif 4',Georgia,serif;color:#6b6155}
-.pr-focus{margin:.7rem .4rem 0}
-.pr-focus h4{margin:0 0 .4rem;font:800 .72rem 'Saira Condensed',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#b9a4ff}
-.pr-focus button{display:block;width:100%;text-align:left;margin:0 0 .35rem;padding:.6rem .7rem;border:1px solid rgba(185,164,255,.3);border-radius:8px;background:rgba(185,164,255,.06);color:#fff;font:700 .95rem/1.2 'Saira Condensed',sans-serif;letter-spacing:.02em;text-transform:uppercase;cursor:pointer}
-.pr-focus button small{display:block;margin-top:.15rem;font:500 .62rem Saira,sans-serif;letter-spacing:.08em;color:rgba(255,255,255,.55)}
+/* Presse : deux sections (comptes rendus / focus), une barre collante commune */
+.pr-sec-h{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;padding:.3rem .2rem;
+  font:700 .8rem 'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.pr-sec-d{margin:0 .2rem .7rem;font:400 .68rem Saira,sans-serif;color:rgba(255,255,255,.38);line-height:1.4}
+.pr-jn{margin-left:.3rem;font-weight:600;opacity:.6}
+#pr-focus-sec,#pr-arch-sec{margin-top:1.4rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08)}
+#pr-arch-sec{min-height:60vh}
+.fc-card{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;margin:0 0 .45rem;padding:.7rem .75rem;cursor:pointer;
+  border:1px solid rgba(185,164,255,.28);border-left:3px solid #b9a4ff;border-radius:10px;background:rgba(185,164,255,.06);color:#fff;-webkit-tap-highlight-color:transparent}
+.fc-card:active{background:rgba(185,164,255,.14)}
+.fc-card.old{opacity:.6;border-left-color:rgba(185,164,255,.4)}
+.fc-ph{flex:0 0 auto;display:flex}
+.fc-ph span{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid rgba(185,164,255,.5);background:#1b1630;display:flex;align-items:center;justify-content:center;font:700 .9rem 'Saira Condensed',sans-serif;color:#b9a4ff}
+.fc-ph span+span{margin-left:-12px}
+.fc-ph img{width:100%;height:100%;object-fit:cover}
+.fc-t{min-width:0;flex:1}
+.fc-k{font:700 .6rem 'Saira Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b9a4ff}
+.fc-h{margin:.1rem 0 .15rem;font:700 .92rem/1.2 'Saira Condensed',sans-serif;color:#fff}
+.fc-m{font:400 .64rem Saira,sans-serif;color:rgba(255,255,255,.45)}
+
 .fa-sep{width:min(calc(100vw - 2rem),480px);margin:2.2rem auto -1.2rem;display:flex;align-items:center;gap:.7rem;font:700 .62rem 'Saira Condensed',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .fa-sep::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.14)}
 @media (prefers-reduced-motion:reduce){.uc,.uc.uc-new{animation:none;transition:none}.uc:hover{transform:none}}
@@ -3505,9 +3522,7 @@ function _seasonPills(scope, action, allLabel){
 
 /* Stats et Joueurs partagent _statsSeason : les deux onglets montrent les memes
    chiffres, ils ne doivent pas pouvoir etre regles sur deux saisons differentes. */
-function _stSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; _stRerender();
-  /* les trois étiquettes clignotent : on voit que le changement vaut pour toute la page */
-  document.querySelectorAll('#view-stats .st-scope').forEach(function(t){ t.classList.add('flash'); }); }
+function _stSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; _stRerender(); _barFlash('view-stats'); }
 function _jrSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; renderJoueurs(); }
 
 function _statsScope(){
@@ -3940,6 +3955,7 @@ function _duoCenterChip(smooth){
    elle vit donc en haut, collée à l'écran, et chaque section rappelle son périmètre.
    Les raccourcis amènent à chaque section ; celui de la section visible s'allume. */
 var _ST_SECS = [['st-rank','📊 Classement'],['duo-sec','🤝 Duos'],['motm-hof-wrap','🏅 MVP']];
+var _PR_SECS = [['pr-matches','📰 Matchs'],['pr-focus-sec','🔎 Focus'],['pr-arch-sec','🗄 Archives']];
 var _stKeep = null;   /* section à garder à l'écran pendant un re-rendu (changement de période / méthode) */
 function _stScopeTag(scope){ return '<span class="st-scope">'+(scope ? 'Saison '+scope : 'Depuis toujours')+'</span>'; }
 function _stBarHtml(scope){
@@ -3958,30 +3974,37 @@ function _stJump(id){
   var el = document.getElementById(id); if (!el) return;
   el.scrollIntoView({behavior:'smooth', block:'start'});
 }
+/* Les vues à barre collante (Stats, Presse) et leurs sections, dans l'ordre de la page.
+   Une seule mécanique pour les deux : même barre, même allumage, même re-rendu sur place. */
+var _BAR_VIEWS = { 'view-stats': function(){ return _ST_SECS; }, 'view-presse': function(){ return _PR_SECS; } };
+function _barView(){
+  for (var id in _BAR_VIEWS){ var v=document.getElementById(id); if (v && v.style.display !== 'none' && v.querySelector('.st-bar')) return id; }
+  return null;
+}
 /* section active = la dernière dont le haut est passé sous la barre */
-function _stActive(){
-  var bar = document.getElementById('st-bar'); if (!bar) return null;
-  var lim = bar.getBoundingClientRect().bottom + 24, cur = _ST_SECS[0][0];
-  _ST_SECS.forEach(function(x){ var el=document.getElementById(x[0]); if (el && el.getBoundingClientRect().top <= lim) cur = x[0]; });
+function _barActive(viewId){
+  var v = document.getElementById(viewId), bar = v && v.querySelector('.st-bar'); if (!bar) return null;
+  var secs = _BAR_VIEWS[viewId](), lim = bar.getBoundingClientRect().bottom + 24, cur = secs[0][0];
+  secs.forEach(function(x){ var el=document.getElementById(x[0]); if (el && el.getBoundingClientRect().top <= lim) cur = x[0]; });
   /* bas de page atteint : la dernière section, même courte, est celle qu'on lit */
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = _ST_SECS[_ST_SECS.length-1][0];
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length-1][0];
   return cur;
 }
+function _stActive(){ return _barActive('view-stats'); }
 function _stSpy(){
-  var vs = document.getElementById('view-stats');
-  if (!vs || vs.style.display === 'none') return;
-  var cur = _stActive();
-  vs.querySelectorAll('.st-jump button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === cur); });
+  var vid = _barView(); if (!vid) return;
+  var cur = _barActive(vid);
+  document.getElementById(vid).querySelectorAll('.st-jump button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === cur); });
 }
 window.addEventListener('scroll', function(){ if (!_stSpy._t) _stSpy._t = requestAnimationFrame(function(){ _stSpy._t = 0; _stSpy(); }); }, {passive:true});
-/* re-rendu sur place : on note la section lue et sa position, buildStatsView la remet au même endroit */
-function _stRerender(){
-  var id = _stActive(), el = id && document.getElementById(id);
+/* re-rendu sur place : on note la section lue et sa position, le rendu la remet au même endroit */
+function _barKeep(viewId){
+  var id = _barActive(viewId), el = id && document.getElementById(id);
   _stKeep = el ? {id:id, top:el.getBoundingClientRect().top} : null;
-  buildStatsView();
 }
-function _stAfterRender(){
-  var vs = document.getElementById('view-stats'), bar = document.getElementById('st-bar');
+function _stRerender(){ _barKeep('view-stats'); buildStatsView(); }
+function _stAfterRender(viewId){
+  var vs = document.getElementById(viewId || 'view-stats'), bar = vs && vs.querySelector('.st-bar');
   if (vs && bar) vs.style.setProperty('--st-bar-h', bar.offsetHeight + 'px');
   if (_stKeep){
     var el = document.getElementById(_stKeep.id);
@@ -3989,6 +4012,10 @@ function _stAfterRender(){
     _stKeep = null;
   }
   _stSpy();
+}
+/* les étiquettes de période d'une vue clignotent : le changement vaut pour toutes ses sections */
+function _barFlash(viewId){
+  document.querySelectorAll('#'+viewId+' .st-scope').forEach(function(t){ t.classList.add('flash'); });
 }
 
 function buildStatsView(){
@@ -8053,7 +8080,9 @@ function _prToggle(id){
 
 function _prSetSeason(sn){
   _presseSeason = (sn === '*') ? null : sn;
+  _barKeep('view-presse');
   renderPresseView();
+  _barFlash('view-presse');
 }
 
 /* On ne repeint que la liste : reconstruire toute la vue ferait perdre le focus du
@@ -8067,6 +8096,60 @@ function _prClear(){
   _presseQuery = '';
   var i = document.getElementById('pr-q'); if(i) i.value = '';
   _prRenderList();
+}
+
+/* Saison d'un focus = celle du match qu'il raconte. */
+function _focusSeason(f){
+  var s = SESSIONS.filter(function(x){ return x.id === f.session; })[0];
+  return s ? _seasonOfDate(s.date) : null;
+}
+function _focusDate(f){
+  var s = SESSIONS.filter(function(x){ return x.id === f.session; })[0];
+  var m = s && /(\d{1,2})\s+(\S+)/.exec(s.date);
+  return m ? m[1] + ' ' + m[2] : '';
+}
+/* Les focus suivent les mêmes filtres que les comptes rendus : période et prénom
+   (cité dans le focus, ou sujet du focus). */
+function _focusFiltered(scope, re){
+  return _focusPublished().filter(function(f){
+    if (scope && _focusSeason(f) !== scope) return false;
+    if (!re) return true;
+    var txt = [f.headline, f.sub || '', f.who.join(' ')].concat((f.body||[]).map(function(b){ return b.text || ''; })).join(' ');
+    re.lastIndex = 0;
+    return re.test(txt);
+  });
+}
+function _focusCard(f){
+  var live = _focusLive(f);
+  var ph = f.who.map(function(n){
+    var src = (typeof _getPhotoSrc === 'function') ? _getPhotoSrc(n) : null;
+    return '<span>' + (src ? '<img src="' + src + '" alt="">' : _prEsc(n.charAt(0))) + '</span>';
+  }).join('');
+  return '<button class="fc-card' + (live ? '' : ' old') + '" onclick="openFocus(\'' + f.id + '\')">'
+    + '<span class="fc-ph">' + ph + '</span>'
+    + '<span class="fc-t"><span class="fc-k">' + _prEsc(f.kicker || 'Focus') + '</span>'
+    + '<span class="fc-h" style="display:block">' + _prEsc(f.headline) + '</span>'
+    + '<span class="fc-m">' + _prEsc(f.who.join(' & ')) + (_focusDate(f) ? ' · match du ' + _prEsc(_focusDate(f)) : '') + '</span></span></button>';
+}
+/* Focus en cours (la série tient toujours) d'un côté, archives (série terminée) de l'autre :
+   _focusLive tranche, rien à ranger à la main. Rend [nb en cours, nb archivés]. */
+function _prRenderFocus(scope, re, q){
+  var fl = _focusFiltered(scope, re);
+  var live = fl.filter(_focusLive), old = fl.filter(function(f){ return !_focusLive(f); });
+  function empty(what){
+    return '<div class="pr-empty">' + (re ? 'Aucun ' + what + ' ne parle de « ' + _prEsc(q) + ' »' + (scope ? ' sur la saison ' + scope + '.' : '.')
+                                         : (what === 'focus' ? 'Pas de focus en cours sur cette période.' : 'Rien aux archives sur cette période.')) + '</div>';
+  }
+  var a = document.getElementById('pr-flist'), b = document.getElementById('pr-alist');
+  if(a) a.innerHTML = live.length ? live.map(_focusCard).join('') : empty('focus');
+  if(b) b.innerHTML = old.length ? old.map(_focusCard).join('') : empty('focus archivé');
+  return [live.length, old.length];
+}
+/* compteurs des raccourcis de la barre : ils suivent les filtres */
+function _prJumpCounts(nm, nf){
+  [['pr-matches',nm],['pr-focus-sec',nf[0]],['pr-arch-sec',nf[1]]].forEach(function(x){
+    var e = document.querySelector('#view-presse .st-jump [data-t="'+x[0]+'"] .pr-jn'); if(e) e.textContent = x[1];
+  });
 }
 
 function _prRenderList(){
@@ -8145,6 +8228,7 @@ function _prRenderList(){
 
   box.innerHTML = h;
   _fillAdSlots(box);
+  _prJumpCounts(rows.length, _prRenderFocus(scope, re, q));
 }
 
 function renderPresseView(){
@@ -8153,11 +8237,18 @@ function renderPresseView(){
 
   var scope = _presseScope();
   var h = '<div style="width:min(calc(100vw - 2rem),480px);padding:.5rem;margin:0 auto">';
-  h += '<div class="stats-header"><span>📰</span><span>Articles de presse</span></div>';
 
-  /* Perimetre de saison — memes pastilles que Stats et Joueurs, mais son propre
-     _presseSeason : lire les articles d'une saison ne change pas le classement. */
-  h += _seasonPills(scope, '_prSetSeason', 'Depuis le début');
+  /* Barre collante, comme Stats : la période (son propre _presseSeason — lire les articles
+     d'une saison ne change pas le classement) et un raccourci par section, avec le nombre. */
+  var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
+  h += '<div class="st-bar" id="pr-bar"><div class="st-seg" role="group" aria-label="Période des articles">';
+  seasons.forEach(function(sn){
+    h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_prSetSeason(\''+sn+'\')">'+sn+'</button>';
+  });
+  h += '<button class="'+(scope===null?'on':'')+'" aria-pressed="'+(scope===null)+'" onclick="_prSetSeason(\'*\')">Toujours</button>';
+  h += '</div><nav class="st-jump" aria-label="Sections">';
+  _PR_SECS.forEach(function(x){ h += '<button data-t="'+x[0]+'" onclick="_stJump(\''+x[0]+'\')">'+x[1]+'<span class="pr-jn"></span></button>'; });
+  h += '</nav></div>';
 
   /* Filtre par prenom. La datalist donne l'autocompletion native du telephone. */
   h += '<div class="pr-search">';
@@ -8172,16 +8263,28 @@ function renderPresseView(){
   });
   h += '</datalist>';
 
-  var _fp = _focusPublished();
-  if(_fp.length && !_presseQuery.trim()){
-    h += '<div class="pr-focus"><h4>Focus</h4>';
-    _fp.slice().sort(function(a,b){ return (_focusLive(b)?1:0)-(_focusLive(a)?1:0); }).forEach(function(f){ h += '<button onclick="openFocus(\''+f.id+'\')">'+_prEsc(f.headline)+'<small>'+_prEsc(f.who.join(' & '))+(_focusLive(f)?'':' · archive')+'</small></button>'; });
-    h += '</div>';
-  }
-  h += '<div id="pr-list"></div>';
+  /* Section 1 : comptes rendus de match */
+  h += '<section id="pr-matches" class="st-sec">';
+  h += '<div class="pr-sec-h"><span>📰</span><span>Comptes rendus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-d">Le récit de chaque lundi, écrit au débrief.</div>';
+  h += '<div id="pr-list"></div></section>';
+
+  /* Section 2 : focus (portraits courts d'un joueur ou d'un duo) */
+  h += '<section id="pr-focus-sec" class="st-sec">';
+  h += '<div class="pr-sec-h" style="color:#b9a4ff"><span>🔎</span><span>Focus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-d">Des portraits courts : un joueur, une série, un chiffre. Ici, ceux dont la série court encore.</div>';
+  h += '<div id="pr-flist"></div></section>';
+
+  /* Section 3 : archives des focus — la série racontée s'est arrêtée */
+  h += '<section id="pr-arch-sec" class="st-sec">';
+  h += '<div class="pr-sec-h"><span>🗄</span><span>Archives Focus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-d">Les focus dont la série s’est terminée depuis.</div>';
+  h += '<div id="pr-alist"></div></section>';
+
   h += '</div>';
   wrap.innerHTML = h;
   _prRenderList();
+  _stAfterRender('view-presse');
 }
 
 function showPresse(){

@@ -827,6 +827,12 @@ le portait — un seul à la fois, celui du match affiché.
   téléphone). Chaque carte affiche le nombre de mentions **et la couleur portée ce soir-là**
   (`_prWore`), les occurrences sont surlignées dans l'article déplié.
 
+**Mise en page (décembre 2026)** : même barre collante que Stats (`#pr-bar`, classes `.st-bar` / `.st-seg` /
+`.st-jump`) avec la période et trois raccourcis comptés — `📰 Matchs N · 🔎 Focus N · 🗄 Archives N` — qui suivent
+la période et le prénom filtré (`_prJumpCounts`). Trois sections : comptes rendus (`#pr-matches`), focus en cours
+(`#pr-focus-sec`), archives focus (`#pr-arch-sec`). Allumage et re-rendu sur place partagés avec Stats
+(`_BAR_VIEWS`, `_barActive`, `_barKeep`, `_barFlash`) : une nouvelle vue à barre s'ajoute à `_BAR_VIEWS`.
+
 ⚠️ **Le champ de recherche ne doit jamais provoquer un rendu complet de la vue.**
 `_prSearch` ne repeint que `#pr-list` : reconstruire `#view-presse` ferait perdre le focus de
 l'input, donc replierait le clavier à chaque lettre tapée sur téléphone.
@@ -920,7 +926,7 @@ joueurs** : toujours les faire valider par l'utilisateur avant publication.
 
 Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[noms], kind, kicker, headline, sub, body:[{type:'p'|'h3'|'footer',text}], quote?, publishedAt, draft?}`. Écrit au débrief **à la demande de l'utilisateur**, jamais automatiquement ; `draft:true` = invisible. **Toujours faire valider le texte avant de publier** (vrais joueurs, dépôt public).
 - Le texte est figé, mais le **bandeau de stats** (V/D, bilan, %, série) est recalculé à chaque ouverture (`_focusRows`) : il ne peut pas contredire le site.
-- Affichage : carte violette dans le rail « À la une » tant que `session` fait partie des 3 derniers matchs ; liste « Focus » en haut de l'onglet Presse ; lecture dans la modale `#focus-modal` (`openFocus`). Les focus n'entrent ni dans la recherche ni dans le filtre de saison de la Presse.
+- Affichage : carte violette dans le rail « À la une » tant que `session` fait partie des 3 derniers matchs ; sections « Focus » (en cours) et « Archives Focus » (série terminée, `_focusLive` faux) de l'onglet Presse ; lecture dans la modale `#focus-modal` (`openFocus`). Depuis décembre 2026, les focus **suivent la période** (saison du match `session`, `_focusSeason`) **et le filtre par prénom** de la Presse, comme les comptes rendus.
 - **Péremption automatique :** `cond:{run:'D'|'V',min:N}` (`_focusLive`) — le focus ne reste dans le rail que tant que la série en cours du joueur est du même sens et ≥ N (Alex gagne → son focus sur les défaites sort ; une absence ne casse rien). Il passe alors en « archive » dans la liste Presse, avec la mention « série terminée » dans la modale. Toujours renseigner `cond` pour un focus de série.
 - **Tirage (décembre 2026) :** uniforme sur toutes les cartes (focus, fiches joueur, records, duos, presse, votes), aucune famille favorisée. Seul le dernier article est boosté : 4 chances sur 10 d'être la grande carte, sinon une place assurée en tête du rail ; jamais la même grande carte deux fois de suite (`localStorage` `une_hero`). Mesuré sur 40 ouvertures : un focus ≈ 5 % du rail, les fiches joueur ≈ 50 % (25 cartes sur ~50).
 - **Stock élargi (décembre 2026) :** une fiche par joueur (`pl-<nom>`, `playerFacts`) tire un fait parmi ~14 possibles selon ses données (bilan, meilleure/pire série, couleur fétiche, porte-bonheur, bête noire, buts, carton, suspense, presse, voix reçues, vote réciproque, commentaire reçu) — les 25 joueurs en ont au moins 2, y compris en « Depuis toujours ». S'y ajoutent records (`recBlowout`, `recGoals`, `recTight`, `oneGoal`, `sideRun`), duos (`duoRun`, `faceLop`, `faceEven`), presse (`pressKing`) et votes (`voteFav`). Les votes ne comptent que pour les soirs **clos**.
