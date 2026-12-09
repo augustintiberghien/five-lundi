@@ -586,13 +586,15 @@ Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match 
 ### Barre des sections : Inscriptions mise à part (décembre 2026)
 
 Inscriptions est la seule action du site, les trois autres onglets se lisent. Elle passe donc **en tête**,
-en vert « go » (`.nav-row .tab-ins`), séparée par un filet (`.nav-sep`) de `Stats · Joueurs · Presse`,
-qui restent en **texte seul** : l'icône et la couleur sont réservées à l'action. Une pastille porte le
-décompte des **disponibles** du prochain lundi (`_navNextSlot` / `_navInsBadge`, même chiffre que l'onglet
-de date), avec un point qui pulse tant qu'il manque du monde (« 8/10 ») ; « 10/10 » sans point quand c'est
-complet, rien s'il n'y a pas de créneau ouvert. Rafraîchie par `buildTabs` et à chaque relecture des
-inscriptions ou de la feuille de match. Mesuré : une seule ligne à 320, 360 et 390 px, point compris —
-remettre des emojis aux onglets de lecture refait passer « Presse » à la ligne sous 390 px.
+en vert « go » (`.nav-row .tab-ins`), séparée par un filet (`.nav-sep`) de `📊 Stats · 👤 Joueurs · 📰 Presse`.
+Les emojis restent sur tous les onglets (demande de l'utilisateur).
+
+⚠️ **Pas de décompte sur ce bouton.** Une première version y affichait « 10/10 » (disponibles du prochain
+lundi) : refusée — le bouton général mène à **tous** les créneaux, il ne doit pas se lier à une seule
+session. Le décompte d'un lundi vit sur l'onglet de sa date.
+
+Mesuré : une seule ligne à 320, 360 et 390 px (padding des onglets passé à `.36rem` pour gagner les 5 px
+qui manquaient à 320 px).
 
 ### Barre de l'onglet Stats (décembre 2026)
 
