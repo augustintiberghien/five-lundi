@@ -1122,6 +1122,11 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
 - **Haut de page compact, sans rien replier** : compte à rebours sur une ligne, mois sur une
   seule ligne qui défile (fondu à droite tant qu'il en reste, mois ouvert ramené dans le
   champ). Le terrain commence à ~490 px sur un téléphone de 390 px, contre ~670 avant.
+- **Marque compacte** : « VESTIAIRE » un peu plus petit, une ligne fine « Five Lundi · Urban »
+  (`.brand-sub`) ; le cartouche noir « FIVE LUNDI » et « Historique des compos » ont disparu.
+- **Compte à rebours** : toujours affiché, mais **sans secondes avant la dernière heure**
+  (`4 j 20 h 48 m`, puis `05 h 12 m` le jour J, puis `42 m 07 s`, puis « Ce soir ! »). Pas de
+  clic vers le match : on atterrit déjà dessus (décision de l'utilisateur).
 - **En-tête de session** : une ligne de date au-dessus des équipes (`LUNDI 14 DÉCEMBRE · 21H30`,
   `_renderSessDate` ; l'heure disparaît une fois le score rentré), puis « VS » ou le score.
   Les notes d'équilibrage ont été essayées dans l'en-tête (au centre : lu comme un score ; sous
