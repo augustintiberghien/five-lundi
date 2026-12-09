@@ -24,9 +24,10 @@ body{
 
 }
 header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-bottom:0}
-.title{font-family:'Saira Condensed',sans-serif;font-size:clamp(2.2rem,5.5vw,3.2rem);font-weight:700;
+.title{font-family:'Saira Condensed',sans-serif;font-size:clamp(1.9rem,4.6vw,2.6rem);font-weight:700;
   color:#FFE49B;letter-spacing:.1em;text-transform:uppercase;line-height:1}
-.meta-sub{font-size:.62rem;color:rgba(255,255,255,.28);margin-top:.35rem;letter-spacing:.22em;text-transform:uppercase}.title-sub{font-family:'Saira Condensed',sans-serif;font-size:clamp(.72rem,2vw,.88rem);font-weight:700;color:#FFE49B;background:#000;letter-spacing:.22em;text-transform:uppercase;margin-top:.45rem;display:inline-block;padding:.18rem .55rem .14rem;border-radius:.25rem}
+/* Marque compacte (décembre 2026) : une seule ligne fine sous le titre, plus de cartouche noir. */
+.brand-sub{font-family:'Saira Condensed',sans-serif;font-size:clamp(.68rem,1.9vw,.8rem);font-weight:600;color:rgba(255,228,155,.62);letter-spacing:.34em;text-transform:uppercase;margin-top:.3rem;padding-left:.34em}
 
 /* ONGLETS SESSION */
 /* ══ HAUT DE PAGE ══
@@ -1511,7 +1512,7 @@ header{padding-top:.7rem}
 .countdown-wrap{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap;
   padding:.6rem 0 .75rem;margin-bottom:0}
 .countdown-label{margin-bottom:0}
-.countdown-label::before{display:none}
+.countdown-label::before,.countdown-label::after{display:none}
 #countdown-timer{gap:4px}
 .cd-unit{flex-direction:row;align-items:baseline;gap:2px;padding:3px 7px;min-width:0;border-radius:6px}
 .cd-unit b{font-size:18px}
@@ -1580,8 +1581,7 @@ header{padding-top:.7rem}
 
 <header>
   <div class="title">vestiaire</div>
-  <div class="title-sub">five lundi</div>
-  <div class="meta-sub">Urban · Historique des compos</div>
+  <div class="brand-sub">Five Lundi · Urban</div>
   <div class="countdown-wrap" id="countdown-wrap"><div class="countdown-label">Prochain match</div><div id="countdown-timer">…</div></div>
 </header>
 
@@ -9320,11 +9320,13 @@ function updateCountdown() {
   var hours   = Math.floor((diff % 86400000) / 3600000);
   var minutes = Math.floor((diff % 3600000) / 60000);
   var seconds = Math.floor((diff % 60000) / 1000);
-  el.innerHTML =
-    (days > 0 ? '<span class="cd-unit"><b>' + days + '</b><small>j</small></span>' : '') +
-    '<span class="cd-unit"><b>' + String(hours).padStart(2,'0') + '</b><small>h</small></span>' +
-    '<span class="cd-unit"><b>' + String(minutes).padStart(2,'0') + '</b><small>m</small></span>' +
-    '<span class="cd-unit"><b>' + String(seconds).padStart(2,'0') + '</b><small>s</small></span>';
+  /* Les secondes n'apparaissent que dans la dernière heure : à quatre jours du match,
+     elles s'agitaient pour rien (décembre 2026). */
+  var u = function(n, l){ return '<span class="cd-unit"><b>' + n + '</b><small>' + l + '</small></span>'; };
+  var p2 = function(n){ return String(n).padStart(2,'0'); };
+  el.innerHTML = diff < 3600000
+    ? u(p2(minutes), 'm') + u(p2(seconds), 's')
+    : (days > 0 ? u(days, 'j') : '') + u(p2(hours), 'h') + u(p2(minutes), 'm');
 }
 
 </script>
