@@ -585,7 +585,8 @@ Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match 
 ### Barre des sections : Inscriptions mise à part (décembre 2026)
 
 Inscriptions est la seule action du site, les trois autres onglets se lisent. Elle passe donc **en tête**,
-en vert « go » (`.nav-row .tab-ins`), séparée par un filet (`.nav-sep`) de `📊 Stats · 👤 Joueurs · 📰 Presse`.
+en vert « go » mais **discret** (`.nav-row .tab-ins` : fond transparent, liseré vert fin, texte vert adouci —
+le fond plein a été jugé trop flashy ; seul l'état actif est plein), séparée par un filet (`.nav-sep`) de `📊 Stats · 👤 Joueurs · 📰 Presse`.
 Les emojis restent sur tous les onglets (demande de l'utilisateur).
 
 ⚠️ **Pas de décompte sur ce bouton.** Une première version y affichait « 10/10 » (disponibles du prochain
