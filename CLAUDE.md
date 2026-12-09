@@ -1122,9 +1122,13 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
 - **Haut de page compact, sans rien replier** : compte à rebours sur une ligne, mois sur une
   seule ligne qui défile (fondu à droite tant qu'il en reste, mois ouvert ramené dans le
   champ). Le terrain commence à ~490 px sur un téléphone de 390 px, contre ~670 avant.
-- **En-tête de session** : tant qu'il n'y a pas de score, l'équilibrage remplace le « VS »,
-  chaque note à la couleur de son équipe (`_balanceNotes`, partagée avec le bloc Équilibre
-  sous le terrain). S'affiche aussi sur les créneaux d'inscription.
+- **En-tête de session** : tant qu'il n'y a pas de score, « VS » au centre et la note
+  d'équilibrage **sous le nom de chaque équipe**, à sa couleur (`⚖ 74`, `_setBalTag`, notes
+  de `_balanceNotes`, partagée avec le bloc Équilibre sous le terrain). Une première version
+  mettait « 74 – 74,5 » au centre : ça se lisait comme un score, refusé. S'affiche aussi sur
+  les créneaux d'inscription.
+- **Ancre dans l'URL** (`#s32`, `#ins_dec_14`) : ouvre cette session. Elle n'était lue nulle
+  part et laissait la page vide ; une ancre inconnue est ignorée.
 - **Feuille de match** resserrée (~38 px par ligne) mais **tout le monde reste listé** : c'est
   ce qui sert à relancer ceux qui n'ont pas répondu.
 - **Légende des duos** sous le terrain : bouton « Lignes = victoires ensemble · Duos › »

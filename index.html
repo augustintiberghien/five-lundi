@@ -1526,12 +1526,11 @@ header{padding-top:.7rem}
 .month-row>:first-child{margin-left:auto}.month-row>:last-child{margin-right:auto}
 .day-row{margin-top:.4rem;padding-top:.45rem}
 .session-header{margin-top:.5rem;margin-bottom:.8rem}
-.hb{font-family:'Saira Condensed',sans-serif;font-size:1.45rem;font-weight:700;line-height:1;
-  display:flex;align-items:baseline;gap:.3rem;white-space:nowrap}
-.hb-sep{color:rgba(255,255,255,.3);font-size:1.1rem}
-.hb-l{font-family:'Saira Condensed',sans-serif;font-size:.5rem;font-weight:700;letter-spacing:.18em;
-  text-transform:uppercase;color:rgba(255,255,255,.35);text-align:center;margin-top:.2rem}
-#score-block{flex-direction:column}
+.team-side{flex-direction:column;justify-content:center;gap:.15rem}
+.side-a,.side-b{align-items:center}
+.hb-n{font-family:'Saira Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.04em;
+  opacity:.8;padding:0 .2rem;white-space:nowrap}
+.hb-k{opacity:.6;font-size:.75em}
 /* Balisage statique sorti des attributs style (décembre 2026). */
 #players{position:absolute;inset:0;overflow:visible}
 #pitch-legend{margin-top:1.2rem}
@@ -1572,7 +1571,7 @@ header{padding-top:.7rem}
 .presence-name{font-size:.72rem}
 .month-row.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
-@media (max-width:360px){.team-pill{font-size:.7rem}.hb{font-size:1.25rem}}
+@media (max-width:360px){.team-pill{font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -1918,6 +1917,18 @@ async function _submitScore(sessionId) {
   }
 }
 
+function _setBalTag(bal){
+  [['a','.side-a'],['b','.side-b']].forEach(function(x){
+    var side=document.querySelector('.session-header '+x[1]); if(!side) return;
+    var t=side.querySelector('.hb-n');
+    if(!bal){ if(t) t.remove(); return; }
+    if(!t){ t=document.createElement('span'); t.className='hb-n'; side.appendChild(t); }
+    t.style.color=x[0]==='a'?bal.colA:bal.colB;
+    t.innerHTML='<span class="hb-k">⚖</span> '+_fmtNote(x[0]==='a'?bal.a:bal.b);
+    t.title='Note d\'équilibrage';
+  });
+}
+
 function renderScore(s){
   var el=document.getElementById('score-block');
   if(!el) return;
@@ -1926,14 +1937,13 @@ function renderScore(s){
   if(!s.scoreWinner){
     /* Pas encore de score : on affiche l'équilibrage, chaque note à la couleur de
        son équipe, pour qu'on voie d'un coup d'œil qui est qui (décembre 2026). */
-    var bal=_balanceNotes(s);
-    if(bal){
-      el.innerHTML='<div class="hb"><span style="color:'+bal.colA+'">'+_fmtNote(bal.a)+'</span><span class="hb-sep">–</span>'
-        +'<span style="color:'+bal.colB+'">'+_fmtNote(bal.b)+'</span></div><div class="hb-l">équilibrage</div>';
-    } else {
-      el.innerHTML='<span style="'+vs+'"><span style="color:'+cA+'">V</span><span style="color:'+cB+'">S</span></span>';
-    }
+    /* Pas encore de score : « VS » au centre, et la note d'équilibrage de chaque
+       équipe sous son nom, à sa couleur (décembre 2026). Au centre, « 74 – 74,5 »
+       se lisait comme un score. */
+    el.innerHTML='<span style="'+vs+'"><span style="color:'+cA+'">V</span><span style="color:'+cB+'">S</span></span>';
+    _setBalTag(_balanceNotes(s));
   } else {
+    _setBalTag(null);
     var c=s.scoreWinner==='A'?cA:cB;
     el.innerHTML='<span style="font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.05em;color:'+c+'" id="score-num">'+s.score.replace(/ \([AB]\)$/,'')+'</span>';
     var num=document.getElementById('score-num');
@@ -8481,13 +8491,19 @@ async function _loadInscriptionSessions(){
   if(_openTab) setActiveTab(_openTab);
   else if(_curS) setActiveTab(_curS.id);
   /* Une ancre dans l'URL reste prioritaire : elle dit ce qu'on est venu voir. */
-  var _hash = location.hash && location.hash.length > 1;
-  var _land = _landingSession();
+  /* Une ancre (#s32, #ins_dec_14) ouvre cette session-là. Elle n'était lue nulle
+     part : elle bloquait seulement l'atterrissage, et la page restait vide (« — VS — »).
+     Une ancre qui ne correspond à rien est ignorée. (décembre 2026) */
+  var _hid = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+  var _hashS = _hid ? (SESSIONS.find(function(x){ return x.id === _hid; })
+    || (typeof _INS_SESSIONS !== 'undefined' && _INS_SESSIONS.find(function(x){ return x.id === _hid; })) || null) : null;
+  var _hash = !!_hashS;
+  var _land = _hashS || _landingSession();
   /* _visibleViewTab() est relu APRES l'await : entre-temps le visiteur a pu ouvrir un
      onglet, et l'atterrissage n'a pas à le lui reprendre. Sans ce garde-fou, cliquer
      sur Stats / Joueurs / Presse pendant le chargement rouvrait le terrain, en
      empilant en-tête de session et « Homme du match » par-dessus la vue ouverte. */
-  if(!_hash && _land && _land !== _curS && !_visibleViewTab()){
+  if(_land && (_hash || _land !== _curS) && !_visibleViewTab()){
     /* Sur une bonne connexion la réponse arrive en quelques dizaines de millisecondes :
        sans ce délai, les phrases clignotent sans être lisibles. Ne coûte rien quand le
        chargement a déjà pris plus d'une seconde, ni quand l'écran n'a pas été montré. */
