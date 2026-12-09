@@ -862,6 +862,11 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   color:#FFE49B;background:rgba(255,228,155,.1);border:1px solid rgba(255,228,155,.25);
   border-radius:99px;padding:.2rem .55rem;cursor:pointer}
 .jr-press:active{background:rgba(255,228,155,.2)}
+.jr-links{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.35rem}
+.jr-links .jr-press{margin-top:0;min-height:30px}
+.jr-press.duo{color:#4ade80;background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.28)}
+.jr-press.duo:active{background:rgba(74,222,128,.2)}
+.fut-b .jr-links{justify-content:center;margin-top:0}
 
 /* == VUE PRESSE == */
 #view-presse{display:none}
@@ -3693,6 +3698,8 @@ function _futHtml(n, st, nb, scope){
   var nbArt = (typeof _prCountFor === 'function') ? _prCountFor(n, scope) : 0;
   var press = nbArt ? '<button class="jr-press" onclick="event.stopPropagation();_closeFut();_prOpenFor(\''+nq+'\','
       + (scope ? '\''+scope+'\'' : 'null') + ')">\u{1F4F0} '+nbArt+' article'+(nbArt>1?'s':'')+' ›</button>' : '';
+  if(st.played) press += '<button class="jr-press duo" onclick="event.stopPropagation();_closeFut();_duoOpenFor(\''+nq+'\')">\u{1F91D} Ses duos ›</button>';
+  if(press) press = '<div class="jr-links">'+press+'</div>';
   var h = '<div class="fut t-'+tier+'" onclick="this.classList.toggle(\'flip\')"><div class="fut-in">';
   h += '<div class="fut-f"><div class="fut-top"><div class="fut-ovr"><b>'+(st.played?wr:'–')+'</b><span>WIN</span></div>';
   if(role) h += '<div class="fut-pos">'+role.slice(0,3).toUpperCase()+'</div>';
@@ -3799,11 +3806,16 @@ function renderJoueurs(){
        perimetre de saison que la fiche. Rien ne s'affiche quand aucun article ne
        parle de lui — un bouton qui ouvrirait une liste vide ne sert personne. */
     var nbArt = (typeof _prCountFor === 'function') ? _prCountFor(n, scope) : 0;
+    h += '<div class="jr-links">';
     if(nbArt){
       h += '<button class="jr-press" onclick="event.stopPropagation();_prOpenFor(\''+n.replace(/'/g,"\\'")+'\','
          + (scope ? '\''+scope+'\'' : 'null') + ')">\u{1F4F0} '
          + nbArt + ' article' + (nbArt>1?'s':'') + ' \u203A</button>';
     }
+    /* Ses duos : l'onglet Stats, section « Avec qui je gagne », pré-filtrée sur lui
+       (même _statsSeason que cette vue, donc même périmètre). */
+    if(st.played) h += '<button class="jr-press duo" onclick="event.stopPropagation();_duoOpenFor(\''+n.replace(/'/g,"\\'")+'\')">\u{1F91D} Ses duos \u203A</button>';
+    h += '</div>';
     h += '</div><span class="jr-chev" aria-hidden="true">\u203A</span></div>';
   });
 
@@ -3876,6 +3888,14 @@ function _duoListHtml(){
   if (never.length) h+='<div class="dq-note"><b>Jamais ensemble :</b> '+never.map(_escHtmlDuo).join(', ')+'</div>';
   h+='<button class="dq-back" onclick="_duoPick(-1)">← Tous les duos</button>';
   return h;
+}
+/* Depuis la vue Joueurs : ouvre Stats sur la section duos, pré-filtrée sur ce joueur.
+   Le périmètre de saison suit (même _statsSeason des deux côtés). */
+function _duoOpenFor(name){
+  _duoFocus = name;
+  showStats();
+  var sec = document.getElementById('duo-sec');
+  if (sec) setTimeout(function(){ sec.scrollIntoView({block:'start'}); _duoCenterChip(); }, 30);
 }
 function _duoPick(i){
   var n=(i>=0 && _duoData)?_duoData.names[i]:null;
@@ -3991,7 +4011,7 @@ function buildStatsView(){
   if (_duoFocus === undefined) { var _me = ''; try { _me = localStorage.getItem('presence_name') || ''; } catch(e){} _duoFocus = _me; }
   if (_duoFocus && _duoData.names.indexOf(_duoFocus) < 0) _duoFocus = null;
   setTimeout(_duoCenterChip, 0);
-  h+='<div style="margin-top:1.4rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1rem">';
+  h+='<div id="duo-sec" style="margin-top:1.4rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1rem;scroll-margin-top:.8rem">';
   h+='<div class="stats-header"><span>🤝</span><span>Avec qui je gagne</span></div>';
   h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Touche un joueur pour voir ses partenaires</div>';
   h+='<div class="dq-chips">'+_duoData.names.map(function(n,i){
