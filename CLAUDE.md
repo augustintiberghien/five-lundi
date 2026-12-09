@@ -586,7 +586,7 @@ Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match 
 ### Barre de l'onglet Stats (décembre 2026)
 
 En haut de Stats, une **barre collante** (`#st-bar`, `_stBarHtml`) : la **période**
-(`26-27 / 25-26 / Toujours`, « S'applique à toute la page ») et trois **raccourcis**
+(`26-27 / 25-26 / Toujours`, sans libellé : les étiquettes de section suffisent) et trois **raccourcis**
 (Classement `#st-rank`, Duos `#duo-sec`, MVP `#motm-hof-wrap`). Le raccourci de la section
 visible s'allume au défilement (`_stSpy`). Chaque en-tête de section porte une étiquette
 `Saison 26-27` / `Depuis toujours` (`_stScopeTag`) qui **clignote** quand on change de

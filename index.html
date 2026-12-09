@@ -909,9 +909,6 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .st-bar{position:sticky;top:0;z-index:20;margin:0 -.5rem .9rem;padding:.6rem .7rem .55rem;
   background:rgba(8,16,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(255,255,255,.08);border-radius:0 0 14px 14px}
-.st-bar-l{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem;
-  font-family:'Saira Condensed',sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.45)}
-.st-bar-l em{font-style:normal;font-weight:600;letter-spacing:.06em;color:rgba(255,228,155,.7);white-space:nowrap}
 .st-seg{display:flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:3px;gap:3px}
 .st-seg button{flex:1;min-height:34px;border:0;border-radius:7px;background:none;cursor:pointer;
   font-family:'Saira Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
@@ -3948,7 +3945,6 @@ function _stScopeTag(scope){ return '<span class="st-scope">'+(scope ? 'Saison '
 function _stBarHtml(scope){
   var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
   var h = '<div class="st-bar" id="st-bar">';
-  h += '<div class="st-bar-l"><span>Période</span><em>S\'applique à toute la page</em></div>';
   h += '<div class="st-seg" role="group" aria-label="Période des statistiques">';
   seasons.forEach(function(sn){
     h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_stSetSeason(\''+sn+'\')">'+sn+'</button>';
