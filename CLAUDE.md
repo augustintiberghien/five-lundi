@@ -18,7 +18,7 @@ git push -u origin claude/setup-html-project-wSe4F
 - **App** : single-file HTML (`index.html`, ~1 Mo) — tout est dedans : CSS, JS, photos joueurs en base64
 - **Backend votes MVP** : Supabase
 - **Hébergement** : GitHub Pages via le repo
-- **Racine du dépôt** (rangée le 30 septembre 2026) : seulement le site (`index.html`, `sw.js`, `logo.svg`, `logo.png`) et les deux outils en service (`republish_compo.py`, `flip_slot_colors.py`). Les ~50 scripts de retouche ponctuelle et les images sources sont dans `archive/` (cf. son README) — ne pas les relancer.
+- **Racine du dépôt** (rangée le 30 septembre 2026) : seulement le site (`index.html`, `sw.js`, `logo.svg`, `manifest.json`, les icônes `icon-192.png` / `icon-512.png` / `apple-touch-icon.png`, et le dossier `img/` des photos et écussons) et les deux outils en service (`republish_compo.py`, `flip_slot_colors.py`). Les ~50 scripts de retouche ponctuelle et les images sources sont dans `archive/` (cf. son README) — ne pas les relancer.
 - **Pas de build, pas de bundler** — édition directe du fichier HTML via scripts Python (le fichier reste trop long pour un Read en une fois : ~8 600 lignes, dont des lignes de plusieurs centaines de Ko)
 
 ### ⚠️ Toute photo ajoutée doit être réduite avant d'être collée (depuis septembre 2026)
@@ -32,8 +32,15 @@ et `index.html` passe de 6,5 Mo à 0,8 Mo. Comparaison faite à 1,5× la taille 
 téléphone, terrain et fiches sont **indiscernables** de l'avant.
 
 **La règle, pour ne pas y revenir** : une nouvelle photo se réduit à ~240 px de large
-**avant** d'être inlinée. Sinon un seul ajout rend les 5 Mo d'un coup — et le fichier est
-retéléchargé en entier par tout le monde à chaque commit du lundi soir (lock, puis score).
+**avant** d'être ajoutée.
+
+**Depuis le 9 décembre 2026, plus aucune image n'est en base64 dans `index.html`** : les
+photos sont dans `img/joueurs/<prénom-sans-accent>.jpg` et les écussons dans
+`img/clubs/<clé>.png`. `PLAYER_PHOTOS` et `CLUB_LOGOS` portent le chemin (`src="img/joueurs/theo.jpg"`).
+Le fichier est passé de 1,13 Mo à 0,71 Mo : c'est lui qu'on retélécharge à chaque commit du
+lundi soir (lock, puis score), les images restent en cache. **Ajouter une photo = déposer le
+fichier réduit dans `img/joueurs/` et mettre son chemin dans `PLAYER_PHOTOS`** — ne jamais
+recoller de base64. Aucun script (`lock_session.py`, `update_stats.py`…) ne lit les images.
 
 Pas de Pillow ni d'ImageMagick sur la machine : la réduction passe par Chromium + un
 canvas (`playwright-core`, binaire dans `/opt/pw-browsers/`), comme les écussons de clubs.
@@ -488,17 +495,12 @@ soit dans `main` :
 - **Garde-fou stats** : après lock + score + `update_stats.py`, revérifier que
   `_computeStats(null)` reproduit `PLAYER_STATS` et `PAIR_STATS` à l'identique.
 
-⚠️ **`trigger-switch` ne se teste pas à blanc sur une session à 10 votes** : la fonction
-dispatche pour de vrai avant de répondre. Le run `switch-session` déclenché **dort 3 h**
-avant de no-oper — l'annuler tout de suite. Pour un simple test de disponibilité, viser
-une session à moins de 10 votes : elle renvoie « N/10 — not triggering » sans rien
-déclencher.
-
-⚠️ **`switch-session` est un no-op depuis que le lock est automatique.** Le lock crée
-chaque lundi une session `current:true` en tête de `SESSIONS`, donc `switch_session.py`
-trouve toujours `idx == 0` (« Déjà sur la session la plus récente ») et sort. Ce n'est
-pas une panne. La section « Passage à la session suivante » ci-dessous décrit un geste
-que plus personne n'a à faire.
+**`switch-session` est retiré (9 décembre 2026).** Depuis que le lock crée chaque lundi la
+session `current:true`, le workflow ne trouvait jamais rien à faire, mais chaque 10ᵉ vote
+lançait un run qui dormait 3 h avant de le constater. Workflow supprimé, script dans
+`archive/`. `trigger-switch` reste déployée et **répond 200 sans rien faire** : le webhook
+de la base l'appelle encore et une erreur le ferait rejouer. Pour finir : supprimer le
+webhook dans Supabase (Database → Webhooks), puis le dossier `supabase/functions/trigger-switch`.
 
 ## Section « Récap 25-26 » (bilan de saison) — depuis juillet 2026
 
@@ -1113,9 +1115,23 @@ Supabase), application de la migration, redéploiement des fonctions — attenti
 que rien ne pouvait partir, ce qui a fait croire pendant des mois que la fonction marchait.
 
 ## Passage à la session suivante
-- **3 heures après la clôture du vote**, passer `current: true` à la session suivante (et `current: false` sur la session active)
-- Clôture = 10 votes atteints OU 22h30 le lendemain → donc au plus tard à **01h30** (nuit du lendemain au surlendemain)
-- Opération manuelle : mettre à jour `current` dans SESSIONS dans index.html, puis commit/push/PR/merge
+Plus rien à faire : le lock du lundi crée la nouvelle session `current:true`, et
+l'atterrissage (`_landingSession`) décide de la session affichée.
+
+## Haut de page et terrain (décembre 2026)
+- **Haut de page compact, sans rien replier** : compte à rebours sur une ligne, mois sur une
+  seule ligne qui défile (fondu à droite tant qu'il en reste, mois ouvert ramené dans le
+  champ). Le terrain commence à ~490 px sur un téléphone de 390 px, contre ~670 avant.
+- **En-tête de session** : tant qu'il n'y a pas de score, l'équilibrage remplace le « VS »,
+  chaque note à la couleur de son équipe (`_balanceNotes`, partagée avec le bloc Équilibre
+  sous le terrain). S'affiche aussi sur les créneaux d'inscription.
+- **Feuille de match** resserrée (~38 px par ligne) mais **tout le monde reste listé** : c'est
+  ce qui sert à relancer ceux qui n'ont pas répondu.
+- **Légende des duos** sous le terrain : bouton « Lignes = victoires ensemble · Duos › »
+  qui ouvre Stats sur la section Duos (`_openDuos`).
+- **Icônes** : `manifest.json`, `icon-192.png` (aussi utilisée par `sw.js`), `icon-512.png`,
+  `apple-touch-icon.png`. L'ancien `logo.png` était un gabarit d'icône iOS vide, jamais
+  utilisé : supprimé.
 
 ## Sessions existantes
 | ID | Date | Score | current |
