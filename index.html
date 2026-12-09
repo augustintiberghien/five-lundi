@@ -5707,11 +5707,15 @@ async function notifySubstituteIfNeeded(s, absentName) {
 function _nudgeMessage(s, names) {
   var d = _matchDayFromLabel(s.shortDate || s.date);
   var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
-  var url = location.origin + location.pathname;
-  var msg = names.length === 1
+  /* Lien direct vers la session : l'ancre ouvre ce lundi-là (décembre 2026). */
+  var url = location.origin + location.pathname + '#' + s.id;
+  /* Tutoiement au singulier, vouvoiement de groupe au pluriel : « Confirmez » restait
+     au pluriel quand il ne manquait qu'une réponse (décembre 2026). */
+  var one = names.length === 1;
+  var msg = one
     ? '⏰ ' + names[0] + ', tu joues ' + jour + ' ? On attend ta réponse.\n'
     : '⏰ Il manque ' + names.length + ' réponses pour ' + jour + ' : ' + names.join(', ') + '. Vous jouez ?\n';
-  return msg + 'Confirmez sur le site 👇\n' + url;
+  return msg + (one ? 'Confirme sur le site 👇\n' : 'Confirmez sur le site 👇\n') + url;
 }
 /* Libellé du bouton : le prénom quand on relance une ou deux personnes, le nombre au-delà
    (« RELANCER LES 1 SANS RÉPONSE » ne se disait pas). */
