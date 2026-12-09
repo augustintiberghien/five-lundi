@@ -541,7 +541,7 @@ continuent d'être maintenues par `update_stats.py`.
   `_statsSeason` (`undefined` = non choisi, `null` = depuis toujours). Par défaut on
   ouvre sur la saison en cours **si elle a des matchs**, sinon sur « Depuis toujours » —
   sinon le classement serait vide entre la fin d'une saison et la reprise.
-  Le classement, la matrice des duos **et** le palmarès « 🏅 Hommes du match »
+  Le classement, la section duos « Avec qui je gagne » **et** le palmarès « 🏅 Hommes du match »
   suivent le périmètre choisi.
 - **Palmarès « Hommes du match »** (depuis septembre 2026) : filtré par le sélecteur
   comme le reste de l'onglet, et en « Depuis toujours » **découpé par saison** (un filet
@@ -563,6 +563,20 @@ continuent d'être maintenues par `update_stats.py`.
   joué aucun match (sinon il disparaîtrait pendant toute la trêve).
 - Les **courbes de duos sur le terrain** restent en all-time (`getPairWinRate`,
   inchangé) : elles décrivent l'historique d'une paire, pas une saison.
+
+### Duos : « Avec qui je gagne » (remplace la matrice, décembre 2026)
+
+La matrice 24 × 24 était illisible sur téléphone (≈ 10 colonnes visibles, prénoms coupés,
+chaque duo en double) et **son « min. 2 sessions » n'était pas appliqué** : 75 des 145 duos
+de la saison n'avaient joué qu'une fois, d'où un mur de 100 % / 0 % sans valeur.
+
+À la place, dans l'onglet Stats : une rangée de pastilles photo (une par joueur, ordre
+alphabétique) ; sans sélection, **5 meilleurs duos + 5 duos en difficulté** ; en touchant un
+joueur, **ses partenaires classés** (barre, %, `V/M`), puis « Une seule fois ensemble » et
+« Jamais ensemble » en gris. Seuil `_DUO_MIN = 2`. Toucher une ligne bascule sur ce
+partenaire. Ouvre directement sur le joueur du téléphone (`presence_name`). Le clic ne
+repeint que `#duo-list` (`_duoPick`), pour garder la position de défilement des pastilles.
+Lignes de 40 px minimum pour le doigt ; vérifié à 320 et 390 px, sans débordement.
 
 ### Forme (notes ajustées) : remise à plat à chaque saison — depuis août 2026
 
