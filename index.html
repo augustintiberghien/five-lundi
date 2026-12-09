@@ -758,13 +758,31 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:.22rem;
   background:rgba(255,255,255,.03)}
 .nav-row .tab{font-family:'Saira Condensed',sans-serif;font-size:.78rem;font-weight:700;
-  letter-spacing:.01em;padding:.28rem .44rem;border-radius:99px;
+  letter-spacing:.01em;padding:.28rem .4rem;border-radius:99px;
   border:1px solid transparent;background:transparent;color:rgba(255,255,255,.42)}
 .nav-row .tab:hover{background:rgba(255,255,255,.07);color:#fff}
 .nav-row .tab.active{background:#FFE49B;color:#000;border-color:#FFE49B}
 .nav-row .tab-recap{color:rgba(74,222,128,.7)}
 .nav-row .tab-recap:hover{background:rgba(74,222,128,.12);color:#4ade80}
 .nav-row .tab-recap.active{background:#4ade80;color:#000;border-color:#4ade80}
+/* Inscriptions = la seule action du site (les trois autres se lisent) : placée en
+   tête, en vert « go », séparée des onglets de lecture par un filet, avec le
+   décompte du prochain lundi. Le point pulse tant qu'il manque du monde. */
+.nav-row .tab-ins{display:inline-flex;align-items:center;gap:.3rem;
+  color:#4ade80;background:rgba(74,222,128,.12);border-color:rgba(74,222,128,.38)}
+.nav-row .tab-ins:hover{background:rgba(74,222,128,.22);color:#86efac}
+.nav-row .tab-ins.active{background:#4ade80;color:#04140a;border-color:#4ade80}
+.nav-cnt{display:inline-flex;align-items:center;gap:.18rem;font-size:.68rem;font-weight:700;
+  padding:.02rem .3rem;border-radius:99px;background:rgba(74,222,128,.2);color:inherit;
+  font-variant-numeric:tabular-nums;line-height:1.35}
+.tab-ins.active .nav-cnt{background:rgba(0,0,0,.14)}
+.nav-cnt.full{opacity:.8}
+.nav-dot{width:.38rem;height:.38rem;border-radius:50%;background:currentColor;
+  animation:navPulse 1.6s ease-out infinite}
+@keyframes navPulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}
+  80%,100%{box-shadow:0 0 0 .32rem rgba(74,222,128,0)}}
+@media (prefers-reduced-motion:reduce){.nav-dot{animation:none}}
+.nav-sep{width:1px;align-self:stretch;margin:.18rem .06rem;background:rgba(255,255,255,.14)}
 
 /* Ecusson du club sur la carte de compo */
 /* Ecusson decolle du bas de la photo : la barre d'accent d'equipe court juste
@@ -2305,6 +2323,7 @@ function renderInFormation(s){
     if(slot&&slot.matchEvent) s.matchRegs=freshMatch;
     var tabBtn=document.querySelector('.tab[data-id="'+s.id+'"]');
     if(tabBtn) tabBtn.textContent=_dayTabLabel(s, s.availCount);
+    _navInsBadge();
     if(freshRegs.length>=10){
       if(slot&&slot.tournament){
         _setTournamentTeams(s, freshRegs, slot);
@@ -2333,6 +2352,7 @@ function renderInFormation(s){
         var _bs2=res2[2]||{};
         s.regs=fr2; s.regCount=fr2.length;
         s.availCount=fr2.filter(function(r){ return _bs2[r.player_name]!=='absent'; }).length;
+        _navInsBadge();
         s.bench=fr2.slice(10).map(function(r){return r.player_name;});
         if(slot&&slot.benchPriority){var _bp2=slot.benchPriority;s.bench.sort(function(a,b){var ai=_bp2.indexOf(a),bi=_bp2.indexOf(b);if(ai!==-1&&bi===-1)return -1;if(ai===-1&&bi!==-1)return 1;if(ai!==-1&&bi!==-1)return ai-bi;return 0;});}
         if(slot&&slot.matchEvent) s.matchRegs=fm2;
@@ -5716,6 +5736,7 @@ function renderPresence(s) {
       s.availCount = s.regs.filter(function(r){ return byName[r.player_name] !== 'absent'; }).length;
       var _tb = document.querySelector('.tab[data-id="' + s.id + '"]');
       if (_tb) _tb.textContent = _dayTabLabel(s, s.availCount);
+      _navInsBadge();
     }
 
     /* Les trous que le banc ne couvre plus : les absents appelés en dernier n'ont
@@ -9031,6 +9052,35 @@ function showRecap(){
   window.scrollTo(0,0);
 }
 
+/* Prochain créneau d'inscription ouvert, pas encore joué : celui dont l'onglet
+   Inscriptions affiche le décompte. Même règle de date que le reste du site. */
+function _navNextSlot(){
+  if(typeof _INS_SESSIONS==='undefined') return null;
+  var now=_parisNow(); var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var played={};
+  SESSIONS.forEach(function(x){ var d=_matchDayFromLabel(x.date); if(d) played[d.getTime()]=1; });
+  var best=null, bd=null;
+  _INS_SESSIONS.forEach(function(x){
+    var d=_matchDayFromLabel(x.shortDate||x.date);
+    if(!d || d<today || played[d.getTime()]) return;
+    if(!bd || d<bd){ bd=d; best=x; }
+  });
+  return best;
+}
+/* Pastille de l'onglet Inscriptions : disponibles / 10 du prochain lundi. Appelée
+   par buildTabs et à chaque relecture des inscriptions ou de la feuille de match. */
+function _navInsBadge(){
+  var el=document.querySelector('.nav-row .tab-ins .nav-cnt');
+  if(!el) return;
+  var s=_navNextSlot();
+  var n=s ? (s.availCount!=null ? s.availCount : s.regCount) : null;
+  if(typeof n!=='number'){ el.hidden=true; return; }
+  el.hidden=false;
+  el.classList.toggle('full', n>=10);
+  el.innerHTML=(n<10?'<span class="nav-dot"></span>':'')+Math.min(n,10)+'/10';
+  el.parentNode.title = n<10 ? ('Il manque '+(10-n)+' joueur'+(10-n>1?'s':'')+' pour '+_dayTabLabel(s)) : (_dayTabLabel(s)+' : complet');
+}
+
 function buildTabs(){
   var wrap=document.getElementById('tabs');
   wrap.innerHTML='';
@@ -9188,14 +9238,21 @@ function buildTabs(){
     b.className='tab'+(cls?' '+cls:'');
     b.dataset.id=id; b.textContent=label; b.onclick=fn;
     nav.appendChild(b);
+    return b;
   }
-  _navTab('stats','📊 Stats','tab-stats',showStats);
-  _navTab('ins','📅 Inscriptions','tab-ins',showInscriptions);
-  _navTab('joueurs','👤 Joueurs','tab-joueurs',showJoueurs);
-  _navTab('presse','📰 Presse','tab-presse',showPresse);
+  var _ib=_navTab('ins','📅 Inscriptions','tab-ins',function(){ showInscriptions(); });
+  _ib.innerHTML='<span>📅 Inscriptions</span><span class="nav-cnt" hidden></span>';
+  /* Les trois onglets de lecture restent en texte seul : l'icône et la couleur sont
+     réservées à l'action, et c'est ce qui fait tenir la barre sur une ligne à 320 px. */
+  var _sep=document.createElement('span'); _sep.className='nav-sep'; _sep.setAttribute('aria-hidden','true');
+  nav.appendChild(_sep);
+  _navTab('stats','Stats','tab-stats',showStats);
+  _navTab('joueurs','Joueurs','tab-joueurs',showJoueurs);
+  _navTab('presse','Presse','tab-presse',showPresse);
   /* Récap de saison — archive de 25-26, visible dans sa seule saison */
   if(_tabSeason==='25-26') _navTab('recap','🏁 Récap 25-26','tab-recap',showRecap);
   wrap.appendChild(nav);
+  _navInsBadge();
 
   /* buildTabs recree tout le DOM de la barre : rendre sa surbrillance a l'onglet
      ouvert, sinon changer de saison eteindrait l'onglet Stats deja affiche. */
