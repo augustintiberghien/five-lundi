@@ -583,6 +583,21 @@ Lignes de 40 px minimum pour le doigt ; vérifié à 320 et 390 px, sans débord
 le joueur et fait défiler jusqu'à `#duo-sec`. Pas de paramètre de saison à passer : Joueurs et
 Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match sur le périmètre.
 
+### Barre de l'onglet Stats (décembre 2026)
+
+En haut de Stats, une **barre collante** (`#st-bar`, `_stBarHtml`) : la **période**
+(`26-27 / 25-26 / Toujours`, « S'applique à toute la page ») et trois **raccourcis**
+(Classement `#st-rank`, Duos `#duo-sec`, MVP `#motm-hof-wrap`). Le raccourci de la section
+visible s'allume au défilement (`_stSpy`). Chaque en-tête de section porte une étiquette
+`Saison 26-27` / `Depuis toujours` (`_stScopeTag`) qui **clignote** quand on change de
+période : c'est ce qui montre que le filtre vaut pour les trois sections.
+
+Changer de période ou de méthode de classement passe par `_stRerender()`, qui garde à
+l'écran la section qu'on lisait (sinon on remonterait en haut à chaque clic). Les sections
+portent `.st-sec` (`scroll-margin-top` = hauteur de la barre, posée par `_stAfterRender`),
+ce qui évite que la barre recouvre un titre après un saut, y compris depuis « Ses duos ».
+Les pastilles de saison de Joueurs et de Presse (`_seasonPills`) n'ont pas changé.
+
 ### Forme (notes ajustées) : remise à plat à chaque saison — depuis août 2026
 
 `_getPlayerForm` ne regarde plus que les sessions **de la saison en cours**

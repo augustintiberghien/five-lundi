@@ -904,7 +904,31 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .pr-recap .pr-meta span{color:#4ade80}
 
 /* VUE STATS */
-#view-stats{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem}
+#view-stats{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem;--st-bar-h:110px}
+/* Barre collante : période (pour toute la page) + raccourcis vers les 3 sections */
+.st-bar{position:sticky;top:0;z-index:20;margin:0 -.5rem .9rem;padding:.6rem .7rem .55rem;
+  background:rgba(8,16,11,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.08);border-radius:0 0 14px 14px}
+.st-bar-l{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem;
+  font-family:'Saira Condensed',sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.45)}
+.st-bar-l em{font-style:normal;font-weight:600;letter-spacing:.06em;color:rgba(255,228,155,.7);white-space:nowrap}
+.st-seg{display:flex;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:3px;gap:3px}
+.st-seg button{flex:1;min-height:34px;border:0;border-radius:7px;background:none;cursor:pointer;
+  font-family:'Saira Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:rgba(255,255,255,.5);-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.st-seg button.on{background:#FFE49B;color:#0b1a10}
+.st-jump{display:flex;gap:.3rem;margin-top:.5rem}
+.st-jump button{flex:1;min-height:34px;padding:0 .3rem;border-radius:99px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.1);background:none;color:rgba(255,255,255,.55);
+  font-family:'Saira Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,border-color .15s}
+.st-jump button.on{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.st-sec{scroll-margin-top:calc(var(--st-bar-h) + .5rem)}
+/* Étiquette de période dans l'en-tête de chaque section : rappelle ce que la barre filtre */
+.st-scope{margin-left:auto;padding:.15rem .5rem;border-radius:99px;background:rgba(255,228,155,.1);
+  border:1px solid rgba(255,228,155,.25);color:#FFE49B;font-size:.6rem;letter-spacing:.08em;white-space:nowrap}
+.st-scope.flash{animation:stFlash .9s ease-out}
+@keyframes stFlash{0%{background:#FFE49B;color:#0b1a10;transform:scale(1.08)}100%{background:rgba(255,228,155,.1);color:#FFE49B;transform:none}}
 .stats-header{
   display:flex;align-items:center;gap:.5rem;
   font-family:'Saira Condensed',sans-serif;font-size:.8rem;font-weight:700;
@@ -3484,7 +3508,9 @@ function _seasonPills(scope, action, allLabel){
 
 /* Stats et Joueurs partagent _statsSeason : les deux onglets montrent les memes
    chiffres, ils ne doivent pas pouvoir etre regles sur deux saisons differentes. */
-function _stSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; buildStatsView(); }
+function _stSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; _stRerender();
+  /* les trois étiquettes clignotent : on voit que le changement vaut pour toute la page */
+  document.querySelectorAll('#view-stats .st-scope').forEach(function(t){ t.classList.add('flash'); }); }
 function _jrSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; renderJoueurs(); }
 
 function _statsScope(){
@@ -3912,6 +3938,63 @@ function _duoCenterChip(smooth){
   if (row.scrollTo) row.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'}); else row.scrollLeft=Math.max(0,x);
 }
 
+/* ── BARRE DE L'ONGLET STATS (décembre 2026) ──
+   La période choisie s'applique aux trois sections (classement, duos, hommes du match) :
+   elle vit donc en haut, collée à l'écran, et chaque section rappelle son périmètre.
+   Les raccourcis amènent à chaque section ; celui de la section visible s'allume. */
+var _ST_SECS = [['st-rank','📊 Classement'],['duo-sec','🤝 Duos'],['motm-hof-wrap','🏅 MVP']];
+var _stKeep = null;   /* section à garder à l'écran pendant un re-rendu (changement de période / méthode) */
+function _stScopeTag(scope){ return '<span class="st-scope">'+(scope ? 'Saison '+scope : 'Depuis toujours')+'</span>'; }
+function _stBarHtml(scope){
+  var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
+  var h = '<div class="st-bar" id="st-bar">';
+  h += '<div class="st-bar-l"><span>Période</span><em>S\'applique à toute la page</em></div>';
+  h += '<div class="st-seg" role="group" aria-label="Période des statistiques">';
+  seasons.forEach(function(sn){
+    h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_stSetSeason(\''+sn+'\')">'+sn+'</button>';
+  });
+  h += '<button class="'+(scope===null?'on':'')+'" aria-pressed="'+(scope===null)+'" onclick="_stSetSeason(\'*\')">Toujours</button>';
+  h += '</div><nav class="st-jump" aria-label="Sections">';
+  _ST_SECS.forEach(function(x){ h += '<button data-t="'+x[0]+'" onclick="_stJump(\''+x[0]+'\')">'+x[1]+'</button>'; });
+  return h + '</nav></div>';
+}
+function _stJump(id){
+  var el = document.getElementById(id); if (!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+/* section active = la dernière dont le haut est passé sous la barre */
+function _stActive(){
+  var bar = document.getElementById('st-bar'); if (!bar) return null;
+  var lim = bar.getBoundingClientRect().bottom + 24, cur = _ST_SECS[0][0];
+  _ST_SECS.forEach(function(x){ var el=document.getElementById(x[0]); if (el && el.getBoundingClientRect().top <= lim) cur = x[0]; });
+  /* bas de page atteint : la dernière section, même courte, est celle qu'on lit */
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = _ST_SECS[_ST_SECS.length-1][0];
+  return cur;
+}
+function _stSpy(){
+  var vs = document.getElementById('view-stats');
+  if (!vs || vs.style.display === 'none') return;
+  var cur = _stActive();
+  vs.querySelectorAll('.st-jump button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t') === cur); });
+}
+window.addEventListener('scroll', function(){ if (!_stSpy._t) _stSpy._t = requestAnimationFrame(function(){ _stSpy._t = 0; _stSpy(); }); }, {passive:true});
+/* re-rendu sur place : on note la section lue et sa position, buildStatsView la remet au même endroit */
+function _stRerender(){
+  var id = _stActive(), el = id && document.getElementById(id);
+  _stKeep = el ? {id:id, top:el.getBoundingClientRect().top} : null;
+  buildStatsView();
+}
+function _stAfterRender(){
+  var vs = document.getElementById('view-stats'), bar = document.getElementById('st-bar');
+  if (vs && bar) vs.style.setProperty('--st-bar-h', bar.offsetHeight + 'px');
+  if (_stKeep){
+    var el = document.getElementById(_stKeep.id);
+    if (el) window.scrollBy(0, el.getBoundingClientRect().top - _stKeep.top);
+    _stKeep = null;
+  }
+  _stSpy();
+}
+
 function buildStatsView(){
   /* ── CLASSEMENT JOUEURS ── */
   var rm = RANK_METHODS[_rankMethod];
@@ -3931,25 +4014,24 @@ function buildStatsView(){
 
   var maxScore = qualified.length ? qualified[0].score : 1;
 
-  var h = '<div style="width:min(calc(100vw - 2rem),480px);padding:.5rem">';
+  var h = _stBarHtml(_scope);
+  h += '<div id="st-rank" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:0 .5rem .5rem">';
 
-  /* Sélecteur de méthode */
-  h += '<div class="stats-header"><span>📊</span><span>Classement Joueurs</span></div>';
-
-  /* Selecteur de perimetre : la saison en cours ou tout l'historique. */
-  h += _seasonPills(_scope, '_stSetSeason');
+  /* Sélecteur de méthode. La période, elle, est dans la barre du haut (elle vaut pour toute la page). */
+  h += '<div class="stats-header"><span>📊</span><span>Classement</span>'+_stScopeTag(_scope)+'</div>';
 
   /* Une saison qui vient de commencer n'a encore aucun match joue. */
   if(ranking.length===0){
     h += '<div style="font-family:Saira,sans-serif;font-size:.7rem;color:rgba(255,255,255,.4);line-height:1.5;padding:1.2rem .5rem;text-align:center">Aucun match joue pour l\'instant sur cette saison.<br>Le classement se remplira des la premiere journee.</div>';
     h += '</div>';
     document.getElementById('view-stats').innerHTML = h;
+    _stAfterRender();
     return;
   }
   h += '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem .4rem .3rem">';
   RANK_METHODS.forEach(function(m, i){
     var active = i === _rankMethod;
-    h += '<button onclick="_rankMethod=' + i + ';buildStatsView()" style="font-family:Saira Condensed,sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:.3rem .7rem;border-radius:20px;border:1.5px solid ' + (active ? '#FFE49B' : 'rgba(255,255,255,.2)') + ';background:' + (active ? 'rgba(255,228,155,.12)' : 'transparent') + ';color:' + (active ? '#FFE49B' : 'rgba(255,255,255,.5)') + ';cursor:pointer">' + m.label + '</button>';
+    h += '<button onclick="_rankMethod=' + i + ';_stRerender()" style="font-family:Saira Condensed,sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:.3rem .7rem;border-radius:20px;border:1.5px solid ' + (active ? '#FFE49B' : 'rgba(255,255,255,.2)') + ';background:' + (active ? 'rgba(255,228,155,.12)' : 'transparent') + ';color:' + (active ? '#FFE49B' : 'rgba(255,255,255,.5)') + ';cursor:pointer">' + m.label + '</button>';
   });
   h += '</div>';
 
@@ -4011,8 +4093,9 @@ function buildStatsView(){
   if (_duoFocus === undefined) { var _me = ''; try { _me = localStorage.getItem('presence_name') || ''; } catch(e){} _duoFocus = _me; }
   if (_duoFocus && _duoData.names.indexOf(_duoFocus) < 0) _duoFocus = null;
   setTimeout(_duoCenterChip, 0);
-  h+='<div id="duo-sec" style="margin-top:1.4rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1rem;scroll-margin-top:.8rem">';
-  h+='<div class="stats-header"><span>🤝</span><span>Avec qui je gagne</span></div>';
+  h+='</div>';
+  h+='<div id="duo-sec" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:1rem .5rem .5rem;margin-top:.9rem;border-top:1px solid rgba(255,255,255,.08)">';
+  h+='<div class="stats-header"><span>🤝</span><span>Avec qui je gagne</span>'+_stScopeTag(_scope)+'</div>';
   h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Touche un joueur pour voir ses partenaires</div>';
   h+='<div class="dq-chips">'+_duoData.names.map(function(n,i){
     var src=_getPhotoSrc(n);
@@ -4020,15 +4103,16 @@ function buildStatsView(){
     return '<button class="dq-chip'+(n===_duoFocus?' on':'')+'" onclick="_duoPick('+i+')"><span class="dq-face">'+face+'</span><span>'+_escHtmlDuo(n)+'</span></button>';
   }).join('')+'</div>';
   h+='<div id="duo-list">'+_duoListHtml()+'</div>';
-  h+='</div></div>';
+  h+='</div>';
 
   // Section MOTM — chargée async depuis Supabase
-  h += '<div id="motm-hof-wrap" style="width:min(calc(100vw - 2rem),480px);padding:.5rem;margin-top:.5rem">';
-  h += '<div style="font-family:Saira Condensed,sans-serif;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;padding:.3rem .4rem .6rem">🏅 Hommes du match</div>';
+  h += '<div id="motm-hof-wrap" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:1rem .5rem .5rem;margin-top:.9rem;border-top:1px solid rgba(255,255,255,.08);min-height:60vh">';
+  h += '<div class="stats-header"><span>🏅</span><span style="color:#FFE49B">Hommes du match</span>'+_stScopeTag(_scope)+'</div>';
   h += '<div id="motm-hof-inner" style="text-align:center;color:rgba(255,255,255,.3);font-size:.72rem;padding:1rem 0">Chargement…</div>';
   h += '</div>';
 
   document.getElementById('view-stats').innerHTML=h;
+  _stAfterRender();
 
   // Charger les votes async
   sbGetAllVotes().then(function(allVotes){
