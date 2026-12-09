@@ -3504,30 +3504,6 @@ function _currentSeason(){
 
 var _statsSeason;   /* undefined = non choisi, null = depuis toujours */
 
-/* Pastilles de saison. Stats, Joueurs et Presse affichent la meme rangee : trois
-   copies du meme bouton finiraient par diverger. `action` est le nom d'une
-   fonction qui recoit la saison, ou '*' pour « tout ». */
-function _seasonPill(label, on, action){
-  return '<button onclick="' + action + '" style="font-family:Saira Condensed,sans-serif;'
-    + 'font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;'
-    + 'padding:.3rem .7rem;border-radius:20px;border:1.5px solid '
-    + (on ? '#FFE49B' : 'rgba(255,255,255,.2)') + ';background:'
-    + (on ? 'rgba(255,228,155,.12)' : 'transparent') + ';color:'
-    + (on ? '#FFE49B' : 'rgba(255,255,255,.5)') + ';cursor:pointer">' + label + '</button>';
-}
-
-/* Rien a choisir tant qu'il n'y a qu'une saison : la rangee reste cachee. */
-function _seasonPills(scope, action, allLabel){
-  var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
-  if(seasons.length < 2 && scope === null) return '';
-  var h = '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem .4rem .1rem">';
-  seasons.forEach(function(sn){
-    h += _seasonPill('Saison ' + sn, scope === sn, action + '(\'' + sn + '\')');
-  });
-  h += _seasonPill(allLabel || 'Depuis toujours', scope === null, action + '(\'*\')');
-  return h + '</div>';
-}
-
 /* Stats et Joueurs partagent _statsSeason : les deux onglets montrent les memes
    chiffres, ils ne doivent pas pouvoir etre regles sur deux saisons differentes. */
 function _stSetSeason(sn){ _statsSeason = (sn === '*') ? null : sn; _stRerender(); _barFlash('view-stats'); }
@@ -3796,11 +3772,17 @@ function renderJoueurs(){
   h += '<div class="stats-header"><span>\u{1F464}</span><span>Les joueurs</span></div>';
   /* Memes pastilles que l'onglet Stats, et le meme _statsSeason derriere : on
      regle le perimetre depuis l'onglet ou l'on se trouve. */
-  var pills = _seasonPills(scope, '_jrSetSeason');
-  h += pills;
+  /* Même barre collante que Stats et Presse (sans raccourcis : une seule liste). */
+  var _jsn = (typeof _allSeasons === 'function') ? _allSeasons() : [];
+  h += '<div class="st-bar" id="jr-bar"><div class="st-seg" role="group" aria-label="Période">';
+  _jsn.forEach(function(sn){
+    h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_jrSetSeason(\''+sn+'\')">'+sn+'</button>';
+  });
+  h += '<button class="'+(scope===null?'on':'')+'" aria-pressed="'+(scope===null)+'" onclick="_jrSetSeason(\'*\')">Toujours</button>';
+  h += '</div></div>';
   h += '<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;'
-     + 'text-transform:uppercase;letter-spacing:.1em;padding:' + (pills ? '.5rem' : '0') + ' .4rem .8rem">'
-     + (pills ? '' : (scope ? 'Saison '+scope : 'Depuis toujours') + ' · ') + noms.length + ' joueurs</div>';
+     + 'text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .8rem">'
+     + (scope ? 'Saison '+scope : 'Depuis toujours') + ' · ' + noms.length + ' joueurs</div>';
 
   _futCtx = {S:S, titres:titres, scope:scope};
   noms.forEach(function(n){

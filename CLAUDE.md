@@ -551,8 +551,7 @@ continuent d'être maintenues par `update_stats.py`.
   l'onglet Stats — les deux vues montrent les mêmes chiffres, elles ne doivent pas
   pouvoir être réglées sur deux saisons différentes. La Presse garde son
   `_presseSeason` : lire les articles d'une saison ne doit pas déplacer le classement.
-  Les trois rangées passent par `_seasonPills(scope, action, allLabel)` — trois copies
-  du même bouton finiraient par diverger.
+  Les trois vues ont la même barre collante (`.st-bar` / `.st-seg`), cf. « Barre de l'onglet Stats ».
 - **Titres d'homme du match : toujours sur le périmètre affiché.**
   `_computeMotmTitles(allVotes, season)` prend la saison en 2ᵉ argument ; le 🏆 de la
   fiche Joueurs et la médaille du palmarès (🥇 ≥3 / 🏅 1) s'en servent tous les deux.
@@ -609,7 +608,8 @@ Changer de période ou de méthode de classement passe par `_stRerender()`, qui 
 l'écran la section qu'on lisait (sinon on remonterait en haut à chaque clic). Les sections
 portent `.st-sec` (`scroll-margin-top` = hauteur de la barre, posée par `_stAfterRender`),
 ce qui évite que la barre recouvre un titre après un saut, y compris depuis « Ses duos ».
-Les pastilles de saison de Joueurs et de Presse (`_seasonPills`) n'ont pas changé.
+Joueurs a reçu la même barre (`#jr-bar`, période seule, sans raccourcis) : les trois vues ont désormais le même
+sélecteur `26-27 / 25-26 / Toujours`. `_seasonPills` / `_seasonPill`, devenues inutiles, ont été supprimées.
 
 ### Forme (notes ajustées) : remise à plat à chaque saison — depuis août 2026
 
