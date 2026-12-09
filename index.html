@@ -1184,22 +1184,28 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
   z-index: 999;
 }
 
-/* ── MATRICE DUOS ── */
-.duo-matrix-wrap{width:100%;overflow-x:auto;margin-top:.4rem;padding-bottom:.4rem}
-.duo-matrix{border-collapse:separate;border-spacing:2px;font-family:'Saira',sans-serif;font-size:.6rem}
-.duo-matrix th{font-family:'Saira Condensed',sans-serif;font-size:.55rem;font-weight:700;text-transform:uppercase;
-  letter-spacing:.04em;color:rgba(255,255,255,.5);padding:3px 2px;text-align:center;
-  white-space:nowrap;max-width:38px;overflow:hidden;text-overflow:ellipsis}
-.duo-matrix th.rh{text-align:right;padding-right:5px;color:rgba(255,255,255,.7);font-size:.57rem;min-width:52px}
-.duo-matrix td{width:30px;height:26px;text-align:center;vertical-align:middle;border-radius:4px;
-  font-weight:700;font-size:.62rem;transition:transform .12s;cursor:default}
-.duo-matrix td:hover{transform:scale(1.2);z-index:2;position:relative}
-.dm-self  {background:rgba(255,255,255,.03)}
-.dm-empty {background:rgba(255,255,255,.05);color:rgba(255,255,255,.15);font-size:.5rem}
-.dm-green {background:rgba(74,222,128,.2);color:#4ade80;border:1px solid rgba(74,222,128,.3)}
-.dm-yellow{background:rgba(255,228,155,.18);color:#FFE49B;border:1px solid rgba(255,228,155,.28)}
-.dm-orange{background:rgba(249,115,22,.18);color:#f97316;border:1px solid rgba(249,115,22,.28)}
-.dm-red   {background:rgba(239,68,68,.18);color:#ef4444;border:1px solid rgba(239,68,68,.28)}
+/* ── AVEC QUI JE GAGNE (duos) ── */
+.dq-chips{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem .2rem .6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dq-chips::-webkit-scrollbar{display:none}
+.dq-chip{flex:0 0 auto;width:52px;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:rgba(255,255,255,.55);font-family:'Saira Condensed',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.02em}
+.dq-face{width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:rgba(255,255,255,.6)}
+.dq-face img{width:100%;height:100%;object-fit:cover}
+.dq-chip span:last-child{max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq-chip.on{color:#FFE49B}
+.dq-chip.on .dq-face{border-color:#FFE49B;box-shadow:0 0 0 2px rgba(255,228,155,.25)}
+.dq-h{font-family:'Saira Condensed',sans-serif;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.75);padding:.7rem .3rem .35rem}
+.dq-h small{font-weight:500;color:rgba(255,255,255,.35);letter-spacing:.06em}
+.dq-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 62px;align-items:center;gap:.5rem;min-height:40px;padding:0 .35rem;-webkit-tap-highlight-color:transparent;border-radius:6px;font-family:'Saira',sans-serif;font-size:.74rem;color:rgba(255,255,255,.88);cursor:pointer}
+.dq-row:hover{background:rgba(255,255,255,.04)}
+.dq-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dq-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.dq-bar i{display:block;height:100%;border-radius:3px}
+.dq-num{text-align:right;white-space:nowrap;font-size:.68rem;color:rgba(255,255,255,.45)}
+.dq-num b{font-size:.78rem;margin-right:.2rem}
+.dq-g{color:#4ade80}.dq-y{color:#FFE49B}.dq-r{color:#ef4444}
+.dq-note{font-family:'Saira',sans-serif;font-size:.66rem;color:rgba(255,255,255,.38);padding:.55rem .35rem 0;line-height:1.5}
+.dq-note b{color:rgba(255,255,255,.55);font-weight:600}
+.dq-back{background:none;border:0;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.7rem;cursor:pointer;min-height:40px;padding:.4rem .35rem 0;text-decoration:underline}
 
 /* ── VOTE HOMME DU MATCH ── */
 .mvp-section{width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
@@ -3819,6 +3825,73 @@ function renderJoueurs(){
   }
 }
 
+/* ── AVEC QUI JE GAGNE : remplace la matrice des duos (décembre 2026) ──
+   Un duo ne compte qu'à partir de _DUO_MIN matchs ensemble : en dessous, un 100 % ou un 0 %
+   ne dit rien. Le clic ne repeint que #duo-list (le défilement des pastilles reste en place). */
+var _DUO_MIN = 2;
+var _duoFocus;          /* joueur sélectionné ; null = vue d'ensemble ; undefined = pas encore choisi → le joueur du téléphone (presence_name) */
+var _duoData = null;    /* {pairs, names} du périmètre affiché, posé par buildStatsView */
+function _escHtmlDuo(t){ return String(t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _duoRow(label, w, t, target){
+  var pct=Math.round(w/t*100), c=pct>=67?'#4ade80':pct>=50?'#FFE49B':'#ef4444', k=pct>=67?'dq-g':pct>=50?'dq-y':'dq-r';
+  var i=target!=null?_duoData.names.indexOf(target):-1;
+  return '<div class="dq-row"'+(i>=0?' onclick="_duoPick('+i+')"':'')+' title="'+_escHtmlDuo(label)+' : '+w+' victoire'+(w>1?'s':'')+' sur '+t+'">'
+    +'<span class="dq-name">'+_escHtmlDuo(label)+'</span>'
+    +'<span class="dq-bar"><i style="width:'+Math.max(pct,3)+'%;background:'+c+'"></i></span>'
+    +'<span class="dq-num"><b class="'+k+'">'+pct+'%</b>'+w+'/'+t+'</span></div>';
+}
+function _duoListHtml(){
+  if (!_duoData || !_duoData.pairs.length) return '<div class="dq-note">Pas encore de duo sur cette période.</div>';
+  var P=_duoData.pairs, h='';
+  if (!_duoFocus){
+    var ok=P.filter(function(x){ return x.together>=_DUO_MIN; });
+    if (!ok.length) return '<div class="dq-note">Aucun duo n\'a encore joué '+_DUO_MIN+' matchs ensemble sur cette période.</div>';
+    var best=ok.slice().sort(function(x,y){ return (y.wins/y.together-x.wins/x.together)||(y.together-x.together); }).slice(0,5);
+    var worst=ok.slice().sort(function(x,y){ return (x.wins/x.together-y.wins/y.together)||(y.together-x.together); })
+      .filter(function(x){ return best.indexOf(x)<0 && x.wins/x.together<0.5; }).slice(0,5);
+    h+='<div class="dq-h">🔥 Meilleurs duos</div>';
+    best.forEach(function(x){ h+=_duoRow(x.p1+' + '+x.p2, x.wins, x.together, x.p1); });
+    if (worst.length){
+      h+='<div class="dq-h">🧊 Duos en difficulté</div>';
+      worst.forEach(function(x){ h+=_duoRow(x.p1+' + '+x.p2, x.wins, x.together, x.p1); });
+    }
+    h+='<div class="dq-note">Taux de victoire quand les deux jouent dans la même équipe · min. '+_DUO_MIN+' matchs ensemble.</div>';
+    return h;
+  }
+  var me=_duoFocus, mine=[], few=[], seen={};
+  P.forEach(function(x){
+    if (x.p1!==me && x.p2!==me) return;
+    var o=x.p1===me?x.p2:x.p1; seen[o]=1;
+    (x.together>=_DUO_MIN?mine:few).push({n:o,w:x.wins,t:x.together});
+  });
+  mine.sort(function(x,y){ return (y.w/y.t-x.w/x.t)||(y.t-x.t)||x.n.localeCompare(y.n,'fr'); });
+  h+='<div class="dq-h">Avec '+_escHtmlDuo(me)+' <small>· '+mine.length+' partenaire'+(mine.length>1?'s':'')+'</small></div>';
+  if (!mine.length) h+='<div class="dq-note">Pas encore '+_DUO_MIN+' matchs avec le même partenaire sur cette période.</div>';
+  mine.forEach(function(x){ h+=_duoRow(x.n, x.w, x.t, x.n); });
+  if (few.length){
+    few.sort(function(x,y){ return x.n.localeCompare(y.n,'fr'); });
+    h+='<div class="dq-note"><b>Une seule fois ensemble :</b> '+few.map(function(x){ return _escHtmlDuo(x.n)+' ('+(x.w?'V':'D')+')'; }).join(', ')+'</div>';
+  }
+  var never=_duoData.names.filter(function(n){ return n!==me && !seen[n]; });
+  if (never.length) h+='<div class="dq-note"><b>Jamais ensemble :</b> '+never.map(_escHtmlDuo).join(', ')+'</div>';
+  h+='<button class="dq-back" onclick="_duoPick(-1)">← Tous les duos</button>';
+  return h;
+}
+function _duoPick(i){
+  var n=(i>=0 && _duoData)?_duoData.names[i]:null;
+  _duoFocus=(n===_duoFocus)?null:n;
+  document.querySelectorAll('.dq-chip').forEach(function(el,j){ el.classList.toggle('on', _duoData.names[j]===_duoFocus); });
+  var box=document.getElementById('duo-list'); if (box) box.innerHTML=_duoListHtml();
+  _duoCenterChip(true);
+}
+/* centre la pastille choisie en ne touchant qu'au défilement horizontal (scrollIntoView ferait aussi bouger la page) */
+function _duoCenterChip(smooth){
+  var row=document.querySelector('.dq-chips'), on=row&&row.querySelector('.dq-chip.on');
+  if (!on) return;
+  var x=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+  if (row.scrollTo) row.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'}); else row.scrollLeft=Math.max(0,x);
+}
+
 function buildStatsView(){
   /* ── CLASSEMENT JOUEURS ── */
   var rm = RANK_METHODS[_rankMethod];
@@ -3913,58 +3986,20 @@ function buildStatsView(){
     });
   }
 
-  /* ── MATRICE DUOS ── */
+  /* ── AVEC QUI JE GAGNE (duos) ── */
+  _duoData = { pairs:_S.pairs, names:Object.keys(_S.players).sort(function(x,y){ return x.localeCompare(y,'fr'); }) };
+  if (_duoFocus === undefined) { var _me = ''; try { _me = localStorage.getItem('presence_name') || ''; } catch(e){} _duoFocus = _me; }
+  if (_duoFocus && _duoData.names.indexOf(_duoFocus) < 0) _duoFocus = null;
+  setTimeout(_duoCenterChip, 0);
   h+='<div style="margin-top:1.4rem;border-top:1px solid rgba(255,255,255,.08);padding-top:1rem">';
-  h+='<div class="stats-header"><span>🔲</span><span>Matrice des duos</span></div>';
-  h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:.0rem .4rem .7rem">Taux de victoire ensemble — min. 2 sessions</div>';
-
-  // Collecter tous les joueurs présents dans PAIR_STATS
-  var duoPlayers = [];
-  var _pairIdx = {};
-  _S.pairs.forEach(function(pr){ _pairIdx[pr.p1+'|'+pr.p2] = pr; });
-  function _pairOf(a,b){ return _pairIdx[a<b ? a+'|'+b : b+'|'+a] || null; }
-  _S.pairs.forEach(function(p){
-    if(duoPlayers.indexOf(p.p1)<0) duoPlayers.push(p.p1);
-    if(duoPlayers.indexOf(p.p2)<0) duoPlayers.push(p.p2);
-  });
-  // Trier par % victoires individuelles desc
-  duoPlayers.sort(function(a,b){
-    var sa=_S.players[a]||{played:0,wins:0};
-    var sb=_S.players[b]||{played:0,wins:0};
-    var pa=sa.played>0?sa.wins/sa.played:0;
-    var pb=sb.played>0?sb.wins/sb.played:0;
-    return pb-pa;
-  });
-
-  h+='<div class="duo-matrix-wrap"><table class="duo-matrix"><thead><tr><th class="rh"></th>';
-  duoPlayers.forEach(function(n){
-    var short=n.slice(0,5);
-    h+='<th title="'+n+'">'+short+'</th>';
-  });
-  h+='</tr></thead><tbody>';
-
-  duoPlayers.forEach(function(rowName){
-    var rowShort=rowName.slice(0,5);
-    h+='<tr><th class="rh" title="'+rowName+'">'+rowShort+'</th>';
-    duoPlayers.forEach(function(colName){
-      if(rowName===colName){ h+='<td class="dm-self"></td>'; return; }
-      var pair=_pairOf(rowName,colName);
-      if(!pair){ h+='<td class="dm-empty" title="Pas de données">·</td>'; return; }
-      var pct=Math.round(pair.wins/pair.together*100);
-      var cls=pct>=67?'dm-green':pct>=50?'dm-yellow':'dm-red';
-      h+='<td class="'+cls+'" title="'+rowName+' + '+colName+' : '+pair.wins+'/'+pair.together+' ('+pct+'%)">'+pct+'%</td>';
-    });
-    h+='</tr>';
-  });
-
-  h+='</tbody></table></div>';
-
-  // Légende
-  h+='<div style="display:flex;gap:.6rem;flex-wrap:wrap;padding:.6rem .2rem .2rem;font-family:Saira,sans-serif;font-size:.58rem">';
-  [['#4ade80','≥67%'],['#FFE49B','50–66%'],['#ef4444','0–49%'],['rgba(255,255,255,.2)','— pas de données']].forEach(function(c){
-    h+='<span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;border-radius:2px;background:'+c[0]+';display:inline-block"></span><span style="color:rgba(255,255,255,.4)">'+c[1]+'</span></span>';
-  });
-  h+='</div>';
+  h+='<div class="stats-header"><span>🤝</span><span>Avec qui je gagne</span></div>';
+  h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Touche un joueur pour voir ses partenaires</div>';
+  h+='<div class="dq-chips">'+_duoData.names.map(function(n,i){
+    var src=_getPhotoSrc(n);
+    var face=src?'<img src="'+src+'" alt="">':_escHtmlDuo(n.charAt(0));
+    return '<button class="dq-chip'+(n===_duoFocus?' on':'')+'" onclick="_duoPick('+i+')"><span class="dq-face">'+face+'</span><span>'+_escHtmlDuo(n)+'</span></button>';
+  }).join('')+'</div>';
+  h+='<div id="duo-list">'+_duoListHtml()+'</div>';
   h+='</div></div>';
 
   // Section MOTM — chargée async depuis Supabase
@@ -9681,7 +9716,7 @@ function updateCountdown() {
   function statsGo(sc){ return function(){ _statsSeason=sc; showStats(); }; }
   function streak(n,r,sc){ var f=getPlayerForm(n,sc),k=0; for(var i=f.length-1;i>=0&&f[i]===r;i--) k++; return k; }
   function pairs(c,min){ return c.st.pairs.filter(function(x){ return x.together>=min; }).map(function(x){ return {p1:x.p1,p2:x.p2,t:x.together,w:x.wins,pct:x.wins/x.together}; }); }
-  function duoCta(sc){ return ['Voir la matrice',statsGo(sc)]; }
+  function duoCta(sc){ return ['Voir les duos',statsGo(sc)]; }
   function soloCta(sc){ return ['Voir le classement',statsGo(sc)]; }
 
   /* évolution d'un duo en rejouant la saison match par match : {k,t,w,before,after,i} pour chaque franchissement de 50 % */
