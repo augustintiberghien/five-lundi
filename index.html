@@ -5673,8 +5673,7 @@ function renderPresence(s) {
     window._nudgeNames = _unanswered;
     if (_unanswered.length) {
       grid.insertAdjacentHTML('afterbegin',
-        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 RELANCER LES '
-        + _unanswered.length + ' SANS RÉPONSE</button>');
+        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 ' + _nudgeLabel(_unanswered) + '</button>');
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
@@ -5798,6 +5797,13 @@ function _nudgeMessage(s, names) {
     ? '⏰ ' + names[0] + ', tu joues ' + jour + ' ? On attend ta réponse.\n'
     : '⏰ Il manque ' + names.length + ' réponses pour ' + jour + ' : ' + names.join(', ') + '. Vous jouez ?\n';
   return msg + 'Confirmez sur le site 👇\n' + url;
+}
+/* Libellé du bouton : le prénom quand on relance une ou deux personnes, le nombre au-delà
+   (« RELANCER LES 1 SANS RÉPONSE » ne se disait pas). */
+function _nudgeLabel(names) {
+  if (names.length === 1) return 'RELANCER ' + names[0].toUpperCase();
+  if (names.length === 2) return 'RELANCER ' + names[0].toUpperCase() + ' ET ' + names[1].toUpperCase();
+  return 'RELANCER LES ' + names.length + ' RETARDATAIRES';
 }
 function nudgeUnanswered() {
   var s = window._cur, names = window._nudgeNames || [];
