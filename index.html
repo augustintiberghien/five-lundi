@@ -76,7 +76,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
    le gazon sombre comme un sapin de Noel. */
 .lines [stroke]{stroke:rgba(255,238,205,.42)}
 .lines [fill]:not([fill="none"]){fill:rgba(255,238,205,.5)}
-.lines .gl-a{stroke:#f6f3ea;stroke-opacity:.9}.lines .gl-b{stroke:#3D9BFF;stroke-opacity:.95}
+.lines .gl-a{stroke:url(#gl-fa)}.lines .gl-b{stroke:url(#gl-fb)}
 .pitch-wrap{position:relative;width:min(calc(100vw - 2rem),480px);aspect-ratio:8/12;overflow:visible}
 .pitch{width:100%;height:100%;border-radius:10px;overflow:visible;background:radial-gradient(64% 30% at 50% 17%, #2C7040 0%, rgba(44,112,64,0) 68%),radial-gradient(64% 30% at 50% 83%, #2C7040 0%, rgba(44,112,64,0) 68%),linear-gradient(180deg,#12351F 0%,#0A2214 50%,#12351F 100%);position:relative}
 .pitch-bg{position:absolute;inset:0;border-radius:10px;overflow:hidden;background:radial-gradient(85% 34% at 50% 9%, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 72%),radial-gradient(85% 34% at 50% 91%, rgba(56,132,255,.46) 0%, rgba(56,132,255,0) 72%),linear-gradient(180deg, rgba(235,244,255,.13) 0%, rgba(235,244,255,0) 46%),linear-gradient(0deg, rgba(40,110,255,.20) 0%, rgba(40,110,255,0) 46%),radial-gradient(64% 30% at 50% 17%, #2C7040 0%, rgba(44,112,64,0) 68%),radial-gradient(64% 30% at 50% 83%, #2C7040 0%, rgba(44,112,64,0) 68%),linear-gradient(180deg,#12351F 0%,#0A2214 50%,#12351F 100%);box-shadow:inset 0 0 72px 20px rgba(0,0,0,.52)}
@@ -1615,8 +1615,15 @@ header{padding-top:.7rem}
           <rect x="130" y="12" width="220" height="82" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
           <rect x="130" y="626" width="220" height="82" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
           <!-- Ligne de fond de chaque camp à la couleur de l'équipe qui le défend (décembre 2026) -->
-          <line class="gl gl-a" x1="18" y1="12" x2="462" y2="12" stroke-width="2.6"/>
-          <line class="gl gl-b" x1="18" y1="708" x2="462" y2="708" stroke-width="2.6"/>
+          <!-- La couleur suit l'arrondi des coins et s'efface en remontant la ligne de touche -->
+          <defs>
+            <linearGradient id="gl-fa" gradientUnits="userSpaceOnUse" x1="0" y1="34" x2="0" y2="12">
+              <stop offset="0" stop-color="#f6f3ea" stop-opacity="0"/><stop offset="1" stop-color="#f6f3ea" stop-opacity=".9"/></linearGradient>
+            <linearGradient id="gl-fb" gradientUnits="userSpaceOnUse" x1="0" y1="686" x2="0" y2="708">
+              <stop offset="0" stop-color="#3D9BFF" stop-opacity="0"/><stop offset="1" stop-color="#3D9BFF" stop-opacity=".95"/></linearGradient>
+          </defs>
+          <path class="gl gl-a" d="M12 34V18a6 6 0 0 1 6-6h444a6 6 0 0 1 6 6v16" fill="none" stroke-width="2.6"/>
+          <path class="gl gl-b" d="M12 686v16a6 6 0 0 0 6 6h444a6 6 0 0 0 6-6v-16" fill="none" stroke-width="2.6"/>
           <rect x="178" y="6" width="124" height="20" rx="2" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
           <rect x="178" y="694" width="124" height="20" rx="2" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
           <circle cx="240" cy="116" r="3.5" fill="rgba(255,255,255,.4)"/>

@@ -1144,7 +1144,7 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
 - **Couleur des équipes sur le terrain** : le bandeau du prénom des cartes blanches est blanc
   cassé, prénom foncé (`.team-a .cname`) ; les bleues gardent leur bandeau bleu. La ligne de
   fond de chaque camp est à la couleur de l'équipe qui le défend (`.gl-a` / `.gl-b` dans le SVG
-  du terrain ; ⚠️ la règle `.lines [stroke]` écrase tout attribut `stroke`, d'où des classes).
+  du terrain ; ⚠️ la règle `.lines [stroke]` écrase tout attribut `stroke`, d'où des classes). La couleur suit l'arrondi des coins et s'efface en dégradé sur la ligne de touche (`#gl-fa` / `#gl-fb`).
   La légende « □ Blanche □ Bleue » sous le terrain a été supprimée (doublon) ; pas de pastille
   de couleur dans l'en-tête (refusée).
 - **Bloc Équilibre** (`renderBalanceExplain`), collé sous la légende des duos : la note ajustée
