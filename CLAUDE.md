@@ -583,6 +583,17 @@ Lignes de 40 px minimum pour le doigt ; vérifié à 320 et 390 px, sans débord
 le joueur et fait défiler jusqu'à `#duo-sec`. Pas de paramètre de saison à passer : Joueurs et
 Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match sur le périmètre.
 
+### Barre des sections : Inscriptions mise à part (décembre 2026)
+
+Inscriptions est la seule action du site, les trois autres onglets se lisent. Elle passe donc **en tête**,
+en vert « go » (`.nav-row .tab-ins`), séparée par un filet (`.nav-sep`) de `Stats · Joueurs · Presse`,
+qui restent en **texte seul** : l'icône et la couleur sont réservées à l'action. Une pastille porte le
+décompte des **disponibles** du prochain lundi (`_navNextSlot` / `_navInsBadge`, même chiffre que l'onglet
+de date), avec un point qui pulse tant qu'il manque du monde (« 8/10 ») ; « 10/10 » sans point quand c'est
+complet, rien s'il n'y a pas de créneau ouvert. Rafraîchie par `buildTabs` et à chaque relecture des
+inscriptions ou de la feuille de match. Mesuré : une seule ligne à 320, 360 et 390 px, point compris —
+remettre des emojis aux onglets de lecture refait passer « Presse » à la ligne sous 390 px.
+
 ### Barre de l'onglet Stats (décembre 2026)
 
 En haut de Stats, une **barre collante** (`#st-bar`, `_stBarHtml`) : la **période**
