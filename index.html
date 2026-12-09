@@ -846,8 +846,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   border-radius:99px;padding:.02rem .4rem;white-space:nowrap;margin-left:auto}
 .jr-sub{font-family:'Saira',sans-serif;font-size:.62rem;color:rgba(255,255,255,.4);
   text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jr-stats{display:flex;gap:.9rem;margin-top:.15rem}
-.jr-st{display:flex;align-items:baseline;gap:.22rem}
+.jr-stats{display:flex;flex-wrap:wrap;gap:.1rem .75rem;margin-top:.15rem}
+.jr-st{display:flex;align-items:baseline;gap:.22rem;white-space:nowrap}
 .jr-st b{font-family:'Saira Condensed',sans-serif;font-size:.9rem;font-weight:700;color:#fff;
   font-variant-numeric:tabular-nums}
 .jr-st span{font-family:'Saira',sans-serif;font-size:.55rem;color:rgba(255,255,255,.35);
@@ -3791,7 +3791,7 @@ function renderJoueurs(){
     h += '<div class="jr-stats">';
     h += '<div class="jr-st"><b>'+st.played+'</b><span>matchs</span></div>';
     h += '<div class="jr-st"><b>'+st.wins+'</b><span>victoires</span></div>';
-    h += '<div class="jr-st"><b style="color:'+col+'">'+wr+' %</b><span>winrate</span></div>';
+    h += '<div class="jr-st"><b style="color:'+col+'">'+wr+' %</b><span>winrate</span></div>';
     h += '</div>';
 
     if(form.length){
