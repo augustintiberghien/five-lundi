@@ -1354,16 +1354,18 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .psummary-complet{animation:presence-pop .4s cubic-bezier(.34,1.56,.64,1) both}
 .presence-confetti-particle{position:absolute;pointer-events:none;font-size:1.1rem;animation:confetti-fly 1s ease-out forwards}
 
-#balance-explain{width:min(calc(100vw - 2rem),480px);margin:.5rem auto 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.6rem .9rem}
-.bal-title{font-family:'Saira Condensed',sans-serif;font-size:.52rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.45rem;text-align:center}
-.bal-bar-wrap{display:flex;border-radius:4px;overflow:hidden;height:26px}
-.bal-bar-a{display:flex;align-items:center;justify-content:space-between;padding:0 .5rem;background:rgba(255,255,255,.1);font-family:'Saira',sans-serif;font-size:.58rem;gap:.3rem;min-width:0}
-.bal-bar-a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.6)}
-.bal-bar-a strong{font-weight:800;flex-shrink:0}
-.bal-bar-b{display:flex;align-items:center;justify-content:space-between;padding:0 .5rem;background:rgba(99,176,255,.15);font-family:'Saira',sans-serif;font-size:.58rem;gap:.3rem;min-width:0}
-.bal-bar-b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.6)}
-.bal-bar-b strong{font-weight:800;flex-shrink:0}
-.bal-delta{font-family:'Saira',sans-serif;font-size:.6rem;font-weight:700;text-align:center;margin-top:.35rem;letter-spacing:.04em}
+#balance-explain{width:min(calc(100vw - 2rem),480px);margin:.7rem auto 0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:.55rem .8rem .5rem}
+.bal-title{font-family:'Saira Condensed',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.4rem;text-align:center}
+.bx-note{display:flex;align-items:center;justify-content:space-between;font-family:'Saira Condensed',sans-serif;padding:0 .2rem}
+.bx-note b{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bx-note span{display:flex;flex-direction:column;align-items:center;font-size:.55rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.bx-note em{font-style:normal;font-size:.7rem;letter-spacing:.06em;color:rgba(255,228,155,.8);margin-top:.05rem}
+.bx-crit{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:.5rem}
+.bx-c{display:flex;flex-direction:column;align-items:center;gap:1px;padding:.28rem 0 .22rem;border-radius:6px;background:rgba(255,255,255,.035);font-family:'Saira Condensed',sans-serif}
+.bx-c small{font-size:.5rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.bx-c i{font-style:normal;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.bx-c .bx-eq{color:rgba(255,255,255,.3)}
+.bx-foot{font-size:.5rem;color:rgba(255,255,255,.25);text-align:center;margin-top:.4rem;letter-spacing:.03em;line-height:1.35}
 
 /* ── Responsive mobile ── */
 @media (max-width: 420px) {
@@ -1538,7 +1540,7 @@ header{padding-top:.7rem}
 #players{position:absolute;inset:0;overflow:visible}
 #pitch-duos{margin-top:1.2rem}
 #countdown-wrap{margin-top:.5rem}
-.gap-l{height:1.8rem}.gap-m{height:1.4rem}
+.gap-m{height:1.4rem}
 .foot-logo{height:4rem;opacity:.7;display:block}
 #duo-tooltip{position:fixed;display:none;z-index:9999;background:rgba(10,14,22,.92);border:1px solid rgba(255,255,255,.15);
   border-radius:6px;padding:5px 9px;pointer-events:none;font-family:Saira,sans-serif;font-size:.72rem;font-weight:700;
@@ -1636,7 +1638,6 @@ header{padding-top:.7rem}
 <div id="view-recap"></div>
 <div id="view-joueurs"></div>
 <div id="view-presse"></div>
-<div class="gap-l"></div>
 <div id="balance-explain" style="display:none"></div>
 <div class="bench-section" id="bench-section" style="display:none"></div>
 <div class="gap-m"></div>
@@ -5193,27 +5194,36 @@ function renderBalanceExplain(s) {
   var noteA = bal.a, noteB = bal.b;
   /* L'équilibrage peut arriver après le premier rendu (compo partagée) : l'en-tête suit. */
   if (!s.scoreWinner && s === window._cur) renderScore(s);
-  var total = noteA + noteB;
-  var pctA = total > 0 ? Math.round(noteA / total * 100) : 50;
-  var pctB = 100 - pctA;
-  var delta = Math.abs(noteA - noteB);
-  var deltaPct = total > 0 ? delta / total * 100 : 0;
-  var deltaCol = deltaPct < 2 ? '#4ade80' : deltaPct < 5 ? '#FFE49B' : '#ef4444';
-  var colA = (s.nameA||'').indexOf('Bleu') !== -1 ? '#63B0FF' : 'rgba(255,255,255,.85)';
-  var colB = (s.nameB||'').indexOf('Bleu') !== -1 ? '#63B0FF' : 'rgba(255,255,255,.85)';
-  var nameA = (s.nameA||'').replace(/[\u26AA\uD83D\uDD35]/g,'').trim();
-  var nameB = (s.nameB||'').replace(/[\u26AA\uD83D\uDD35]/g,'').trim();
-  var h = '<div class="bal-title">\u00c9quilibre</div>';
-  h += '<div class="bal-bar-wrap">';
-  h += '<div class="bal-bar-a" style="width:'+pctA+'%;color:'+colA+'"><span>'+nameA+'</span><strong>'+pctA+'%</strong></div>';
-  h += '<div class="bal-bar-b" style="width:'+pctB+'%;color:'+colB+'"><strong>'+pctB+'%</strong><span>'+nameB+'</span></div>';
-  h += '</div>';
-  h += '<div class="bal-delta" style="color:'+deltaCol+'">\u0394\u00a0'+deltaPct.toFixed(1)+'%</div>';
-  h += '<div style="display:flex;justify-content:space-between;margin-top:.5rem;font-family:Saira Condensed,sans-serif;font-size:.72rem;letter-spacing:.06em;opacity:.6">';
-  h += '<span style="color:'+colA+'"><strong>'+noteA.toFixed(1)+'</strong></span>';
-  h += '<span style="font-size:.6rem;text-transform:uppercase;letter-spacing:.12em;opacity:.7">notes ajust\u00e9es</span>';
-  h += '<span style="color:'+colB+'"><strong>'+noteB.toFixed(1)+'</strong></span>';
-  h += '</div>';
+  /* Décembre 2026 : un tableau en miroir, la note ajustée puis les sept critères de
+     CRITERIA, sommés par équipe. Chaque ligne : la valeur de chaque cinq, une barre qui
+     part du centre (la plus forte des deux remplit son côté), et le critère au milieu.
+     Avant, un seul pourcentage de la note globale sur ~200 px. */
+  var colA = bal.colA, colB = bal.colB;
+  var pA = (s.players||[]).filter(function(p){ return p.teamA; }).map(function(p){ return p.name; });
+  var pB = (s.players||[]).filter(function(p){ return !p.teamA; }).map(function(p){ return p.name; });
+  var rows = [{l:'Note', a:noteA, b:noteB, main:true}];
+  var known = pA.concat(pB).every(function(n){ return CRITERIA[n]; });
+  if (known) LABELS.forEach(function(lb, i){
+    var sa = 0, sb = 0;
+    pA.forEach(function(n){ sa += CRITERIA[n][i]; });
+    pB.forEach(function(n){ sb += CRITERIA[n][i]; });
+    rows.push({l:lb, a:sa, b:sb});
+  });
+  /* Une ligne pour la note, puis une rangée de sept cases : seul l'écart s'affiche,
+     à la couleur de l'équipe qui mène (« = » quand c'est égal). */
+  var dN = Math.abs(noteA - noteB);
+  var h = '<div class="bx-note"><b style="color:'+colA+'">'+_fmtNote(noteA)+'</b>'
+    + '<span>\u00c9quilibre · note ajustée<em>'+(dN < 0.05 ? 'égalité parfaite' : 'écart '+_fmtNote(dN))+'</em></span>'
+    + '<b style="color:'+colB+'">'+_fmtNote(noteB)+'</b></div>';
+  if (rows.length > 1) {
+    h += '<div class="bx-crit">';
+    rows.slice(1).forEach(function(r){
+      var d = r.a - r.b;
+      var v = d === 0 ? '<i class="bx-eq">=</i>' : '<i style="color:'+(d > 0 ? colA : colB)+'">+'+Math.abs(d)+'</i>';
+      h += '<span class="bx-c" title="'+r.l+' : '+r.a+' – '+r.b+'"><small>'+r.l+'</small>'+v+'</span>';
+    });
+    h += '</div><div class="bx-foot">Écart par critère, à la couleur de l\u2019équipe qui mène</div>';
+  }
   wrap.innerHTML = h;
   wrap.style.display = 'block';
 }
