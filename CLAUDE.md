@@ -578,6 +578,11 @@ partenaire. Ouvre directement sur le joueur du téléphone (`presence_name`). Le
 repeint que `#duo-list` (`_duoPick`), pour garder la position de défilement des pastilles.
 Lignes de 40 px minimum pour le doigt ; vérifié à 320 et 390 px, sans débordement.
 
+**Lien depuis la vue Joueurs** : chaque fiche (liste et dos de la carte) porte un bouton vert
+« 🤝 Ses duos › », à côté de « 📰 N articles › ». `_duoOpenFor(nom)` ouvre Stats, présélectionne
+le joueur et fait défiler jusqu'à `#duo-sec`. Pas de paramètre de saison à passer : Joueurs et
+Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match sur le périmètre.
+
 ### Forme (notes ajustées) : remise à plat à chaque saison — depuis août 2026
 
 `_getPlayerForm` ne regarde plus que les sessions **de la saison en cours**
