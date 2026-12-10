@@ -65,7 +65,7 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 - **Toujours partir de `origin/main` frais**, surtout un mardi (deux commits automatiques
   la veille).
 - Après modification du calcul des stats : `_computeStats(null)` ≡ `PLAYER_STATS` /
-  `PAIR_STATS`. Après modification de l'algo d'équilibrage : rejouer l'extraction node de
+  `PAIR_STATS` (26 joueurs, 200 paires au 10 décembre 2026, après s32). Après modification de l'algo d'équilibrage : rejouer l'extraction node de
   `lock_session.py` (tout helper doit vivre dans le bloc `AUTO-TEAM BALANCING` ou être
   ajouté à la liste d'extraction).
 - Vérifier dans Chromium avec les vraies polices, à 320 et 390 px.
@@ -79,8 +79,6 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 
 ## Points ouverts / dettes connues
 
-- **Garde-fou des stats** : le dernier chiffre documenté (25 joueurs, 189 paires) date du
-  8 novembre ; à recompter et noter.
 - **Couleur annoncée après désistement** : tient ~90 % du temps (égalité de
   `_anchorColors` tranchée par `_halfHash`). La rendre stricte demande de toucher front
   **et** `lock_session.py` ensemble.
