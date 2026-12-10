@@ -2,16 +2,16 @@
 
 ## Repo & branches
 - Repo : `augustintiberghien/five-lundi`
-- Branche de travail : `claude/setup-html-project-wSe4F`
+- Branche de travail : celle que fixe chaque session (`claude/…`) ; l'ancienne `claude/setup-html-project-wSe4F` n'est plus utilisée
 - **Push direct vers `main` impossible** (403) → toujours passer par : commit → push sur la branche → PR via MCP → merge via MCP → rebase sync
 
 ## Commande type pour chaque changement
 ```bash
 git add index.html
 git commit -m "description"
-git push -u origin claude/setup-html-project-wSe4F
-# puis mcp__github__create_pull_request + mcp__github__merge_pull_request (squash)
-# puis git fetch origin main && git rebase origin/main && git push origin claude/setup-html-project-wSe4F --force-with-lease
+git push -u origin <branche-de-la-session>
+# puis PR + merge squash (outils MCP GitHub s'ils sont là, sinon gh api repos/augustintiberghien/five-lundi/pulls)
+# puis git fetch origin main && git rebase origin/main && git push origin <branche-de-la-session> --force-with-lease
 ```
 
 ## Stack
@@ -1271,7 +1271,7 @@ Deux points laissés en l'état, volontairement :
 ## Joueurs actifs (s32 — 7 décembre 2026)
 Blanche ⚪ : Michael, Ibrahima, Jack, Henri, Samba
 Bleue 🔵 : Rémi, Khalid, Landry, Dylan, Invité
-La Blanche l'emporte 11-7 (aucun banc). Équilibrage **74,5 – 75**. Créneau avec `together:[['Invité','Landry'],['Michael','Samba']]`. **Samba joue sous son propre nom** (profil, première apparition au tableau : 1 match, 1 victoire). Score saisi depuis le site, commit « Auto : score s32 » à 23h23 UTC. Votes à 2 voix au débrief : Khalid et Michael ont voté Samba. Pas d'article à ce stade.
+La Blanche l'emporte 11-7 (aucun banc). Équilibrage **74,5 – 75**. Créneau avec `together:[['Invité','Landry'],['Michael','Samba']]`. **Samba joue sous son propre nom** (profil, première apparition au tableau : 1 match, 1 victoire). Score saisi depuis le site, commit « Auto : score s32 » à 23h23 UTC. Votes à 2 voix au débrief : Khalid et Michael ont voté Samba. Homme du match : **Samba**. Article publié le 8 décembre (`ARTICLES['s32']`), avec le focus `henri-s32` (« Henri, le gardien qui marque »).
 
 ## Joueurs actifs (s31 — 30 novembre 2026)
 Blanche ⚪ : Cyril, Spy, Dylan, Gugu, Landry

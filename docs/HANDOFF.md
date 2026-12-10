@@ -79,11 +79,6 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 
 ## Points ouverts / dettes connues
 
-- **`CLAUDE.md` en retard** : le bloc s32 dit « Pas d'article à ce stade » alors que
-  l'article et le focus Henri sont publiés depuis le 8 décembre. La branche de travail
-  indiquée (`claude/setup-html-project-wSe4F`) n'est plus forcément celle des sessions.
-- **`archive/README.md`** dit que les sources sont « en base64 dans `index.html` » : faux
-  depuis le 9 décembre (`img/`).
 - **Garde-fou des stats** : le dernier chiffre documenté (25 joueurs, 189 paires) date du
   8 novembre ; à recompter et noter.
 - **Couleur annoncée après désistement** : tient ~90 % du temps (égalité de

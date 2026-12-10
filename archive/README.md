@@ -14,7 +14,8 @@ workflows, ni la doc). Ils restent là pour mémoire ; l'historique git garde au
 - `scripts/switch_session.py` — rangé le 9 décembre 2026 avec la suppression du workflow
   `switch-session.yml`, devenu sans objet depuis le lock automatique.
 - `sources/` — photos de joueurs et écussons de clubs d'origine, avant réduction. Les
-  versions utilisées sont en base64 dans `index.html` (`PLAYER_PHOTOS`, `CLUB_LOGOS`).
+  versions utilisées sont dans `img/joueurs/` et `img/clubs/` depuis le 9 décembre 2026
+  (`PLAYER_PHOTOS` et `CLUB_LOGOS` portent le chemin ; plus aucune image en base64 dans `index.html`).
 
 Restent à la racine : le site (`index.html`, `sw.js`, `logo.svg`, `manifest.json`, icônes, `img/`), et les deux outils
 encore en service, `republish_compo.py` et `flip_slot_colors.py` (cf. CLAUDE.md).
