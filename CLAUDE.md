@@ -565,6 +565,15 @@ continuent d'être maintenues par `update_stats.py`.
 - Les **courbes de duos sur le terrain** restent en all-time (`getPairWinRate`,
   inchangé) : elles décrivent l'historique d'une paire, pas une saison.
 
+### Classement : seuil adaptatif (décembre 2026)
+
+Un joueur est classé à partir de **`max(3, ⌈journées de la période / 3⌉)`** matchs (journées = `SESSIONS` avec score
+sur le périmètre choisi ; tournois non comptés). Au 10 décembre : 5 en 26-27 (15 journées), 6 en 25-26, 11 en
+« Toujours ». Avant, le seuil fixe de 3 mettait Henri et Théo (3 V / 4 M) devant Michael (10 V / 14 M) en Winrate.
+La règle s'affiche sous la méthode (« Classé à partir de 5 matchs (un tiers des 15 journées) »). Les non-classés
+ne sont plus des lignes grisées mais un seul encadré « Pas encore classés · moins de N matchs : Henri 3V/4M · … »
+(classement : 1 153 → 891 px à 390 px de large).
+
 ### Duos : « Avec qui je gagne » (remplace la matrice, décembre 2026)
 
 La matrice 24 × 24 était illisible sur téléphone (≈ 10 colonnes visibles, prénoms coupés,
