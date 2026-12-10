@@ -530,8 +530,8 @@ mois (`_MN[7] = août`) dans `_seasonOfDate(dateStr)`, qui accepte aussi bien
 nom générique `Invité`. `season` à `null` = depuis toujours.
 
 ⚠️ **Le garde-fou à ne pas perdre** : `_computeStats(null)` doit reproduire
-`PLAYER_STATS` et `PAIR_STATS` **à l'identique** (25 joueurs, 189 paires au 8 novembre
-2026). C'est ce qui garantit qu'un onglet ne contredit pas l'autre. Toute modification
+`PLAYER_STATS` et `PAIR_STATS` **à l'identique** (26 joueurs, 200 paires au 10 décembre
+2026, après s32 ; recompté dans Chromium, aucune différence). C'est ce qui garantit qu'un onglet ne contredit pas l'autre. Toute modification
 du calcul doit être revérifiée contre les tables figées, qui restent la référence et
 continuent d'être maintenues par `update_stats.py`.
 
