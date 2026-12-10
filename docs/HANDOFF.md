@@ -59,6 +59,8 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 
 ## Comment livrer un changement
 
+- **`npm run check` avant chaque push** (code de sortie 0) ; la CI `ci` rejoue la même chose sur la PR.
+
 - Pas de push direct sur `main` (403) : branche → PR → merge squash → resynchroniser.
 - Dans cette session, la CLI `gh` ne passe que par `gh api` (REST) ; les outils
   `mcp__github__*` cités dans `CLAUDE.md` n'y sont pas forcément.
