@@ -573,6 +573,8 @@ sur le périmètre choisi ; tournois non comptés). Au 10 décembre : 5 en 26-27
 La règle s'affiche sous la méthode (« Classé à partir de 5 matchs (un tiers des 15 journées) »). Les non-classés
 ne sont plus des lignes grisées mais un seul encadré « Pas encore classés · moins de N matchs : Henri 3V/4M · … »
 (classement : 1 153 → 891 px à 390 px de large).
+Bouton **« Classer tout le monde »** (dans l'encadré) : vue complète sans seuil (`_rankAll`, non mémorisé), les joueurs
+sous le seuil restent grisés ; « Remettre le seuil » sous la méthode. Demande de l'utilisateur : pouvoir se situer quand même.
 
 ### Duos : « Avec qui je gagne » (remplace la matrice, décembre 2026)
 
