@@ -4376,9 +4376,18 @@ function _genBalancedTeams(names10, together) {
   var pool = allCombos.filter(function(c){ return c.dN <= minDN + NOTE_TOL; });
   /* Filtre (22 novembre 2026), applique au pool a notes egales et abandonne s'il ne laisse
      rien : les deux meilleurs joueurs separes. Il ne coute rien en equilibre de notes. */
-  var topSplit = pool.filter(function(c){
+  var isTopSplit = function(c){
     return (c.teamA.indexOf(top2[0]) !== -1) !== (c.teamA.indexOf(top2[1]) !== -1);
-  });
+  };
+  var topSplit = pool.filter(isTopSplit);
+  /* Tolerance elargie (11 decembre 2026) : si aucune compo a notes egales (min + 0,5) ne
+     separe les deux meilleurs, on accepte min + 1 avant de renoncer au filtre. L'ecart de
+     notes ne prend que des valeurs entieres ou demi-entieres : le 14 decembre, une seule
+     compo sur 126 tombait a 0 d'ecart, elle reunissait Johann et Spy et laissait 14 points
+     de mobilite d'ecart, et toutes les autres regles etaient sans effet. */
+  if (!topSplit.length) {
+    topSplit = allCombos.filter(function(c){ return c.dN <= minDN + 1 && isTopSplit(c); });
+  }
   if (topSplit.length) pool = topSplit;
   /* Regle gardien (22 novembre 2026) : les deux meilleurs au critere Gardien (CRITERIA[n][6])
      devraient jouer dans des equipes differentes. PENALITE de 50 dans le tri final (= 5 points
