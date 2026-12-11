@@ -179,6 +179,7 @@ Dans l'ordre, chaque niveau n'agit que dans ce que le précédent laisse :
 1. **`together`** (par créneau) : exclut les splits qui séparent le groupe.
 2. **Pool à notes égales** : ΔNote ajustée ≤ minimum + 0,5. Les notes passent avant tout.
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique — jamais par ordre du roster) : **filtre strict** sur le pool, abandonné s'il ne laisse rien. Ce n'est plus une pénalité (+10 négligeable face à ΔSM × 10).
+   **Depuis le 11 décembre 2026** : si aucune compo du pool (min + 0,5) ne les sépare, la tolérance passe à **min + 1** avant d'abandonner le filtre (règle de l'utilisateur : « si les deux plus forts sont ensemble, je tolère 0,5 puis 1 »). Cas d'origine, le 14 décembre (Henri à la place de Jack) : une seule compo sur 126 tombait à 0 d'écart, elle réunissait Johann et Spy avec 14 points d'écart de mobilité, et les autres règles n'avaient plus rien à départager. Mesuré sur 300 tirages (24 joueurs) : top-2 ensemble 2 → 0, ΔNote moyen 0,28 → 0,29, ΔSM 3,32 → 3,30, ΔMob 3,17 → 3,13 — la règle ne se déclenche que rarement et ne coûte rien ailleurs.
 4. **Tri final** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
    - `SM` = somme des **7** critères de `CRITERIA` (Tech, Fin, Vis, Phy, Vit, End, **Gardien** — il a remplacé Mental, label `Gar`). Calculé, jamais saisi ; `PLAYER_NOTES[n].sm` n'est qu'un repli sans critères.
    - Mobilité = `_playerMob(n)` = Vit + End (12 si inconnu), **totale par équipe** (pas de seuil individuel, écarté par l'utilisateur).
