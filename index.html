@@ -348,15 +348,16 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   z-index: -1;
 }
 
-/* 💀 MAUDIT — contour violet sombre qui pulse */
+/* 💀 MAUDIT — contour violet sombre qui pulse. Volontairement plus discret qu'Enterré
+   (5 défaites) : l'effet doit grandir avec la série, pas l'inverse. */
 @keyframes curse-pulse {
-  0%,100% { box-shadow: 0 0 6px 2px #7b00ff, 0 0 16px 4px #3d0080, 0 0 28px 6px #7b00ff44; border-color: #7b00ff; }
-  50%      { box-shadow: 0 0 10px 3px #b44fff, 0 0 22px 6px #7b00ff, 0 0 34px 8px #b44fff44; border-color: #b44fff; }
+  0%,100% { box-shadow: 0 0 0 1px #8b4fd8aa, 0 0 6px 1px #6a2bb888, 0 0 14px 3px #3d008055; border-color: #7b00ff; }
+  50%      { box-shadow: 0 0 0 1px #a56be8cc, 0 0 8px 2px #7b3fd0aa, 0 0 18px 4px #3d008066; border-color: #b44fff; }
 }
 /* Sans clignotement (décembre 2026), comme Enterré : la pulsation suffit. */
 .badge-curse .card {
   border-color: #7b00ff !important;
-  animation: curse-pulse 2s ease-in-out infinite;
+  animation: curse-pulse 3s ease-in-out infinite;
   overflow: visible !important;
 }
 
@@ -9242,7 +9243,7 @@ function injectTrophies() {
       lbl.style.cssText = 'font-size:8px;font-weight:700;font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.95);';
       if(badge.cls==='badge-fire')       lbl.style.color='#ffa04a';
       if(badge.cls==='badge-invincible') lbl.style.color='#FFE49B';
-      if(badge.cls==='badge-curse')      lbl.style.color='#b44fff';
+      if(badge.cls==='badge-curse')      lbl.style.color='#b98cf0';
       if(badge.cls==='badge-doomed')     lbl.style.color='#e2dccd';
       if(badge.cls==='badge-up')         lbl.style.color='#4ade80';
       if(badge.cls==='badge-down')       lbl.style.color='#ef4444';
