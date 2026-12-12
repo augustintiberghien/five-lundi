@@ -1175,13 +1175,12 @@ réorganiser** (demande de l'utilisateur : « partir de l'existant », design so
 `presence_name` n'est qu'une supposition et ne déclenche aucune mise en avant (sauf, comme avant, l'ouverture
 des duos).
 
-- **Helpers** (près de `_myLinked`) : `_me()`, `_isMe(n)`, `_youTag(n)` (petite étiquette dorée `TOI`, classe
-  `.you-tag`). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
+- **Helpers** (près de `_myLinked`) : `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : l'étiquette `TOI` a été
+  **refusée par l'utilisateur** — ne pas la remettre, le surlignage suffit). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
   ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
   c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
-- **Terrain** : ta carte cerclée d'or + `TOI` au-dessus (`.is-you-player`) ; si elle porte déjà un badge de
-  forme, `TOI` se range dans le badge (« 💀 Maudit · toi », `:has(.badge-label)`) au lieu de le chevaucher.
-- **Feuille de match** : ta ligne surlignée + `TOI`. **Vote clos** : ta barre surlignée, puis « Toi : 3 voix ·
+- **Terrain** : ta carte cerclée d'or (`.is-you-player`).
+- **Feuille de match** : ta ligne surlignée. **Vote clos** : ta barre surlignée, puis « Toi : 3 voix ·
   ton vote : Samba » et les commentaires reçus si tu n'as pas gagné (`.mvp-you`).
 - **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Toi : 7ᵉ sur 16 · 56 % · Voir › »
   (ou « Toi : 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
