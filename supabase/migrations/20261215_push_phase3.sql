@@ -136,18 +136,34 @@ BEGIN
     RETURN json_build_object('init', true);
   END IF;
 
-  -- Le soir du match : session du jour (créée par le lock) ou créneau ouvert du jour.
+  -- Vote : il s'ouvre sur le site quand la session existe (lock) ET qu'il est 22h30 passées.
+  -- Un lock en retard ouvre donc le vote plus tard : on envoie au premier passage où les deux
+  -- sont vrais, jusqu'à la clôture du lendemain 22h30 — y compris un lock arrivé après minuit
+  -- (31 août, 5 octobre). Après minuit, le message attend 8h (heures calmes).
+  FOR s IN SELECT * FROM jsonb_array_elements(p_data->'sessions')
+           WHERE (value->>'date')::date IN (today, today - 1)
+             AND now_p >= (value->>'date')::date + time '22:30'
+             AND now_p <  (value->>'date')::date + 1 + time '22:30'
+  LOOP
+    SELECT count(*) INTO v FROM votes WHERE session_id = s->>'id';
+    CONTINUE WHEN v >= 10;
+    INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency, send_after)
+    SELECT 'vote', s->>'id', x, '', '🏆 Le vote est ouvert',
+           CASE WHEN (s->>'date')::date = today
+             THEN 'Qui a été l''homme du match ce soir ? Vote avant demain 22h30.'
+             ELSE 'Qui a été l''homme du match hier soir ? Vote avant 22h30.' END,
+           './#' || (s->>'id'), 'high',
+           CASE WHEN (s->>'date')::date < today AND extract(hour FROM now_p) < 8
+             THEN (today + time '08:00') AT TIME ZONE 'Europe/Paris' ELSE now() END
+    FROM jsonb_array_elements_text(s->'players') x
+    WHERE x <> 'Invité' AND NOT EXISTS (SELECT 1 FROM votes w WHERE w.session_id = s->>'id' AND w.voter = x)
+    ON CONFLICT DO NOTHING;
+    GET DIAGNOSTICS k = ROW_COUNT; queued := queued + k;
+  END LOOP;
+
+  -- Le soir du match : session du jour (créée par le lock).
   FOR s IN SELECT * FROM jsonb_array_elements(p_data->'sessions') WHERE (value->>'date')::date = today
   LOOP
-    -- Vote ouvert : 22h30, aux dix.
-    IF now_p::time >= time '22:30' THEN
-      INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency)
-      SELECT 'vote', s->>'id', x, '', '🏆 Le vote est ouvert',
-             'Qui a été l''homme du match ce soir ? Vote avant demain 22h30.', './#' || (s->>'id'), 'high'
-      FROM jsonb_array_elements_text(s->'players') x WHERE x <> 'Invité'
-      ON CONFLICT DO NOTHING;
-      GET DIAGNOSTICS k = ROW_COUNT; queued := queued + k;
-    END IF;
     -- Score pas rentré à 23h30 → admins.
     IF now_p::time >= time '23:30' AND NOT coalesce((s->>'scored')::boolean, false) THEN
       INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency)

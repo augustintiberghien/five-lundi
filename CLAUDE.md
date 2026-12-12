@@ -1237,8 +1237,8 @@ abonnement (`pushManager` simulé), service worker réel avec un push livré par
 ### Phase 3 (12 décembre 2026) — `20261215_push_phase3.sql` + Edge Function `push-watch`
 - **`manque` va désormais à tout le monde** (inscrits et non inscrits, sur demande de l'utilisateur), toujours
   une seule fois par créneau : « Désistement de dernière minute : si tu es dispo, ou si tu connais quelqu'un… ».
-- **`push-watch`** lit l'`index.html` publié (`raw.githubusercontent.com/…/main/index.html`) toutes les
-  5 min (pg_cron `push-watch`) et passe sessions, articles et créneaux à `push_watch(jsonb)` (service role
+- **`push-watch`** lit l'`index.html` **déployé sur Pages** (pas la branche : une notif ne doit pas devancer
+  la page, le déploiement prend 1 à 11 min ; `?t=` contourne le cache) toutes les 5 min (pg_cron `push-watch`) et passe sessions, articles et créneaux à `push_watch(jsonb)` (service role
   seulement). Le parseur (`push-watch/parse.ts`) suppose une session par ligne dans `SESSIONS`, des entrées
   `  'sNN': {` dans `ARTICLES` et une ligne par créneau dans `INSCRIPTION_SLOTS` : **ne pas changer ces
   formats sans le mettre à jour**. Premier passage = initialisation (`push_watch_seen`) : rien n'est envoyé
@@ -1247,8 +1247,10 @@ abonnement (`pushManager` simulé), service worker réel avec un push livré par
     l'article est en ligne » (égalités « X et Y », votes lus dans `votes`).
   - **`slots`** : nouveau(x) créneau(x) ouvert(s), hors tournoi → une notif groupée **10 min après** ; un
     créneau ouvert pendant ces 10 min est fusionné dans la même notif.
-  - **`vote`** (22h30 le soir du match, aux joueurs de la session, sauf `Invité`) et **`vote_rappel`**
-    (lendemain midi, à ceux qui n'ont pas voté, si < 10 votes).
+  - **`vote`** : dès que le vote est **réellement ouvert sur le site**, c'est-à-dire session présente
+    (lock fait) **et** 22h30 passées — un lock en retard décale la notif d'autant, jusqu'à la clôture du
+    lendemain 22h30 (lock après minuit : « hier soir », différé à 8h). Aux joueurs, sauf `Invité` et ceux
+    qui ont déjà voté. **`vote_rappel`** : lendemain midi, à ceux qui n'ont pas voté, si < 10 votes.
   - **`admin_lock`** (21h45, créneau du jour encore ouvert sans session) et **`admin_score`** (23h30, session
     du jour sans score) → admins seulement (`player_tokens.is_admin`). Cases visibles seulement pour un admin.
 - **`recompo`** : une mise à jour de `slot_sessions` qui **garde le même `roster_key`** mais change les
