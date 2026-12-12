@@ -9048,6 +9048,10 @@ function _meSession(){
   var s = SESSIONS.find(function(x){ return x.id === id; })
        || (typeof _INS_SESSIONS !== 'undefined' && _INS_SESSIONS ? _INS_SESSIONS.find(function(x){ return x.id === id; }) : null);
   if(!s) return null;
+  /* Tout créneau ouvert porte la carte : on clique sur un lundi, on sait quoi faire
+     (_meSlotHtml écarte elle-même les créneaux fermés, figés ou de tournoi). */
+  if(s.fromInscription) return s;
+  /* Match joué : seulement celui de l'arrivée (score, puis vote). */
   var land = (typeof _landingSession === 'function') ? _landingSession() : null;
   return (land && land.id === s.id) ? s : null;
 }
