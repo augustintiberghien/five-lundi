@@ -4233,10 +4233,11 @@ function sbHeaders(noToken) {
    Côté site, _PROTECTED ne sert qu'à prévenir avant d'écrire (🔒 dans les menus,
    message clair) : la vraie barrière est en base. */
 var _PROTECTED = {};
+var _IS_ADMIN = false;   /* lien admin (player_tokens.is_admin) : agit sous tous les prénoms */
 function _myToken()  { try { return localStorage.getItem('player_token')  || ''; } catch(e) { return ''; } }
 function _myLinked() { try { return localStorage.getItem('player_linked') || ''; } catch(e) { return ''; } }
 /* Prénom protégé par le lien de quelqu'un d'autre que ce téléphone. */
-function _lockedOut(name) { return !!(name && _PROTECTED[name] && name !== _myLinked()); }
+function _lockedOut(name) { return !_IS_ADMIN && !!(name && _PROTECTED[name] && name !== _myLinked()); }
 function _guardName(name, what) {
   if (!_lockedOut(name)) return true;
   alert('🔒 ' + name + ' a activé son lien perso : lui seul peut ' + what + ' sous ce prénom.\n'
@@ -4269,10 +4270,26 @@ function _renderLinkBadge() {
   var el = document.getElementById('link-badge');
   if (!el) return;
   var me = _myLinked();
-  el.textContent = me ? '🔒 ' + me : '';
+  el.textContent = me ? '🔒 ' + me + (_IS_ADMIN ? ' · admin' : '') : '';
   el.style.display = me ? '' : 'none';
 }
 _renderLinkBadge();
+/* Qui est ce téléphone : admin ou non, et oubli d'un lien révoqué (jeton inconnu). */
+function _refreshWhoami() {
+  if (!_myToken()) return Promise.resolve();
+  return sbRpc('player_whoami').then(function(me) {
+    if (!me || !me.name) {
+      try { localStorage.removeItem('player_token'); localStorage.removeItem('player_linked'); } catch(e) {}
+      _IS_ADMIN = false;
+    } else {
+      var was = _IS_ADMIN;
+      _IS_ADMIN = !!me.admin;
+      if (_IS_ADMIN !== was && window._cur && typeof renderSession === 'function') renderSession(window._cur);
+    }
+    _renderLinkBadge();
+  }).catch(function(){ /* fonction absente ou réseau : on garde l'état */ });
+}
+_refreshWhoami();
 var _protectedReady = sbRpc('protected_players').then(function(list) {
   _PROTECTED = {};
   (list || []).forEach(function(x) {
@@ -4301,6 +4318,7 @@ var _protectedReady = sbRpc('protected_players').then(function(list) {
     } catch(e) {}
     _PROTECTED[name] = true;
     _renderLinkBadge();
+    _refreshWhoami();
     if (prev !== name) {
       _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place.</small>');
     }
@@ -5978,9 +5996,12 @@ function _askAbsenceConfirm(sessionId, name, backStatus) {
 
 function setPresence(sessionId, name, clickedStatus, skipConfirm) {
   if (!_guardName(name, 'changer sa présence')) return;
-  var prevName = localStorage.getItem('presence_name');
-  localStorage.setItem('presence_name', name);
-  if (name !== prevName) registerPushSubscription(name);
+  /* Un téléphone relié à un lien reste ce joueur, même quand l'admin coche pour un autre. */
+  if (!_myLinked() || name === _myLinked()) {
+    var prevName = localStorage.getItem('presence_name');
+    localStorage.setItem('presence_name', name);
+    if (name !== prevName) registerPushSubscription(name);
+  }
 
   // Lire le statut actuel depuis le bouton actif
   var currentStatus = null;
@@ -6271,7 +6292,8 @@ function _renderMvpInner(s, votes) {
     // Sélection voter
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _me = _myLinked(), _meIn = _me && players.indexOf(_me) !== -1;
-    html += '<div class="mvp-voter-row"><label>Je suis</label><select id="mvp-voter-' + s.id + '"' + (_meIn ? ' disabled' : '') + ' onchange="mvpRefreshCards(\'' + s.id + '\')">';
+    /* L'admin peut voter pour le compte d'un autre (vote reçu sur WhatsApp) : menu ouvert. */
+    html += '<div class="mvp-voter-row"><label>Je suis</label><select id="mvp-voter-' + s.id + '"' + (_meIn && !_IS_ADMIN ? ' disabled' : '') + ' onchange="mvpRefreshCards(\'' + s.id + '\')">';
     html += '<option value="">— choisis ton nom</option>';
     players.forEach(function(p) {
       var alreadyVoted = votes.some(function(v){ return v.voter === p; });
@@ -8463,7 +8485,8 @@ function doRegister(slotId){
      privee ou autre appareil le contournent (seule une authentification l'empeche). */
   var _regKey='ins_reg_'+slotId, _mine='';
   try{ _mine=localStorage.getItem(_regKey)||''; }catch(e){}
-  if(name!=='Invité' && _mine && _mine!==name){
+  /* L'admin inscrit les autres : ni la règle « un nom par navigateur », ni la mémoire du nom. */
+  if(name!=='Invité' && _mine && _mine!==name && !_IS_ADMIN){
     sbGetRegistrations(slotId).then(function(regs){
       var still=regs.some(function(r){return r.player_name===_mine;});
       if(still){
@@ -8476,8 +8499,10 @@ function doRegister(slotId){
     }).catch(function(e){ console.error(e); });
     return;
   }
-  localStorage.setItem('presence_name', name);
-  if(name!=='Invité'){ try{ localStorage.setItem(_regKey, name); }catch(e){} }
+  if(!_IS_ADMIN || name===_myLinked()){
+    localStorage.setItem('presence_name', name);
+    if(name!=='Invité'){ try{ localStorage.setItem(_regKey, name); }catch(e){} }
+  }
   input.disabled=true;
   var btn=input.parentElement.querySelector('.ins-btn');
   if(btn) btn.disabled=true;
