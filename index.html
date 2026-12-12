@@ -1658,7 +1658,7 @@ header{padding-top:.7rem}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
 @media (max-width:360px){.team-pill{font-size:.7rem}}
 /* ── Carte du joueur connecté (décembre 2026) ── */
-/* « C'est toi » (lien perso) : un seul repère, le même dans tous les onglets — liseré doré fin. */
+/* Joueur connecté (lien perso) : un seul repère, le même dans tous les onglets — liseré doré fin. */
 .is-you{box-shadow:inset 0 0 0 1px rgba(255,228,155,.42);background-color:rgba(255,228,155,.05);border-radius:8px}
 .player.is-you-player .card{outline:1.5px solid rgba(255,228,155,.8);outline-offset:3px}
 .presence-row.is-you{background:rgba(255,228,155,.06);box-shadow:inset 0 0 0 1px rgba(255,228,155,.32)}
@@ -2313,7 +2313,7 @@ function _buildFormingBannerHtml(s, regs, matchRegs, byStatus){
     var src=_getPhotoSrc(r.name);
     var av='<span class="fs-av">'+(src?'<img src="'+src+'" alt="">':r.name.charAt(0).toUpperCase())+'</span>';
     var tap=slot&&slot.open?' data-confirm-slot="'+s.id+'" data-confirm-name="'+r.name+'" style="cursor:pointer"':'';
-    return '<div class="forming-slot fs-on'+(_isMe(r.name)?' fs-you':'')+'"'+tap+(_isMe(r.name)?' title="Toi"':'')+'>'+av+'<span class="fs-name">'+r.name+'</span><span class="fs-rk">'+r.rank+'</span></div>';
+    return '<div class="forming-slot fs-on'+(_isMe(r.name)?' fs-you':'')+'"'+tap+'>'+av+'<span class="fs-name">'+r.name+'</span><span class="fs-rk">'+r.rank+'</span></div>';
   }
   var cells='';
   for(var i=0;i<10;i++){
@@ -4177,9 +4177,9 @@ function buildStatsView(){
     var _qi = -1; qualified.forEach(function(p, i){ if (p.name === _meR) _qi = i; });
     var _mp = _S.players[_meR];
     if (_qi >= 0) {
-      h += '<div class="rk-you" onclick="var e=document.getElementById(\'rk-me\');if(e)e.scrollIntoView({block:\'center\',behavior:\'smooth\'})"><span>Toi : <b>' + (_qi+1) + (_qi===0?'ᵉʳ':'ᵉ') + '</b> sur ' + qualified.length + ' · ' + rm.fmt(qualified[_qi].score) + '</span><span class="rk-go">Voir ›</span></div>';
+      h += '<div class="rk-you" onclick="var e=document.getElementById(\'rk-me\');if(e)e.scrollIntoView({block:\'center\',behavior:\'smooth\'})"><span>Ton classement : <b>' + (_qi+1) + (_qi===0?'ᵉʳ':'ᵉ') + '</b> sur ' + qualified.length + ' · ' + rm.fmt(qualified[_qi].score) + '</span><span class="rk-go">Voir ›</span></div>';
     } else {
-      h += '<div class="rk-you" style="cursor:default"><span>Toi : <b>' + _mp.played + ' match' + (_mp.played>1?'s':'') + ' sur ' + _min + '</b> pour être classé · ' + _mp.wins + 'V/' + _mp.played + 'M</span></div>';
+      h += '<div class="rk-you" style="cursor:default"><span><b>' + _mp.played + ' match' + (_mp.played>1?'s':'') + ' sur ' + _min + '</b> pour être classé · ' + _mp.wins + 'V/' + _mp.played + 'M</span></div>';
     }
   }
 
@@ -6781,7 +6781,7 @@ function _renderMvpInner(s, votes) {
       var _myBal = votes.filter(function(v){ return v.voter === _meV; })[0];
       var _got = counts[_meV] || 0;
       var _yl = '<div class="mvp-you">';
-      if (players.indexOf(_meV) !== -1) _yl += 'Toi : <b>' + (_got ? _got + ' voix' : 'aucune voix') + '</b>';
+      if (players.indexOf(_meV) !== -1) _yl += '<b>' + (_got ? _got + ' voix' : 'Aucune voix') + '</b> reçue' + (_got > 1 ? 's' : '');
       if (_myBal) _yl += (players.indexOf(_meV) !== -1 ? ' · ' : '') + 'ton vote : <b>' + _myBal.motm + '</b>';
       if (winners.indexOf(_meV) === -1) {
         votes.filter(function(v){ return v.motm === _meV && v.comment && v.comment.trim(); }).forEach(function(v){

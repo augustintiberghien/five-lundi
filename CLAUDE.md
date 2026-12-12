@@ -1176,14 +1176,14 @@ réorganiser** (demande de l'utilisateur : « partir de l'existant », design so
 des duos).
 
 - **Helpers** (près de `_myLinked`) : `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : l'étiquette `TOI` a été
-  **refusée par l'utilisateur** — ne pas la remettre, le surlignage suffit). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
+  **refusée par l'utilisateur** — ne pas la remettre, le surlignage suffit ; pas de « Toi : » non plus, « la personne sait qui elle est »). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
   ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
   c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
 - **Terrain** : ta carte cerclée d'or (`.is-you-player`).
-- **Feuille de match** : ta ligne surlignée. **Vote clos** : ta barre surlignée, puis « Toi : 3 voix ·
+- **Feuille de match** : ta ligne surlignée. **Vote clos** : ta barre surlignée, puis « 3 voix reçues ·
   ton vote : Samba » et les commentaires reçus si tu n'as pas gagné (`.mvp-you`).
-- **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Toi : 7ᵉ sur 16 · 56 % · Voir › »
-  (ou « Toi : 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
+- **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Ton classement : 7ᵉ sur 16 · 56 % · Voir › »
+  (ou « 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
   tête ; **hommes du match** : tes médaillons entourés et « Tes titres : … » ou « Pas encore de titre sur
   cette période · ton meilleur score : 3 voix (7 décembre) ».
 - **Joueurs** : ta fiche en premier, entourée. **Presse** : bouton « Mes articles · N › » sous le champ de
