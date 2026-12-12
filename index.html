@@ -4449,6 +4449,15 @@ async function sbRpc(fn, args) {
   if (!r.ok) throw new Error(fn + ' ' + r.status);
   return r.json();
 }
+/* Écriture refusée par la base pour un prénom protégé alors que le site ne le savait pas
+   encore (liste _PROTECTED pas encore chargée, ou page ouverte avant l'activation du
+   lien) : on le note et on prévient, au lieu d'échouer en silence. */
+function _protectedRefused(e, name, what) {
+  if (!e || e.message !== 'protected' || !name) return false;
+  _PROTECTED[name] = true;
+  _guardName(name, what);
+  return true;
+}
 /* Erreur renvoyée par la base pour un prénom protégé (trigger guard_player_name). */
 async function _sbProtectedError(r) {
   var err = await r.json().catch(function(){ return {}; });
@@ -5122,7 +5131,7 @@ async function sbUpsertPresence(sessionId, name, status) {
     headers: Object.assign({}, sbHeaders(), {'Prefer': 'return=representation'}),
     body: JSON.stringify({session_id: sessionId, name: name, status: status, updated_at: new Date().toISOString()})
   });
-  if (!r.ok) throw new Error('upsert_failed');
+  if (!r.ok) { if (await _sbProtectedError(r)) throw new Error('protected'); throw new Error('upsert_failed'); }
   return true;
 }
 
@@ -5131,6 +5140,7 @@ async function sbDeletePresence(sessionId, name) {
     method: 'DELETE',
     headers: sbHeaders()
   });
+  if (!r.ok && await _sbProtectedError(r)) throw new Error('protected');
   return r.ok;
 }
 
@@ -5454,13 +5464,13 @@ async function sbRegister(slotId, name) {
     headers: Object.assign({}, sbHeaders(), {'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates'}),
     body: JSON.stringify({slot_id: slotId, player_name: name})
   });
-  if (!r.ok) throw new Error('sbRegister ' + r.status);
+  if (!r.ok) { if (await _sbProtectedError(r)) throw new Error('protected'); throw new Error('sbRegister ' + r.status); }
 }
 async function sbUnregister(slotId, name) {
   var r = await fetch(SB_URL + '/rest/v1/registrations?slot_id=eq.' + encodeURIComponent(slotId) + '&player_name=eq.' + encodeURIComponent(name), {
     method: 'DELETE', headers: sbHeaders()
   });
-  if (!r.ok) throw new Error('sbUnregister ' + r.status);
+  if (!r.ok) { if (await _sbProtectedError(r)) throw new Error('protected'); throw new Error('sbUnregister ' + r.status); }
 }
 /* ── helpers date ── */
 
@@ -6596,6 +6606,7 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
     if (window._cur) renderPresence(window._cur);
   }).catch(function(e) {
     console.warn('setPresence error:', e);
+    _protectedRefused(e, name, 'changer sa présence');
     if (window._cur) renderPresence(window._cur);
   });
 }
@@ -9059,7 +9070,15 @@ function doRegister(slotId, forced){
   if(btn) btn.disabled=true;
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
   var matchPromise=slot&&slot.matchEvent?sbGetRegistrations(slot.matchEvent.id):Promise.resolve([]);
-  return sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); if(name===_myLinked()) _pushNudge(); }).catch(function(e){ console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false; });
+  return sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); if(name===_myLinked()) _pushNudge(); }).catch(function(e){
+    console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false;
+    if(_protectedRefused(e, name, 's\'inscrire')){
+      /* Rien n'a été écrit : ne pas garder ce prénom comme celui du navigateur. */
+      try{ if(localStorage.getItem(_regKey)===name) localStorage.removeItem(_regKey);
+           if(name!==_myLinked() && localStorage.getItem('presence_name')===name) localStorage.removeItem('presence_name'); }catch(x){}
+      if(input) input.value='';
+    }
+  });
 }
 
 function doUnregister(slotId, playerName){
@@ -9069,7 +9088,7 @@ function doUnregister(slotId, playerName){
     var fivePromise=sbGetRegistrations(slotId);
     var matchPromise=slot&&slot.matchEvent ? sbGetRegistrations(slot.matchEvent.id) : Promise.resolve([]);
     return Promise.all([fivePromise, matchPromise]);
-  }).then(function(results){ _updateSlotUI(slot,results[0],'',results[1]); _resyncSharedCompo(slot,results[0]); }).catch(function(e){ console.error(e); });
+  }).then(function(results){ _updateSlotUI(slot,results[0],'',results[1]); _resyncSharedCompo(slot,results[0]); }).catch(function(e){ console.error(e); _protectedRefused(e, playerName, 'se désinscrire'); });
 }
 
 

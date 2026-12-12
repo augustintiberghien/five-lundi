@@ -1118,6 +1118,11 @@ vote, inscription, désinscription et présence sous ce prénom sans le bon jeto
   pour un autre (le téléphone reste le sien). Nommer un autre admin : `update player_tokens set is_admin = true
   where name = '…'` dans l'éditeur SQL — impossible depuis le site. `player_whoami` sert aussi à oublier un
   lien révoqué (jeton inconnu → `player_token` effacé).
+- **Refus de la base sans avertissement préalable** (liste `_PROTECTED` pas encore chargée, page ouverte avant
+  l'activation) : `sbRegister`, `sbUnregister`, `sbUpsertPresence` et `sbDeletePresence` lèvent `protected`, et
+  `_protectedRefused` affiche le même message 🔒 que `_guardName`. Une inscription refusée ne laisse ni
+  `ins_reg_<créneau>` ni `presence_name` sous ce prénom (avant le 12 décembre : échec silencieux, et le navigateur
+  se croyait inscrit sous le prénom d'un autre).
 - Premier lien activé : **Gugu**, le 12 décembre 2026. ⚠️ Ne jamais ouvrir le lien d'un autre pour « tester » :
   l'ouvrir, c'est l'activer, et le téléphone devient ce joueur.
 - **Téléphone perdu** : le même lien marche sur le nouveau (il n'est pas à usage unique). Volé : `a_refaire`.
