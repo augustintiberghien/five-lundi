@@ -362,24 +362,48 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   overflow: visible !important;
 }
 
-/* ⚰️ ENTERRÉ — 5 défaites d'affilée : ça pue la mort. Halo noir, liseré vert-de-gris moisi,
-   joueur décoloré (grayscale), souffle lent et sursauts de néon qui meurt. */
-@keyframes doomed-pulse {
-  0%,100% { box-shadow: 0 0 0 2px #0b0f0a, 0 0 12px 4px #000, 0 0 30px 10px #1a2414cc; border-color: #4a5a3c; }
-  50%      { box-shadow: 0 0 0 2px #0b0f0a, 0 0 18px 7px #000, 0 0 40px 14px #5c7a3acc; border-color: #8aa06a; }
+/* ⚰️ ENTERRÉ — 5 défaites d'affilée. Le négatif d'« En feu » : là où le feu éclaire,
+   la tombe assombrit. Une ombre noire derrière la carte (pas de vert : il se perdait
+   sur la pelouse), un liseré couleur d'os, des feux follets blanc pâle qui montent,
+   la photo décolorée. Pas de clignotement, et la couleur d'équipe reste intacte. */
+@keyframes doomed-glow {
+  0%,100% { box-shadow: 0 0 0 1px rgba(226,220,205,.55), 0 0 10px 3px rgba(0,0,0,.85), 0 0 22px 8px rgba(0,0,0,.55); }
+  50%     { box-shadow: 0 0 0 1px rgba(226,220,205,.8),  0 0 14px 4px rgba(0,0,0,.9),  0 0 30px 11px rgba(0,0,0,.6); }
 }
-@keyframes doomed-flicker {
-  0%,100% { opacity: 1; } 8% { opacity: .35; } 10% { opacity: 1; } 48% { opacity: 1; } 50% { opacity: .5; } 52% { opacity: 1; } 90% { opacity: .7; } 92% { opacity: 1; }
+.badge-doomed .card { animation: doomed-glow 3.2s ease-in-out infinite; }
+.badge-doomed .cphoto img { filter: grayscale(.9) brightness(.72) contrast(1.15) sepia(.15); }
+@keyframes doomed-mist {
+  0%,100% { transform: translate(-50%,-46%) scale(1,1);      opacity: .75; }
+  50%     { transform: translate(-50%,-50%) scale(1.06,1.05); opacity: .95; }
 }
-.badge-doomed .card {
-  border-color: #4a5a3c !important;
-  animation: doomed-pulse 3.5s ease-in-out infinite, doomed-flicker 5s steps(1) infinite;
-  overflow: visible !important;
+.doomed-mist {
+  position: absolute; left: 50%; top: 50%;
+  width: 118px; height: 148px;
+  border-radius: 45% 55% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(ellipse at 50% 70%, rgba(4,6,8,.95) 0%, rgba(10,12,16,.8) 40%, rgba(18,20,26,.4) 62%, rgba(18,20,26,0) 80%);
+  filter: blur(7px);
+  pointer-events: none; z-index: -1;
+  animation: doomed-mist 4s ease-in-out infinite;
 }
-
-/* Décoloration sur la photo seule : sur toute la carte, elle effaçait la couleur
-   d'équipe (cadre et bandeau du prénom bleus devenus gris). */
-.badge-doomed .cphoto img { filter: grayscale(.85) brightness(.75) contrast(1.1); }
+@keyframes doomed-wisp {
+  0%   { transform: translate(-50%,0) scale(.6);  opacity: 0; }
+  15%  { opacity: .9; }
+  100% { transform: translate(calc(-50% + var(--dx)),-46px) scale(1.15); opacity: 0; }
+}
+.doomed-wisp {
+  position: absolute; top: 8%;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #e2dccd 50%, rgba(226,220,205,0) 75%);
+  box-shadow: 0 0 8px 3px rgba(226,220,205,.5);
+  pointer-events: none; z-index: 12; opacity: 0;
+  animation: doomed-wisp 3.6s ease-out infinite;
+}
+.doomed-wisp.w1 { left: 22%; --dx: -6px; }
+.doomed-wisp.w2 { left: 78%; --dx: 7px;  animation-delay: 1.8s; }
+@media (prefers-reduced-motion: reduce) {
+  .badge-doomed .card, .doomed-mist { animation: none; }
+  .doomed-wisp { display: none; }
+}
 
 /* 📈 EN FORME — contour vert vif qui pulse avec glow fort */
 @keyframes form-up {
@@ -9206,7 +9230,7 @@ function injectTrophies() {
     playerDiv.classList.remove('badge-fire','badge-invincible','badge-curse','badge-doomed','badge-up','badge-down','badge-newcomer');
     var old = playerDiv.querySelector('.badge-label');
     if(old) old.remove();
-    playerDiv.querySelectorAll('.fire-layer,.dbz-aura').forEach(function(el){ el.remove(); });
+    playerDiv.querySelectorAll('.fire-layer,.dbz-aura,.doomed-mist,.doomed-wisp').forEach(function(el){ el.remove(); });
   });
   layer.querySelectorAll('.player').forEach(function(playerDiv) {
     var cname = playerDiv.querySelector('.cname');
@@ -9221,7 +9245,7 @@ function injectTrophies() {
       if(badge.cls==='badge-fire')       lbl.style.color='#ffa04a';
       if(badge.cls==='badge-invincible') lbl.style.color='#FFE49B';
       if(badge.cls==='badge-curse')      lbl.style.color='#b44fff';
-      if(badge.cls==='badge-doomed')     lbl.style.color='#a3b87a';
+      if(badge.cls==='badge-doomed')     lbl.style.color='#e2dccd';
       if(badge.cls==='badge-up')         lbl.style.color='#4ade80';
       if(badge.cls==='badge-down')       lbl.style.color='#ef4444';
       if(badge.cls==='badge-newcomer')   lbl.style.color='#00e5ff';
@@ -9234,6 +9258,17 @@ function injectTrophies() {
         wrap.querySelectorAll('.fire-layer').forEach(function(el){
           // Insérer AVANT la carte → naturellement derrière dans le DOM
           playerDiv.insertBefore(el, cardEl);
+        });
+      }
+      if(badge.cls === 'badge-doomed') {
+        var cEl = playerDiv.querySelector('.card');
+        var mist = document.createElement('div');
+        mist.className = 'doomed-mist';
+        playerDiv.insertBefore(mist, cEl);  /* derrière la carte, comme les flammes */
+        ['w1','w2'].forEach(function(k){
+          var w = document.createElement('div');
+          w.className = 'doomed-wisp ' + k;
+          playerDiv.appendChild(w);
         });
       }
     }
