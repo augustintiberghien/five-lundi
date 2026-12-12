@@ -14,12 +14,15 @@ const CORS = {
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const env = (k: string) => Deno.env.get(k) ?? "";
-const SRC = "https://raw.githubusercontent.com/augustintiberghien/five-lundi/main/index.html";
+/* Le site publié, pas la branche : une notif ne doit pas arriver avant que la page la montre
+   (le déploiement Pages prend de 1 à 11 min après le commit du lock ou de l'article).
+   Le paramètre contourne le cache du CDN de Pages. */
+const SRC = "https://augustintiberghien.github.io/five-lundi/index.html";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const r = await fetch(SRC, { headers: { "Cache-Control": "no-cache" } });
+    const r = await fetch(SRC + "?t=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
     if (!r.ok) return json({ error: `index.html ${r.status}` }, 502);
     const data = parseIndex(await r.text());
     if (!data.sessions.length) return json({ error: "SESSIONS illisible" }, 502);
