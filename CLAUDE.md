@@ -1100,6 +1100,16 @@ vote, inscription, désinscription et présence sous ce prénom sans le bon jeto
   uniquement** (les journaux des workflows d'un dépôt public sont publics) ; ne jamais les committer.
   Relançable : un prénom déjà pourvu est ignoré ; la liste `a_refaire` remplace un lien perdu ou transféré
   (l'ancien cesse de marcher, la protection reste). Nouveau joueur : l'ajouter à la liste `joueurs`.
+- **Admin** (`player_tokens.is_admin`, migration `20261212b_player_admin.sql`, appliquée le 12 décembre 2026 —
+  Gugu est admin) : ce lien agit sous **tous** les prénoms, protégés compris (absence signalée sur WhatsApp,
+  vote reçu en privé, inscription pour quelqu'un). Le pouvoir suit le lien, pas un prénom choisi. Côté site,
+  `player_whoami()` renvoie `{name, admin}` : `_IS_ADMIN` lève les 🔒, garde le menu du vote ouvert, saute la
+  règle « un nom par navigateur et par créneau », et **ne remplace jamais `presence_name`** quand l'admin agit
+  pour un autre (le téléphone reste le sien). Nommer un autre admin : `update player_tokens set is_admin = true
+  where name = '…'` dans l'éditeur SQL — impossible depuis le site. `player_whoami` sert aussi à oublier un
+  lien révoqué (jeton inconnu → `player_token` effacé).
+- Premier lien activé : **Gugu**, le 12 décembre 2026. ⚠️ Ne jamais ouvrir le lien d'un autre pour « tester » :
+  l'ouvrir, c'est l'activer, et le téléphone devient ce joueur.
 - **Téléphone perdu** : le même lien marche sur le nouveau (il n'est pas à usage unique). Volé : `a_refaire`.
 - Le jeton est **retiré de l'adresse** dès l'ouverture (`history.replaceState`) pour ne pas finir dans une
   capture ou un lien recopié.
