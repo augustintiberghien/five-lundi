@@ -7,6 +7,16 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<script>
+/* iPhone, Safari, lien perso connu : manifest SANS start_url dès le chargement. iOS peut
+   lire le manifest avant que le guide 🔔 ne s'ouvre ; avec celui-ci, l'appli ajoutée à
+   l'écran d'accueil démarre sur l'adresse courante, où le guide glisse le lien perso. */
+(function(){try{
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var app=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(ios&&!app&&localStorage.getItem('player_token')) document.querySelector('link[rel="manifest"]').href='manifest-ios.json';
+}catch(e){}})();
+</script>
 <title>vestiaire - your team locker room</title>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -5807,7 +5817,8 @@ function renderPresence(s) {
     window._nudgeNames = _unanswered;
     if (_unanswered.length) {
       grid.insertAdjacentHTML('afterbegin',
-        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 ' + _nudgeLabel(_unanswered) + '</button>');
+        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 ' + _nudgeLabel(_unanswered) + '</button>'
+        + _pushNudgeNote(s.id, _unanswered));
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
@@ -5874,12 +5885,15 @@ function renderPresence(s) {
 
    iPhone : le push web n'existe que dans l'appli ajoutée à l'écran d'accueil (iOS
    16.4+), qui a son propre stockage — d'où le champ « colle ton lien perso » ici. */
-var _PUSH = { reach: {sub_in: {}, to_bench: {}}, settings: null, busy: false, err: '' };
+var _PUSH = { reach: {sub_in: {}, to_bench: {}, relance: {}}, settings: null, busy: false, err: '' };
 /* Les types qu'on peut couper. Phase 1 : les remplacements. Chaque type ajouté côté
    base (push_outbox.kind) doit être ajouté ici pour être réglable. */
 var _PUSH_KINDS = [
   {keys: ['sub_in'],   label: 'Tu passes titulaire', desc: 'Un titulaire se désiste et c\'est toi qui entres.'},
-  {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'}
+  {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'},
+  {keys: ['compo'],    label: 'La compo est tombée', desc: 'Au 10ᵉ inscrit : titulaire (et ta couleur) ou banc.'},
+  {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Tu es titulaire et tu n\'as pas encore répondu.'},
+  {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, si tu n\'es pas inscrit.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -5995,7 +6009,7 @@ function _pushResync() {
   }).catch(function(e) { console.warn('pushResync', e); }).then(_renderPushBell);
 }
 function _pushLoadReach() {
-  ['sub_in', 'to_bench'].forEach(function(k) {
+  ['sub_in', 'to_bench', 'relance'].forEach(function(k) {
     sbRpc('push_reachable', {p_kind: k}).then(function(list) {
       var m = {};
       (list || []).forEach(function(x) { var n = typeof x === 'string' ? x : (x && x.push_reachable); if (n) m[n] = true; });
@@ -6017,6 +6031,17 @@ function _pushConfirmLine(elId, sessionId, name, kind) {
   var on = _pushWillReach(sessionId, name, kind);
   el.textContent = on ? '🔔 ' + name + ' sera aussi prévenu par notification.' : '';
   el.style.display = on ? '' : 'none';
+}
+/* Sous le bouton WhatsApp « Relancer » : qui reçoit déjà la relance automatique du
+   vendredi 9h. Le bouton reste — il touche tout le monde, et vaut après vendredi. */
+function _pushNudgeNote(sid, names) {
+  var slot = /^ins_/.test(sid || '') && INSCRIPTION_SLOTS.find(function(x) { return x.id === sid; });
+  if (!slot || slot.tournament || _slotLocked(slot)) return '';
+  var r = names.filter(function(n) { return (_PUSH.reach.relance || {})[n]; });
+  if (!r.length) return '';
+  var who = (r.length > 1 && r.length === names.length) ? 'Tous' : r.join(', ');
+  return '<div style="font-family:Saira,sans-serif;font-size:.65rem;color:rgba(134,239,172,.85);margin:-.3rem 0 .6rem;text-align:center">🔔 '
+    + who + (r.length === 1 ? ' reçoit' : ' reçoivent') + ' aussi la relance automatique du vendredi 9h</div>';
 }
 function _pushIsOn() {
   try { return !!localStorage.getItem('push_on') && _pushSupported() && Notification.permission === 'granted' && !!_myLinked(); }
@@ -6055,9 +6080,14 @@ function _iosInstallPrep(on) {
       if (link) link.href = 'manifest-ios.json';
     } else if (/[?&]j=/.test(location.search)) {
       history.replaceState(null, '', location.pathname + (_iosInstallPrep.hash || ''));
-      if (link) link.href = 'manifest.json';
     }
   } catch(e) {}
+}
+function pushPasteClipboard() {
+  navigator.clipboard.readText().then(function(t) {
+    var inp = document.getElementById('push-paste'); if (inp) inp.value = t || '';
+    pushPasteLink();
+  }).catch(function() { _PUSH.err = 'Collage refusé : appuie longuement dans le champ puis « Coller ».'; _renderPushModal(); });
 }
 function pushPasteLink() {
   var inp = document.getElementById('push-paste'), tok = _tokenFromText(inp && inp.value);
@@ -6070,8 +6100,9 @@ function _renderPushModal() {
   var me = _myLinked(), h = '<div class="cf-title">🔔 Notifications</div>';
   var close = '<button class="push-link" onclick="closePushModal()">Fermer</button>';
   var err = _PUSH.err ? '<div class="push-err">' + _PUSH.err + '</div>' : '';
-  var what = '<p class="push-p">Tu reçois un message sur ton téléphone quand <b>tu passes titulaire</b> parce que quelqu\'un s\'est désisté, '
-    + 'ou quand <b>tu repasses au banc</b>. Le groupe WhatsApp reste là pour tout le reste.</p>';
+  var what = '<p class="push-p">Tu reçois un message sur ton téléphone quand <b>la compo tombe</b>, quand <b>tu passes titulaire</b> '
+    + 'ou <b>repasses au banc</b>, le <b>vendredi à 9h</b> si tu n\'as pas répondu, et quand <b>il manque un joueur</b>. '
+    + 'Le groupe WhatsApp reste là pour tout le reste.</p>';
 
   if (_isIOS() && !_isStandalone()) {
     _iosInstallPrep(true);
@@ -6092,6 +6123,7 @@ function _renderPushModal() {
     h += what + '<p class="push-p">Les notifications sont réservées aux <b>liens perso</b> : il faut savoir à qui on parle. '
       + 'Ouvre le lien que tu as reçu sur WhatsApp, ou colle-le ici :</p>'
       + '<input id="push-paste" class="push-input" placeholder="https://…/five-lundi/?j=…" autocomplete="off">'
+      + (navigator.clipboard && navigator.clipboard.readText ? '<button class="push-link" onclick="pushPasteClipboard()">📋 Coller le lien copié depuis WhatsApp</button>' : '')
       + '<button class="push-main" onclick="pushPasteLink()">Relier ce téléphone</button>'
       + '<p class="push-p push-small">Pas de lien perso ? Demande-le à Gugu. Sans lui, tout le reste du site marche comme avant.</p>';
     box.innerHTML = h + err + close; return;
@@ -6133,7 +6165,7 @@ function _pushNudge() {
   } catch(e) { return; }
   var el = document.createElement('div');
   el.className = 'push-nudge';
-  el.innerHTML = '🔔 <b>Être prévenu si tu passes titulaire ?</b><br><small>Une notification quand quelqu\'un se désiste et que c\'est ton tour.</small>'
+  el.innerHTML = '🔔 <b>Être prévenu sur ton téléphone ?</b><br><small>La compo, ton tour quand quelqu\'un se désiste, et une place qui se libère.</small>'
     + '<div class="push-nudge-btns"><button class="later">Plus tard</button><button class="go">' + (ios ? 'Comment faire' : 'Activer') + '</button></div>';
   el.querySelector('.later').onclick = function() { el.remove(); };
   el.querySelector('.go').onclick = function() { el.remove(); openPushModal(); if (!ios) pushEnable(); };

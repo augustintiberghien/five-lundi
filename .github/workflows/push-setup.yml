@@ -3,7 +3,8 @@ name: Notifications push · mise en place
 # À lancer à la main (onglet Actions › « Notifications push · mise en place » › Run workflow).
 # Relançable sans risque.
 #
-#  1. Applique supabase/migrations/20261213_push.sql (API de gestion Supabase).
+#  1. Applique la migration choisie (par défaut la dernière des notifications push,
+#     via l'API de gestion Supabase). Ordre : 20261213_push.sql, puis 20261214_push_phase2.sql.
 #     Si l'étape échoue : coller le fichier dans l'éditeur SQL du tableau de bord.
 #  2. Crée la paire de clés VAPID et la dépose dans les secrets des Edge Functions,
 #     SEULEMENT si elle n'existe pas déjà : en changer rendrait caducs tous les
@@ -20,6 +21,10 @@ on:
         description: Appliquer la migration SQL
         type: boolean
         default: true
+      migration_file:
+        description: Fichier de migration à appliquer
+        type: string
+        default: supabase/migrations/20261214_push_phase2.sql
       regenerate_keys:
         description: Recréer les clés VAPID (désabonne tout le monde)
         type: boolean
@@ -41,15 +46,17 @@ jobs:
         if: ${{ inputs.apply_migration }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MIGRATION: ${{ inputs.migration_file }}
         run: |
-          jq -Rs '{query: .}' supabase/migrations/20261213_push.sql > body.json
+          case "$MIGRATION" in supabase/migrations/*.sql) ;; *) echo "::error::Fichier hors de supabase/migrations"; exit 1;; esac
+          jq -Rs '{query: .}' "$MIGRATION" > body.json
           code=$(curl -s -o out.json -w '%{http_code}' -X POST \
             "https://api.supabase.com/v1/projects/$REF/database/query" \
             -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' \
             --data @body.json)
           echo "HTTP $code"; head -c 600 out.json; echo
           if [ "${code:0:1}" != 2 ]; then
-            echo "::error::Migration refusée : coller supabase/migrations/20261213_push.sql dans l'éditeur SQL du tableau de bord."
+            echo "::error::Migration refusée : coller $MIGRATION dans l'éditeur SQL du tableau de bord."
             exit 1
           fi
 

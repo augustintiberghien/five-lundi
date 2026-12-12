@@ -1176,11 +1176,13 @@ navigateur. Cette fonction et l'ancienne migration ont été supprimées.
   guide d'installation sur iPhone hors appli, champ « colle ton lien » sans lien perso, bouton
   d'activation, cases par type, notification de test (`push_test`), désactivation.
 - **iPhone** : le push web n'existe que dans l'appli ajoutée à l'écran d'accueil (iOS 16.4+), qui **ne
-  partage pas le stockage de Safari**. Pour éviter de recoller le lien : tant que le guide d'installation
-  est ouvert, `_iosInstallPrep` remet `?j=<jeton>` dans l'adresse (sans l'ancre) et sert
-  `manifest-ios.json`, identique mais **sans `start_url`** — iOS prend alors l'adresse courante comme
-  adresse de départ, l'appli s'ouvre avec le jeton et reconnaît le joueur seule. Tout est remis en place
-  à la fermeture. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
+  partage pas le stockage de Safari**. Pour éviter de recoller le lien : sur iPhone dans Safari avec un
+  lien perso, un petit script de `<head>` sert **dès le chargement** `manifest-ios.json`, identique mais
+  **sans `start_url`** (iOS peut lire le manifest avant l'ouverture du guide ; la 1ʳᵉ version ne le
+  changeait qu'à l'ouverture et l'appli d'un premier essai s'est ouverte sans le lien). Tant que le guide
+  est ouvert, `_iosInstallPrep` remet `?j=<jeton>` dans l'adresse (sans l'ancre) : iOS prend l'adresse
+  courante comme adresse de départ, l'appli s'ouvre avec le jeton et reconnaît le joueur seule.
+  L'adresse est rétablie à la fermeture. Dans l'appli, bouton « 📋 Coller le lien copié » en secours. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
   reste le filet. ⚠️ Garder `manifest-ios.json` aligné sur `manifest.json` (nom, icônes, couleurs).
 - Proposition une fois après sa propre inscription (`_pushNudge`, puis pas avant 30 jours).
 - **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
@@ -1214,13 +1216,28 @@ republication identique sans doublon, 410 → abonnement supprimé, retour d'abs
 → `stale`, type coupé → `muted`, créneau passé, heures calmes). Puis dans Chromium : cloche, fenêtre,
 abonnement (`pushManager` simulé), service worker réel avec un push livré par CDP, guide iPhone.
 
-### Phases 2 et 3 : validées par l'utilisateur le 12 décembre 2026, pas encore construites
+### Phase 2 (12 décembre 2026) — `20261214_push_phase2.sql`
+- **`compo`** : trigger AFTER INSERT sur `slot_sessions` (première compo d'un créneau) → chaque inscrit
+  disponible abonné : « Tu es titulaire, dans le cinq blanc ⚪ » ou « Tu es sur le banc ». Ensuite, seuls
+  les changements de **son** statut sont notifiés (`sub_in` / `to_bench`) : un rééquilibrage qui change
+  les couleurs ne dit rien.
+- **`manque`** : triggers sur `presences` (passage absent) et `registrations` (désinscription). Si un
+  créneau **qui avait sa compo** tombe sous 10 disponibles → abonnés non inscrits, **une seule fois par
+  créneau** (`ref` vide). Pas de message pour un créneau encore en formation, ni après 21h30 le jour J.
+- **`relance`** : `push_friday_nudge()`, pg_cron `0 7,8 * * 5` (UTC ; n'agit qu'à 9h Paris, été comme
+  hiver) → titulaires des créneaux des 6 jours à venir sans **aucune** réponse sur la feuille (un ❓
+  compte comme une réponse). `push_friday_nudge(true)` force un passage (test).
+- Revérification de tous les types dans `_push_still_valid` (appelée par `push_claim`).
+- Site : 5 cases dans la fenêtre 🔔 ; sous le bouton WhatsApp « Relancer », « 🔔 Jack reçoit aussi la
+  relance automatique du vendredi 9h » (`_pushNudgeNote`). Le bouton reste.
+- Migration via `push-setup.yml` (champ `migration_file`, par défaut la phase 2).
+- Testé en local : première compo (couleur, banc), manque déclenché une seule fois et `stale` si le
+  destinataire s'inscrit entre-temps, relance (❓ exclu, pas de doublon, rien hors vendredi 9h).
+
+### Phase 3 : validée par l'utilisateur le 12 décembre 2026, pas encore construite
 Toutes passent par `push_outbox` (nouveau `kind`, à ajouter aussi à `_PUSH_KINDS` pour être réglable)
 et, pour celles qui dépendent de l'heure, par une tâche pg_cron qui remplit la file.
-1. ✅ fait (remplaçant promu / repasse au banc).
-2. **Relance des sans-réponse le vendredi à 9h** (pas la veille) : titulaires sans statut sur la feuille.
-3. **« Il manque un joueur »** aux abonnés non inscrits, **une seule fois** par créneau.
-4. **Compo publiée** (10ᵉ inscrit : titulaire ou banc), puis seulement si **son** statut change.
+(1 à 4 faits : remplacements, relance du vendredi, il manque un joueur, compo publiée.)
 5. **Alertes admin** : lock pas fait à 21h45, score pas saisi à 23h30.
 6. **Vote MVP** : ouverture à 22h30 aux dix, rappel le lendemain midi à ceux qui n'ont pas voté.
 7. **Une seule notif « homme du match + article »**, déclenchée à la publication de l'article (manuelle) ;
