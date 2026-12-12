@@ -212,6 +212,49 @@ BEGIN
   RETURN n;
 END $$;
 
+-- ── recompo : la compo republiée à la main (republish_compo.py, flip_slot_colors.py) ──
+-- Le site ne republie que quand les dix titulaires changent (roster_key). Une mise à jour
+-- qui garde le même roster_key mais change les équipes est donc un geste manuel : on
+-- prévient les titulaires disponibles de leur couleur. ref = empreinte de la compo, et
+-- la revérification n'envoie que la dernière (deux retouches de suite = un seul message).
+CREATE OR REPLACE FUNCTION _compo_sig(p JSONB) RETURNS TEXT
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT md5(coalesce(string_agg(x->>'name', ',' ORDER BY x->>'name'), ''))
+  FROM jsonb_array_elements(coalesce(p, '[]'::jsonb)) x WHERE (x->>'teamA')::boolean
+$$;
+CREATE OR REPLACE FUNCTION _team_of(p JSONB, n TEXT) RETURNS BOOLEAN
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT (x->>'teamA')::boolean FROM jsonb_array_elements(coalesce(p, '[]'::jsonb)) x
+  WHERE x->>'name' = n LIMIT 1
+$$;
+
+CREATE OR REPLACE FUNCTION _push_on_recompo() RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE sig TEXT := _compo_sig(NEW.players); lbl TEXT := _slot_label(NEW.slot_id);
+BEGIN
+  IF NEW.roster_key IS DISTINCT FROM OLD.roster_key OR sig = _compo_sig(OLD.players)
+     OR NOT _slot_upcoming(NEW.slot_id) THEN RETURN NEW; END IF;
+  INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency, send_after)
+  SELECT 'recompo', NEW.slot_id, x, sig,
+         'La compo de ' || lbl || ' a changé',
+         CASE WHEN _team_of(NEW.players, x) IS DISTINCT FROM _team_of(OLD.players, x)
+           THEN 'Vérifie ta couleur : tu passes dans le cinq '
+                || CASE WHEN _team_of(NEW.players, x) THEN 'blanc ⚪.' ELSE 'bleu 🔵.' END
+           ELSE 'Tu restes dans le cinq '
+                || CASE WHEN _team_of(NEW.players, x) THEN 'blanc ⚪' ELSE 'bleu 🔵' END
+                || ', mais les équipes ont bougé : jette un œil.' END,
+         './#' || NEW.slot_id, 'normal', _push_when(interval '2 minutes', NEW.slot_id)
+  FROM unnest(string_to_array(NEW.roster_key, ',')) x
+  WHERE _slot_available(NEW.slot_id, x)
+    AND EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.name = x)
+  ON CONFLICT DO NOTHING;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS push_recompo ON slot_sessions;
+CREATE TRIGGER push_recompo AFTER UPDATE ON slot_sessions
+  FOR EACH ROW EXECUTE FUNCTION _push_on_recompo();
+REVOKE ALL ON FUNCTION _push_on_recompo() FROM PUBLIC, anon, authenticated;
+
 -- ── Revérification à l'envoi ────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION _push_still_valid(r push_outbox) RETURNS BOOLEAN
 LANGUAGE sql STABLE AS $$
@@ -232,6 +275,8 @@ LANGUAGE sql STABLE AS $$
                          AND _paris_now()::time < time '22:30'
     WHEN 'vote'     THEN (SELECT count(*) FROM votes WHERE session_id = r.slot_id) < 10
                          AND NOT EXISTS (SELECT 1 FROM votes w WHERE w.session_id = r.slot_id AND w.voter = r.name)
+    WHEN 'recompo'  THEN _slot_upcoming(r.slot_id) AND _roster_has(r.slot_id, r.name)
+                         AND r.ref = (SELECT _compo_sig(ss.players) FROM slot_sessions ss WHERE ss.slot_id = r.slot_id)
     ELSE true END
 $$;
 

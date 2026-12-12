@@ -5894,6 +5894,7 @@ var _PUSH_KINDS = [
   {keys: ['compo'],    label: 'La compo est tombée', desc: 'Au 10ᵉ inscrit : titulaire (et ta couleur) ou banc.'},
   {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Tu es titulaire et tu n\'as pas encore répondu.'},
   {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, à tout le groupe.'},
+  {keys: ['recompo'],  label: 'Compo modifiée', desc: 'Quand la compo est retouchée à la main : vérifie ta couleur.'},
   {keys: ['echauffe'], label: 'Échauffement', desc: 'Titulaire : « tu joues dans 1h », à 20h30.'},
   {keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'Ouverture à 22h30, rappel le lendemain midi si tu n\'as pas voté.'},
   {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article du match est publié.'},
@@ -5956,8 +5957,12 @@ function _pushSubscribe(welcome) {
       return sub || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: _b64uToBytes(key)});
     });
   }).then(function(sub) {
-    try { localStorage.setItem('push_on', '1'); } catch(e) {}
-    return _pushSave(sub, welcome);
+    /* push_on seulement une fois la base au courant : posé avant, un échec d'enregistrement
+       laissait la cloche « activée » alors que rien n'arriverait. */
+    return _pushSave(sub, welcome).then(function(st) {
+      try { localStorage.setItem('push_on', '1'); } catch(e) {}
+      return st;
+    });
   });
 }
 /* Toujours appelée depuis un clic : iOS refuse la demande d'autorisation sinon. */
@@ -6014,7 +6019,10 @@ function _pushResync() {
     if (sub) return _pushSave(sub, false);
     var was = false; try { was = !!localStorage.getItem('push_on'); } catch(e) {}
     if (was) return _pushSubscribe(false);
-  }).catch(function(e) { console.warn('pushResync', e); }).then(_renderPushBell);
+  }).catch(function(e) {
+    console.warn('pushResync', e);
+    try { localStorage.removeItem('push_on'); } catch(err) {}
+  }).then(_renderPushBell);
 }
 function _pushLoadReach() {
   ['sub_in', 'to_bench', 'relance'].forEach(function(k) {
@@ -6061,7 +6069,9 @@ function _renderPushBell() {
   var on = _pushIsOn();
   b.classList.toggle('on', on);
   var denied = _pushSupported() && Notification.permission === 'denied';
-  b.classList.toggle('invite', !on && !!_myLinked() && !denied);
+  /* Pas encore activé → la cloche appelle, avec ou sans lien perso (sans lien, la fenêtre
+     propose de le coller : c'est le cas de l'appli iPhone fraîchement installée). */
+  b.classList.toggle('invite', !on && !denied && (_pushSupported() || _isIOS()));
   b.title = on ? 'Notifications activées' : 'Activer les notifications';
 }
 function openPushModal() {
