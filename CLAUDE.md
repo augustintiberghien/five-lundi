@@ -1243,7 +1243,10 @@ navigateur. Cette fonction et l'ancienne migration ont été supprimées.
   changeait qu'à l'ouverture et l'appli d'un premier essai s'est ouverte sans le lien). Tant que le guide
   est ouvert, `_iosInstallPrep` remet `?j=<jeton>` dans l'adresse (sans l'ancre) : iOS prend l'adresse
   courante comme adresse de départ, l'appli s'ouvre avec le jeton et reconnaît le joueur seule.
-  L'adresse est rétablie à la fermeture. Dans l'appli, bouton « 📋 Coller le lien copié » en secours. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
+  L'adresse est rétablie à la fermeture. **Hors de Safari** (Chrome, Firefox, Edge sur iPhone, navigateurs intégrés à
+  Gmail, Instagram… : `_isIOSSafari()` faux), la fenêtre 🔔 ne montre pas ce guide, qui n'y marcherait pas : elle
+  dit d'ouvrir le lien dans Safari, avec « 📋 Copier mon lien perso » (`_copyMyLink`), et le message d'accueil
+  du lien renvoie vers 🔔. Consigne à répéter dans le message d'envoi des liens : « sur iPhone, ouvre-le dans Safari ». Dans l'appli, bouton « 📋 Coller le lien copié » en secours. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
   reste le filet. ⚠️ Garder `manifest-ios.json` aligné sur `manifest.json` (nom, icônes, couleurs).
 - Proposition une fois après sa propre inscription (`_pushNudge`, puis pas avant 30 jours).
 - **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
