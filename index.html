@@ -38,6 +38,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   color:#FFE49B;letter-spacing:.1em;text-transform:uppercase;line-height:1}
 /* Marque compacte (décembre 2026) : une seule ligne fine sous le titre, plus de cartouche noir. */
 .push-bell{position:relative;margin-left:.55em;background:none;border:1px solid rgba(255,228,155,.35);border-radius:999px;padding:0 .42em;font-size:.7rem;line-height:1.35;cursor:pointer;vertical-align:1px;letter-spacing:0}
+/* Zone de toucher de ~44 px autour d'une pastille de 25×17 : même aspect, plus de tapes ratées. */
+.push-bell::before{content:'';position:absolute;inset:-14px -10px}
 .push-bell.on{border-color:rgba(74,222,128,.45)}
 /* Lien perso pas encore abonné : pastille qui pulse, pour donner envie de toucher. */
 .push-bell.invite{border-color:#FFE49B;background:rgba(255,228,155,.12)}
@@ -54,9 +56,12 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .push-main{display:block;width:100%;margin:.8rem 0 .3rem;padding:.7rem;border:none;border-radius:10px;background:#4ade80;color:#06210f;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.06em;cursor:pointer}
 .push-main:disabled{opacity:.5}
 .push-link{display:block;margin:.4rem auto 0;background:none;border:none;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.72rem;text-decoration:underline;cursor:pointer}
-.push-kind{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid rgba(255,255,255,.08);font-family:'Saira',sans-serif;font-size:.8rem;color:#fff;cursor:pointer}
+.push-kind{display:flex;gap:.6rem;align-items:flex-start;padding:.38rem 0;border-top:1px solid rgba(255,255,255,.08);font-family:'Saira',sans-serif;font-size:.8rem;color:#fff;cursor:pointer}
 .push-kind input{margin-top:.2rem;accent-color:#4ade80;width:1.05rem;height:1.05rem;flex-shrink:0}
-.push-kind small{display:block;color:rgba(255,255,255,.5);font-size:.7rem}
+.push-kind small{display:block;color:rgba(255,255,255,.5);font-size:.66rem;line-height:1.3}
+.push-grp{font-family:'Saira Condensed',sans-serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,228,155,.6);margin:.7rem 0 .1rem}
+.cf-box.push-box{position:relative}
+.push-x{position:sticky;top:-1.5rem;float:right;margin:-1rem -.6rem 0 0;width:36px;height:36px;border:none;border-radius:50%;background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-size:.9rem;cursor:pointer;z-index:1}
 .push-input{width:100%;box-sizing:border-box;padding:.55rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#0c1712;color:#fff;font-size:.8rem}
 .push-ok{color:#86efac;font-family:'Saira Condensed',sans-serif;font-weight:700;letter-spacing:.06em;text-align:center;margin:.4rem 0}
 .push-err{color:#fca5a5;font-family:'Saira',sans-serif;font-size:.75rem;margin-top:.4rem}
@@ -532,7 +537,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   font-size: .58rem;
   letter-spacing: .2em;
   text-transform: uppercase;
-  color: rgba(255,255,255,.3);
+  color: rgba(255,255,255,.5);
   margin-bottom: 8px;
   display: flex;
   align-items: center;
@@ -572,7 +577,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 }
 .cd-unit small {
   font-size: 8px;
-  color: rgba(255,255,255,.3);
+  color: rgba(255,255,255,.55);   /* .3 donnait ~2,6:1 de contraste en 9 px */
   text-transform: uppercase;
   letter-spacing: .14em;
   margin-top: 2px;
@@ -4325,8 +4330,10 @@ function _refreshWhoami() {
   if (!_myToken()) return Promise.resolve();
   return sbRpc('player_whoami').then(function(me) {
     if (!me || !me.name) {
+      var was = _myLinked();
       try { localStorage.removeItem('player_token'); localStorage.removeItem('player_linked'); } catch(e) {}
       _IS_ADMIN = false;
+      if (was) _linkToast('⚠️ Ton lien perso n\'est plus valable sur ce téléphone.<br><small>Demande-en un nouveau à Gugu.</small>');
       if (typeof _pushForget === 'function') _pushForget();
     } else {
       var was = _IS_ADMIN;
@@ -4351,6 +4358,15 @@ var _protectedReady = sbRpc('protected_players').then(function(list) {
    champ « colle ton lien » de la fenêtre 🔔 : sur iPhone, l'appli ajoutée à l'écran
    d'accueil a son propre stockage, séparé de Safari, et ne connaît pas encore le lien. */
 function _activateToken(tok) {
+  /* Téléphone déjà relié à un autre lien (l'admin qui ouvre par erreur le lien qu'il
+     allait transférer) : on demande avant de basculer — sinon il deviendrait ce joueur
+     en silence et perdrait son propre lien. */
+  var cur = _myToken(), curName = _myLinked();
+  if (cur && cur !== tok && curName
+      && !confirm('Ce téléphone est relié à ' + curName + '.\n\nCe lien perso est celui d\'un autre joueur : '
+                  + 'l\'ouvrir reliera ce téléphone à lui, et ' + curName + ' devra rouvrir son propre lien.\n\nContinuer ?')) {
+    return Promise.resolve(null);
+  }
   return sbRpc('player_activate', {p_token: tok}).then(function(name) {
     if (typeof name !== 'string' || !name) {
       _linkToast('⚠️ Ce lien perso n\'est plus valable.<br><small>Demande-en un nouveau.</small>');
@@ -4366,7 +4382,7 @@ function _activateToken(tok) {
     _renderLinkBadge();
     _refreshWhoami();
     if (prev !== name) {
-      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place. Touche 🔔 en haut pour être prévenu si tu passes titulaire.</small>');
+      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place. Touche 🔔 en haut pour recevoir la compo, les remplacements et le vote sur ton téléphone.</small>');
     }
     if (typeof _pushResync === 'function') _pushResync();
     if (window._cur && typeof renderSession === 'function') renderSession(window._cur);
@@ -5889,17 +5905,17 @@ var _PUSH = { reach: {sub_in: {}, to_bench: {}, relance: {}}, settings: null, bu
 /* Les types qu'on peut couper. Phase 1 : les remplacements. Chaque type ajouté côté
    base (push_outbox.kind) doit être ajouté ici pour être réglable. */
 var _PUSH_KINDS = [
-  {keys: ['sub_in'],   label: 'Tu passes titulaire', desc: 'Un titulaire se désiste et c\'est toi qui entres.'},
+  {g: 'La semaine du match', keys: ['compo'], label: 'La compo est tombée', desc: 'Titulaire (avec ta couleur) ou banc, dès le 10ᵉ inscrit.'},
+  {keys: ['sub_in'],   label: 'Tu passes titulaire', desc: 'Quelqu\'un se désiste et c\'est toi qui entres.'},
   {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'},
-  {keys: ['compo'],    label: 'La compo est tombée', desc: 'Au 10ᵉ inscrit : titulaire (et ta couleur) ou banc.'},
-  {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Tu es titulaire et tu n\'as pas encore répondu.'},
+  {keys: ['recompo'],  label: 'Compo modifiée', desc: 'Retouchée à la main : vérifie ta couleur.'},
+  {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Titulaire sans réponse sur la feuille de match.'},
   {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, à tout le groupe.'},
-  {keys: ['recompo'],  label: 'Compo modifiée', desc: 'Quand la compo est retouchée à la main : vérifie ta couleur.'},
-  {keys: ['echauffe'], label: 'Échauffement', desc: 'Titulaire : « tu joues dans 1h », à 20h30.'},
-  {keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'Ouverture à 22h30, rappel le lendemain midi si tu n\'as pas voté.'},
-  {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article du match est publié.'},
-  {keys: ['slots'],    label: 'Nouveaux créneaux', desc: 'Quand les inscriptions d\'un lundi ouvrent.'},
-  {keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score pas rentré à 23h30.'}
+  {keys: ['echauffe'], label: 'Échauffement', desc: '20h30 : « tu joues dans 1h ».'},
+  {g: 'Après le match', keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'À l\'ouverture, puis rappel le lendemain midi.'},
+  {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article est publié.'},
+  {g: 'Inscriptions', keys: ['slots'], label: 'Nouveaux créneaux', desc: 'Quand les inscriptions d\'un lundi ouvrent.'},
+  {g: 'Admin', keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score absent à 23h30.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -6015,14 +6031,21 @@ function _pushForget() {
    en silence si le navigateur a perdu l'abonnement (autorisation déjà donnée). */
 function _pushResync() {
   if (!_myLinked() || !_pushSupported() || Notification.permission !== 'granted') { _renderPushBell(); return; }
+  /* L'abonnement du navigateur fait foi : s'il existe, la cloche est verte même si la base
+     ne répond pas à cet instant (réseau coupé) — la prochaine visite le redira. S'il
+     n'existe plus et que la réinscription échoue, ce téléphone n'est réellement plus
+     abonné : la cloche repasse en « à activer ». */
   _pushCurrentSub().then(function(sub) {
-    if (sub) return _pushSave(sub, false);
     var was = false; try { was = !!localStorage.getItem('push_on'); } catch(e) {}
-    if (was) return _pushSubscribe(false);
-  }).catch(function(e) {
-    console.warn('pushResync', e);
-    try { localStorage.removeItem('push_on'); } catch(err) {}
-  }).then(_renderPushBell);
+    if (sub) {
+      if (was) return _pushSave(sub, false).catch(function(e) { console.warn('pushResync', e); });
+      return;   /* abonné ailleurs que par ce bouton (ancien essai) : pas d'activation en douce */
+    }
+    if (was) return _pushSubscribe(false).catch(function(e) {
+      console.warn('pushResync', e);
+      try { localStorage.removeItem('push_on'); } catch(err) {}
+    });
+  }).catch(function(e) { console.warn('pushResync', e); }).then(_renderPushBell);
 }
 function _pushLoadReach() {
   ['sub_in', 'to_bench', 'relance'].forEach(function(k) {
@@ -6080,6 +6103,10 @@ function openPushModal() {
   _renderPushModal();
   if (_pushIsOn() && !_PUSH.settings) sbRpc('push_my_settings').then(function(st) { _PUSH.settings = st; _renderPushModal(); }).catch(function() {});
 }
+document.addEventListener('keydown', function(e) {
+  var o = document.getElementById('push-overlay');
+  if (e.key === 'Escape' && o && o.style.display !== 'none') closePushModal();
+});
 function closePushModal() { document.getElementById('push-overlay').style.display = 'none'; _iosInstallPrep(false); }
 /* iPhone : l'appli ajoutée à l'écran d'accueil a son propre stockage, elle ne connaît
    pas le lien perso ouvert dans Safari. Pendant que le guide d'installation est ouvert,
@@ -6115,7 +6142,7 @@ function pushPasteLink() {
 function _renderPushModal() {
   var box = document.getElementById('push-box');
   if (!box || document.getElementById('push-overlay').style.display === 'none') return;
-  var me = _myLinked(), h = '<div class="cf-title">🔔 Notifications</div>';
+  var me = _myLinked(), h = '<button class="push-x" onclick="closePushModal()" aria-label="Fermer">✕</button><div class="cf-title">🔔 Notifications</div>';
   var close = '<button class="push-link" onclick="closePushModal()">Fermer</button>';
   var err = _PUSH.err ? '<div class="push-err">' + _PUSH.err + '</div>' : '';
   var what = '<p class="push-p">Le five sur ton téléphone : <b>la compo</b>, <b>ton tour</b> quand quelqu\'un se désiste, '
@@ -6163,6 +6190,7 @@ function _renderPushModal() {
   _PUSH_KINDS.forEach(function(k, i) {
     if (k.admin && !_IS_ADMIN) return;
     var on = k.keys.every(function(x) { return muted.indexOf(x) === -1; });
+    if (k.g) h += '<div class="push-grp">' + k.g + '</div>';
     h += '<label class="push-kind"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="pushToggleKind(' + i + ',this.checked)">'
       + '<span>' + k.label + '<small>' + k.desc + '</small></span></label>';
   });
@@ -10175,7 +10203,8 @@ function updateCountdown() {
     var deck=shuffle(fresh).slice(0,MAX);
     function rich(el,s){if(typeof _frTypo==='function')s=_frTypo(s);s.split('*').forEach(function(part,k){if(!part)return;el.appendChild(k%2?h('',part,'b'):document.createTextNode(part));});}
     function fire(){
-      if(shown>=deck.length||document.hidden){return later();}
+      /* Une vraie bulle (accueil du lien perso, « être prévenu ? ») occupe déjà le bas de l'écran : on repasse plus tard. */
+      if(shown>=deck.length||document.hidden||document.querySelector('.link-toast,.push-nudge')){return later();}
       var idx=deck[shown], n=NOTIFS[idx];
       var t=document.createElement('div'); t.className='fa-toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
       var txt=h('fa-toast-t'); txt.appendChild(h('',n[0],'b')); txt.appendChild(document.createTextNode(' ')); rich(txt,n[1]);
