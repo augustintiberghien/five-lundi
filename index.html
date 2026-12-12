@@ -6037,7 +6037,28 @@ function openPushModal() {
   _renderPushModal();
   if (_pushIsOn() && !_PUSH.settings) sbRpc('push_my_settings').then(function(st) { _PUSH.settings = st; _renderPushModal(); }).catch(function() {});
 }
-function closePushModal() { document.getElementById('push-overlay').style.display = 'none'; }
+function closePushModal() { document.getElementById('push-overlay').style.display = 'none'; _iosInstallPrep(false); }
+/* iPhone : l'appli ajoutée à l'écran d'accueil a son propre stockage, elle ne connaît
+   pas le lien perso ouvert dans Safari. Pendant que le guide d'installation est ouvert,
+   on remet le jeton dans l'adresse et on sert un manifest SANS start_url : iOS prend
+   alors l'adresse courante comme adresse de départ de l'appli, qui s'ouvre avec ?j=…
+   et reconnaît le joueur toute seule (_activateLinkFromUrl, qui retire le jeton aussitôt).
+   Tout est remis en place à la fermeture du guide. Le champ « colle ton lien » de
+   l'appli reste le filet si iOS ne joue pas le jeu. */
+function _iosInstallPrep(on) {
+  var link = document.querySelector('link[rel="manifest"]'), tok = _myToken();
+  try {
+    if (on && tok) {
+      /* Sans l'ancre : l'appli s'ouvrirait toujours sur ce lundi-là. */
+      if (!/[?&]j=/.test(location.search)) _iosInstallPrep.hash = location.hash;
+      history.replaceState(null, '', location.pathname + '?j=' + tok);
+      if (link) link.href = 'manifest-ios.json';
+    } else if (/[?&]j=/.test(location.search)) {
+      history.replaceState(null, '', location.pathname + (_iosInstallPrep.hash || ''));
+      if (link) link.href = 'manifest.json';
+    }
+  } catch(e) {}
+}
 function pushPasteLink() {
   var inp = document.getElementById('push-paste'), tok = _tokenFromText(inp && inp.value);
   if (!tok) { _PUSH.err = 'Ce n\'est pas un lien perso. Il ressemble à …/five-lundi/?j=…'; _renderPushModal(); return; }
@@ -6053,10 +6074,14 @@ function _renderPushModal() {
     + 'ou quand <b>tu repasses au banc</b>. Le groupe WhatsApp reste là pour tout le reste.</p>';
 
   if (_isIOS() && !_isStandalone()) {
+    _iosInstallPrep(true);
     h += what + '<p class="push-p">Sur iPhone, il faut d\'abord <b>installer le site comme une appli</b> (iOS 16.4 ou plus récent), depuis Safari :</p>'
       + '<ol class="push-steps"><li>Touche <b>Partager</b> en bas de l\'écran (le carré avec une flèche vers le haut)</li>'
       + '<li>Choisis <b>Sur l\'écran d\'accueil</b>, puis <b>Ajouter</b></li>'
-      + '<li>Ouvre <b>Vestiaire</b> depuis l\'icône, touche 🔔 et <b>colle ton lien perso</b> : l\'appli ne partage pas la mémoire de Safari</li></ol>';
+      + (me ? '<li>Ouvre <b>Vestiaire</b> depuis l\'icône : l\'appli te reconnaît, touche 🔔 puis <b>Activer</b></li></ol>'
+              + '<p class="push-p push-small">Ajoute l\'appli pendant que cette fenêtre est ouverte : c\'est elle qui y glisse ton lien perso. '
+              + 'Si l\'appli ne te reconnaît pas quand même, touche 🔔 et colle ton lien.</p>'
+            : '<li>Ouvre <b>Vestiaire</b> depuis l\'icône, touche 🔔 et <b>colle ton lien perso</b> : l\'appli ne partage pas la mémoire de Safari</li></ol>');
     box.innerHTML = h + close; return;
   }
   if (!_pushSupported()) {

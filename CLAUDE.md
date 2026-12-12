@@ -1176,8 +1176,12 @@ navigateur. Cette fonction et l'ancienne migration ont été supprimées.
   guide d'installation sur iPhone hors appli, champ « colle ton lien » sans lien perso, bouton
   d'activation, cases par type, notification de test (`push_test`), désactivation.
 - **iPhone** : le push web n'existe que dans l'appli ajoutée à l'écran d'accueil (iOS 16.4+), qui **ne
-  partage pas le stockage de Safari** : le lien perso doit y être recollé (`_activateToken`, partagé avec
-  l'ouverture du lien).
+  partage pas le stockage de Safari**. Pour éviter de recoller le lien : tant que le guide d'installation
+  est ouvert, `_iosInstallPrep` remet `?j=<jeton>` dans l'adresse (sans l'ancre) et sert
+  `manifest-ios.json`, identique mais **sans `start_url`** — iOS prend alors l'adresse courante comme
+  adresse de départ, l'appli s'ouvre avec le jeton et reconnaît le joueur seule. Tout est remis en place
+  à la fermeture. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
+  reste le filet. ⚠️ Garder `manifest-ios.json` aligné sur `manifest.json` (nom, icônes, couleurs).
 - Proposition une fois après sa propre inscription (`_pushNudge`, puis pas avant 30 jours).
 - **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
   fenêtres de confirmation ajoutent seulement « 🔔 Jack sera aussi prévenu par notification »
