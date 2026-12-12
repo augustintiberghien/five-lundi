@@ -1251,6 +1251,12 @@ abonnement (`pushManager` simulé), service worker réel avec un push livré par
     (lendemain midi, à ceux qui n'ont pas voté, si < 10 votes).
   - **`admin_lock`** (21h45, créneau du jour encore ouvert sans session) et **`admin_score`** (23h30, session
     du jour sans score) → admins seulement (`player_tokens.is_admin`). Cases visibles seulement pour un admin.
+- **`recompo`** : une mise à jour de `slot_sessions` qui **garde le même `roster_key`** mais change les
+  équipes ne peut venir que d'un geste manuel (`republish_compo.py`, `flip_slot_colors.py`) — le site ne
+  republie que quand les dix titulaires changent. Trigger `push_recompo` → titulaires disponibles :
+  « Vérifie ta couleur : tu passes dans le cinq bleu 🔵 » (ou « tu restes… mais les équipes ont bougé »).
+  `ref` = empreinte de la compo (`_compo_sig`) : deux retouches en 2 min n'envoient que la dernière.
+  Un simple changement de positions n'envoie rien.
 - **`echauffe`** : `push_tick()` (pg_cron `push-tick`, toutes les 5 min) envoie à 20h30 « Commence à
   t'échauffer, tu joues dans 1h » aux titulaires disponibles de la compo `slot_sessions` du jour.
 - Dédoublonnage : contrainte `push_outbox_dedup` `UNIQUE NULLS NOT DISTINCT` (les types sans créneau ont
