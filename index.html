@@ -5893,7 +5893,12 @@ var _PUSH_KINDS = [
   {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'},
   {keys: ['compo'],    label: 'La compo est tombée', desc: 'Au 10ᵉ inscrit : titulaire (et ta couleur) ou banc.'},
   {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Tu es titulaire et tu n\'as pas encore répondu.'},
-  {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, si tu n\'es pas inscrit.'}
+  {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, à tout le groupe.'},
+  {keys: ['echauffe'], label: 'Échauffement', desc: 'Titulaire : « tu joues dans 1h », à 20h30.'},
+  {keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'Ouverture à 22h30, rappel le lendemain midi si tu n\'as pas voté.'},
+  {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article du match est publié.'},
+  {keys: ['slots'],    label: 'Nouveaux créneaux', desc: 'Quand les inscriptions d\'un lundi ouvrent.'},
+  {keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score pas rentré à 23h30.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
@@ -6103,9 +6108,9 @@ function _renderPushModal() {
   var me = _myLinked(), h = '<div class="cf-title">🔔 Notifications</div>';
   var close = '<button class="push-link" onclick="closePushModal()">Fermer</button>';
   var err = _PUSH.err ? '<div class="push-err">' + _PUSH.err + '</div>' : '';
-  var what = '<p class="push-p">Tu reçois un message sur ton téléphone quand <b>la compo tombe</b>, quand <b>tu passes titulaire</b> '
-    + 'ou <b>repasses au banc</b>, le <b>vendredi à 9h</b> si tu n\'as pas répondu, et quand <b>il manque un joueur</b>. '
-    + 'Le groupe WhatsApp reste là pour tout le reste.</p>';
+  var what = '<p class="push-p">Le five sur ton téléphone : <b>la compo</b>, <b>ton tour</b> quand quelqu\'un se désiste, '
+    + '<b>il manque un joueur</b>, l\'<b>échauffement</b>, le <b>vote</b>, l\'<b>article</b> et les <b>nouveaux créneaux</b>. '
+    + 'Chaque type se coupe. Le groupe WhatsApp reste là pour tout le reste.</p>';
 
   if (_isIOS() && !_isStandalone()) {
     _iosInstallPrep(true);
@@ -6146,6 +6151,7 @@ function _renderPushModal() {
   var st = _PUSH.settings || {}, muted = st.muted || [];
   h += '<div class="push-ok">✅ Activées pour ' + me + (st.devices > 1 ? ' · ' + st.devices + ' appareils' : '') + '</div>';
   _PUSH_KINDS.forEach(function(k, i) {
+    if (k.admin && !_IS_ADMIN) return;
     var on = k.keys.every(function(x) { return muted.indexOf(x) === -1; });
     h += '<label class="push-kind"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="pushToggleKind(' + i + ',this.checked)">'
       + '<span>' + k.label + '<small>' + k.desc + '</small></span></label>';
@@ -6168,7 +6174,7 @@ function _pushNudge() {
   } catch(e) { return; }
   var el = document.createElement('div');
   el.className = 'push-nudge';
-  el.innerHTML = '🔔 <b>Être prévenu sur ton téléphone ?</b><br><small>La compo, ton tour quand quelqu\'un se désiste, et une place qui se libère.</small>'
+  el.innerHTML = '🔔 <b>Être prévenu sur ton téléphone ?</b><br><small>La compo, ton tour quand quelqu\'un se désiste, l\'échauffement, le vote et l\'article.</small>'
     + '<div class="push-nudge-btns"><button class="later">Plus tard</button><button class="go">' + (ios ? 'Comment faire' : 'Activer') + '</button></div>';
   el.querySelector('.later').onclick = function() { el.remove(); };
   el.querySelector('.go').onclick = function() { el.remove(); openPushModal(); if (!ios) pushEnable(); };

@@ -4,7 +4,7 @@ name: Notifications push · mise en place
 # Relançable sans risque.
 #
 #  1. Applique la migration choisie (par défaut la dernière des notifications push,
-#     via l'API de gestion Supabase). Ordre : 20261213_push.sql, puis 20261214_push_phase2.sql.
+#     via l'API de gestion Supabase). Ordre : 20261213_push.sql, puis 20261214_push_phase2.sql, puis 20261215_push_phase3.sql.
 #     Si l'étape échoue : coller le fichier dans l'éditeur SQL du tableau de bord.
 #  2. Crée la paire de clés VAPID et la dépose dans les secrets des Edge Functions,
 #     SEULEMENT si elle n'existe pas déjà : en changer rendrait caducs tous les
@@ -24,7 +24,7 @@ on:
       migration_file:
         description: Fichier de migration à appliquer
         type: string
-        default: supabase/migrations/20261214_push_phase2.sql
+        default: supabase/migrations/20261215_push_phase3.sql
       regenerate_keys:
         description: Recréer les clés VAPID (désabonne tout le monde)
         type: boolean

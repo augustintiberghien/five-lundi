@@ -1234,19 +1234,31 @@ abonnement (`pushManager` simulé), service worker réel avec un push livré par
 - Testé en local : première compo (couleur, banc), manque déclenché une seule fois et `stale` si le
   destinataire s'inscrit entre-temps, relance (❓ exclu, pas de doublon, rien hors vendredi 9h).
 
-### Phase 3 : validée par l'utilisateur le 12 décembre 2026, pas encore construite
-Toutes passent par `push_outbox` (nouveau `kind`, à ajouter aussi à `_PUSH_KINDS` pour être réglable)
-et, pour celles qui dépendent de l'heure, par une tâche pg_cron qui remplit la file.
-(1 à 4 faits : remplacements, relance du vendredi, il manque un joueur, compo publiée.)
-5. **Alertes admin** : lock pas fait à 21h45, score pas saisi à 23h30.
-6. **Vote MVP** : ouverture à 22h30 aux dix, rappel le lendemain midi à ceux qui n'ont pas voté.
-7. **Une seule notif « homme du match + article »**, déclenchée à la publication de l'article (manuelle) ;
-   **nouveau(x) créneau(x) ouvert(s)** : une notif, envoyée **10 min après** l'ouverture (l'utilisateur
-   prévient ses amis à la main d'abord).
-8. **1 h avant le match** (20h30) aux 10 titulaires : « Commence à t'échauffer, tu joues dans 1h ».
-⚠️ 5, 7 et 8 dépendent d'`index.html` (lock = entrée `SESSIONS`, articles, créneaux) que la base ne voit
-pas : il faudra que le commit (lock, article, ouverture) écrive aussi en base, ou que la fonction lise le
-fichier publié.
+### Phase 3 (12 décembre 2026) — `20261215_push_phase3.sql` + Edge Function `push-watch`
+- **`manque` va désormais à tout le monde** (inscrits et non inscrits, sur demande de l'utilisateur), toujours
+  une seule fois par créneau : « Désistement de dernière minute : si tu es dispo, ou si tu connais quelqu'un… ».
+- **`push-watch`** lit l'`index.html` publié (`raw.githubusercontent.com/…/main/index.html`) toutes les
+  5 min (pg_cron `push-watch`) et passe sessions, articles et créneaux à `push_watch(jsonb)` (service role
+  seulement). Le parseur (`push-watch/parse.ts`) suppose une session par ligne dans `SESSIONS`, des entrées
+  `  'sNN': {` dans `ARTICLES` et une ligne par créneau dans `INSCRIPTION_SLOTS` : **ne pas changer ces
+  formats sans le mettre à jour**. Premier passage = initialisation (`push_watch_seen`) : rien n'est envoyé
+  pour l'existant.
+  - **`article`** : nouvel article (`publishedAt` < 3 j) → tous les abonnés, « 🏅 Homme du match : X ·
+    l'article est en ligne » (égalités « X et Y », votes lus dans `votes`).
+  - **`slots`** : nouveau(x) créneau(x) ouvert(s), hors tournoi → une notif groupée **10 min après** ; un
+    créneau ouvert pendant ces 10 min est fusionné dans la même notif.
+  - **`vote`** (22h30 le soir du match, aux joueurs de la session, sauf `Invité`) et **`vote_rappel`**
+    (lendemain midi, à ceux qui n'ont pas voté, si < 10 votes).
+  - **`admin_lock`** (21h45, créneau du jour encore ouvert sans session) et **`admin_score`** (23h30, session
+    du jour sans score) → admins seulement (`player_tokens.is_admin`). Cases visibles seulement pour un admin.
+- **`echauffe`** : `push_tick()` (pg_cron `push-tick`, toutes les 5 min) envoie à 20h30 « Commence à
+  t'échauffer, tu joues dans 1h » aux titulaires disponibles de la compo `slot_sessions` du jour.
+- Dédoublonnage : contrainte `push_outbox_dedup` `UNIQUE NULLS NOT DISTINCT` (les types sans créneau ont
+  `slot_id` NULL).
+- Tous les types sont dans `_PUSH_KINDS` (cases de la fenêtre 🔔) et revérifiés dans `_push_still_valid`.
+- Testé en local (horloge truquée) : initialisation muette, article avec égalité, créneaux fusionnés,
+  tournoi ignoré, alertes admin une fois, vote sans `Invité`, rappel aux seuls non-votants, échauffement
+  sans les absents, aucun doublon au rejeu ; phases 1 et 2 rejouées sans régression.
 
 ## Passage à la session suivante
 Plus rien à faire : le lock du lundi crée la nouvelle session `current:true`, et
@@ -1354,7 +1366,7 @@ Application mobile (React Native) iOS + Android pour généraliser le concept à
 ### Infra
 - [ ] **Authentification** — connexion Google OAuth (+ email/password fallback)
 - [ ] **Supabase** — tout automatiser : sessions, inscriptions, votes MVP, stats, articles, profils, photos
-- [ ] **Notifications push** — sur le site : phase 1 en place (décembre 2026, cf. « Notifications push »), phases 2-3 spécifiées. Côté app mobile : rien
+- [ ] **Notifications push** — sur le site : phases 1 à 3 en place (décembre 2026, cf. « Notifications push »). Côté app mobile : rien
 
 ## Revue du 8 septembre 2026 (tour complet du site)
 
