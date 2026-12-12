@@ -1658,12 +1658,9 @@ header{padding-top:.7rem}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
 @media (max-width:360px){.team-pill{font-size:.7rem}}
 /* ── Carte du joueur connecté (décembre 2026) ── */
-/* « C'est toi » (lien perso) : un seul repère, le même dans tous les onglets — liseré doré fin, pastille TOI. */
+/* « C'est toi » (lien perso) : un seul repère, le même dans tous les onglets — liseré doré fin. */
 .is-you{box-shadow:inset 0 0 0 1px rgba(255,228,155,.42);background-color:rgba(255,228,155,.05);border-radius:8px}
 .player.is-you-player .card{outline:1.5px solid rgba(255,228,155,.8);outline-offset:3px}
-.player.is-you-player::after{content:'TOI';position:absolute;left:50%;top:-15px;transform:translateX(-50%);padding:0 .36em;border-radius:4px;background:rgba(6,13,9,.82);border:1px solid rgba(255,228,155,.5);color:#FFE49B;font-family:'Saira Condensed',sans-serif;font-size:.5rem;font-weight:700;letter-spacing:.14em;line-height:1.55;pointer-events:none;z-index:30}
-.player.is-you-player:has(.badge-label)::after{display:none}
-.player.is-you-player .badge-label::after{content:' · toi';color:#FFE49B}
 .presence-row.is-you{background:rgba(255,228,155,.06);box-shadow:inset 0 0 0 1px rgba(255,228,155,.32)}
 .mvp-bar-row.is-you{border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,228,155,.32);background:rgba(255,228,155,.05)}
 .mvp-you{margin:.55rem 0 .1rem;padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(255,228,155,.25);font-size:.72rem;line-height:1.5;color:rgba(255,255,255,.7)}
@@ -1678,7 +1675,6 @@ header{padding-top:.7rem}
 .hof-you-line{margin:0 .2rem .8rem;padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(255,228,155,.25);font-family:Saira,sans-serif;font-size:.7rem;line-height:1.5;color:rgba(255,255,255,.65);text-align:left}
 .hof-you-line b{color:#FFE49B;font-weight:600}
 .ins-you-pos{margin-left:auto;font-family:'Saira Condensed',sans-serif;font-size:.62rem;letter-spacing:.06em;color:rgba(255,228,155,.75);white-space:nowrap}
-.you-tag{display:inline-block;margin-left:.4em;padding:0 .36em;border-radius:4px;border:1px solid rgba(255,228,155,.42);color:#FFE49B;font-family:'Saira Condensed',sans-serif;font-size:.55rem;font-weight:700;letter-spacing:.12em;line-height:1.55;vertical-align:.14em;white-space:nowrap}
 #me-card:empty{display:none}
 .mc{width:min(420px,calc(100vw - 1.6rem));margin:.95rem auto .45rem;box-sizing:border-box;border-radius:16px;padding:.9rem 1rem 1rem;background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5);font-family:'Saira',sans-serif;color:#fff;text-align:left;position:relative;animation:mcIn .35s ease-out}
 @keyframes mcIn{from{opacity:0;transform:translateY(-4px)}}
@@ -4435,7 +4431,7 @@ function _myLinked() { try { return localStorage.getItem('player_linked') || '';
    le prénom tapé, presence_name, n'est qu'une supposition et ne déclenche aucune mise en avant). */
 function _me() { return _myLinked(); }
 function _isMe(n) { var m = _me(); return !!(m && n === m); }
-function _youTag(n) { return _isMe(n) ? '<span class="you-tag">TOI</span>' : ''; }
+function _youTag(n) { return ''; }  /* étiquette TOI retirée à la demande de l'utilisateur : le surlignage suffit */
 /* Prénom protégé par le lien de quelqu'un d'autre que ce téléphone. */
 function _lockedOut(name) { return !_IS_ADMIN && !!(name && _PROTECTED[name] && name !== _myLinked()); }
 function _guardName(name, what) {
