@@ -5922,7 +5922,9 @@ function _pushSW() {
   return _swRegP;
 }
 function _pushVapid() {
-  return fetch(SB_URL + '/functions/v1/push-send?vapid=1', {headers: sbHeaders(true)})
+  /* En-têtes minimaux : sbHeaders() ajoute Prefer / Content-Type, que le préflight CORS de la
+     fonction refusait — d'où « l'activation n'a pas abouti » au premier essai réel. */
+  return fetch(SB_URL + '/functions/v1/push-send?vapid=1', {headers: {apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY}})
     .then(function(r) { return r.ok ? r.json() : {}; })
     .then(function(j) { if (!j.publicKey) throw new Error('vapid'); return j.publicKey; });
 }
@@ -5964,7 +5966,8 @@ function pushEnable() {
     _pushLoadReach();
   }).catch(function(e) {
     console.warn('pushEnable', e);
-    _PUSH.err = 'L\'activation n\'a pas abouti. Réessaie dans un moment.';
+    _PUSH.err = 'L\'activation n\'a pas abouti. Réessaie dans un moment.<br><small style="opacity:.6">'
+      + String((e && (e.name + ' : ' + e.message)) || e).replace(/</g, '&lt;') + '</small>';
   }).then(function() {
     _PUSH.busy = false; _renderPushBell(); _renderPushModal();
   });
