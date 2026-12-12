@@ -1145,8 +1145,11 @@ montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien
 (« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
 le titre est la question elle-même.
 
-- **Où** : seulement sur la session d'arrivée (`_landingSession`, donc le prochain lundi, ou le match de la
-  veille tant que son vote court), jamais sur Stats / Joueurs / Presse / Inscriptions (`_meSession`).
+- **Où** : sur **tout créneau ouvert** qu'on affiche (on clique sur « Lun 21 » → « Tu joues lundi 21 ? »,
+  « Tu joues en bleu », « Remplaçant n°4 »…), et l'atterrissage (`_landingSession`) ouvre déjà sur le prochain
+  lundi. Un **match joué** ne la porte que s'il est la session d'arrivée (score, puis vote) : rien sur les
+  anciens matchs, ni sur Stats / Joueurs / Presse / Inscriptions (`_meSession`). Élargi le 12 décembre 2026
+  à la demande de l'utilisateur (« on a souvent 2-3 dates ouvertes d'avance, ça ne fait pas lourd »).
 - **États** (`_meSlotHtml` sur un créneau ouvert, `_meMatchHtml` sur une entrée `SESSIONS`) :
   pas inscrit (« Tu joues lundi 14 ? », jauge 10 cases, « Pas cette fois » → `me_skip_<créneau>`) ·
   inscrit sans compo (< 10) · titulaire à confirmer (pastille de couleur, coéquipiers, « 3 sur 5 ont
