@@ -27,8 +27,13 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .title{font-family:'Saira Condensed',sans-serif;font-size:clamp(1.9rem,4.6vw,2.6rem);font-weight:700;
   color:#FFE49B;letter-spacing:.1em;text-transform:uppercase;line-height:1}
 /* Marque compacte (décembre 2026) : une seule ligne fine sous le titre, plus de cartouche noir. */
-.push-bell{margin-left:.55em;background:none;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:0 .42em;font-size:.7rem;line-height:1.35;cursor:pointer;opacity:.5;filter:grayscale(1);vertical-align:1px;letter-spacing:0}
-.push-bell.on{opacity:1;filter:none;border-color:rgba(74,222,128,.45)}
+.push-bell{position:relative;margin-left:.55em;background:none;border:1px solid rgba(255,228,155,.35);border-radius:999px;padding:0 .42em;font-size:.7rem;line-height:1.35;cursor:pointer;vertical-align:1px;letter-spacing:0}
+.push-bell.on{border-color:rgba(74,222,128,.45)}
+/* Lien perso pas encore abonné : pastille qui pulse, pour donner envie de toucher. */
+.push-bell.invite{border-color:#FFE49B;background:rgba(255,228,155,.12)}
+.push-bell.invite::after{content:'';position:absolute;top:-2px;right:-2px;width:7px;height:7px;border-radius:50%;background:#f87171;box-shadow:0 0 0 0 rgba(248,113,113,.7);animation:bellPulse 1.8s infinite}
+@keyframes bellPulse{70%{box-shadow:0 0 0 6px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
+@media (prefers-reduced-motion:reduce){.push-bell.invite::after{animation:none}}
 .cf-box.push-box{text-align:left;width:min(340px,100%);max-height:88vh;overflow-y:auto}
 .cf-box.push-box .cf-title{text-align:center;margin-bottom:.4rem}
 .push-p{font-family:'Saira',sans-serif;font-size:.8rem;line-height:1.45;color:rgba(255,255,255,.75);margin:.55rem 0}
@@ -6022,7 +6027,9 @@ function _renderPushBell() {
   if (!b) return;
   var on = _pushIsOn();
   b.classList.toggle('on', on);
-  b.title = on ? 'Notifications activées' : 'Notifications';
+  var denied = _pushSupported() && Notification.permission === 'denied';
+  b.classList.toggle('invite', !on && !!_myLinked() && !denied);
+  b.title = on ? 'Notifications activées' : 'Activer les notifications';
 }
 function openPushModal() {
   _PUSH.err = ''; _PUSH.tested = false;
