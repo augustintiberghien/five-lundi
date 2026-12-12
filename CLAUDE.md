@@ -1385,6 +1385,7 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
   équipe) qui n'affichent que **l'écart, à la couleur de l'équipe qui mène** (`=` si égal ; la
   somme exacte est dans l'infobulle). Si un joueur n'a pas de critères, seule la note s'affiche.
   Remplace la barre 50 % / 50 %, qui ne parlait que de la note globale. ~160 px de haut.
+- **Halos des cartes rognés au bord de l'écran** (`html,body{overflow-x:clip}`, 12 décembre 2026) : le brouillard 💀 Maudit (118 px) d'un joueur placé sur un côté élargissait la page sur téléphone (396 px pour 390), qui flottait sous le doigt. `clip` et pas `hidden` : `hidden` sur `html` et `body` fait de `body` un conteneur de défilement et casse les barres collantes (`#st-bar`).
 - **Légende des duos** sous le terrain : bouton « Lignes = victoires ensemble · Duos › »
   qui ouvre Stats sur la section Duos (`_openDuos`).
 - **Icônes** : `manifest.json`, `icon-192.png` (aussi utilisée par `sw.js`), `icon-512.png`,
