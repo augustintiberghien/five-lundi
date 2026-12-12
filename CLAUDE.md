@@ -1126,8 +1126,8 @@ vote, inscription, désinscription et présence sous ce prénom sans le bon jeto
 - **Admin** : le SQL direct et la clé `service_role` passent outre les triggers. `cancel_slot.py` utilise
   `SUPABASE_SERVICE_ROLE_KEY` (secret GitHub) s'il existe ; sans lui, il échoue avec un message clair dès
   qu'un inscrit du créneau est protégé. Les scripts qui ne font que lire (`lock_session.py`…) ne changent pas.
-- L'appel à l'Edge Function `notify-substitute` passe `sbHeaders(true)` (sans jeton) : son préflight CORS
-  n'autorise pas `x-player-token`. Toute nouvelle Edge Function appelée avec `sbHeaders()` doit l'autoriser.
+- Les Edge Functions s'appellent avec `sbHeaders(true)` (sans jeton) : leur préflight CORS n'autorise pas
+  `x-player-token`. Toute nouvelle Edge Function appelée avec `sbHeaders()` doit l'autoriser.
 - Testé sur un Postgres 16 local qui imite Supabase (rôles anon/service_role, `request.headers`,
   `request.jwt.claims`) : 17 scénarios, dont vote sous un prénom protégé sans lien (refusé), avec le lien
   d'un autre (refusé), avec le sien (accepté), PATCH/DELETE de présence et désinscription (refusés), lecture
@@ -1138,56 +1138,94 @@ restées bloquées sur « authentification d'abord », pensée comme l'authentif
 Google, e-mail). Personne n'a cherché plus léger. Un lien perso suffit à savoir à qui on parle : quand un
 verrou est jugé « hors de portée », chercher la version la plus simple qui lève le même risque.
 
-## Notifications push : construites, jamais branchées — décision de septembre 2026
+## Notifications push (décembre 2026)
 
-> **Décembre 2026 : le premier verrou (« on ne sait pas à qui on parle ») est levé par les liens perso**
-> (section ci-dessus). L'abonnement doit être rattaché à `_myLinked()`, jamais au prénom tapé, et
-> `push_subscriptions` protégée comme les autres tables. Restent les verrous techniques ci-dessous
-> (VAPID, migration, icône déjà ajoutée depuis) et le geste d'installation sur iPhone.
+Phase 1 en place : **« tu passes titulaire » / « tu repasses au banc »**. Remplace le code de mai 2026, qui
+ne pouvait pas marcher (clé VAPID vide, table jamais créée) et n'aurait pas dû : sa table était lisible et
+réinscriptible avec la clé anon, et `notify-substitute` envoyait à n'importe quel prénom passé par le
+navigateur. Cette fonction et l'ancienne migration ont été supprimées.
 
-Le code existe et il est complet : `registerPushSubscription` dans `index.html`, `sw.js`
-(affichage + clic), les Edge Functions `send-push` et `notify-substitute`, la migration
-`supabase/migrations/20260515_push_subscriptions.sql`, et l'appel depuis le site —
-`notifySubstituteIfNeeded` prévient le remplaçant promu quand un titulaire se déclare
-absent, exactement le scénario qui a mis la pagaille les 6 et 20 juillet.
+### Architecture : la base décide, pas le navigateur
+- **Abonnement réservé aux liens perso** : `push_subscribe` lit le prénom dans `x-player-token`, jamais
+  dans un menu. Plusieurs appareils par joueur (clé = endpoint). Sans lien : la fenêtre 🔔 propose de
+  coller son lien.
+- **Détection en base** : trigger `push_on_compo` sur `slot_sessions` (AFTER UPDATE). Il compare l'ancien
+  et le nouveau `roster_key` : qui entre → `sub_in`, qui sort en restant disponible → `to_bench`. Comme
+  `syncSharedTeams` republie à chaque mouvement **quel que soit le lien utilisé** (perso, général, admin),
+  un désistement fait depuis le lien général prévient quand même le remplaçant abonné. Rien n'est
+  recalculé côté serveur : c'est la compo publiée qui fait foi.
+- **File `push_outbox`**, vidée par l'Edge Function **`push-send`** : réveillée par pg_net à chaque ajout
+  dû, et par pg_cron chaque minute (`push-drain`) pour les messages différés. L'appeler ne fait
+  qu'envoyer ce qui est dû : sans danger, d'où la clé anon dans la migration.
+- **Revérification à l'envoi** (`push_claim`) : un `sub_in` part 2 min après le mouvement et seulement si
+  le joueur est **toujours** titulaire. Un ❌ cliqué par erreur puis annulé n'envoie rien (`stale`).
+- **Qui agit lui-même n'est pas prévenu** : `push_recent` note les inscriptions et les passages par
+  « absent » (triggers sur `registrations` / `presences`). Celui qui revient d'absence et reprend sa
+  place ne reçoit pas « tu passes titulaire » ; celui qu'il déloge reçoit « tu repasses au banc ».
+- **Garde-fous** : un message par (type, créneau, joueur, compo) ; heures calmes 23h-8h Paris
+  (`_push_when`), sauf le jour du match ; abonnements 404/410 supprimés (`push_report`) ; types coupables
+  par joueur (`push_settings.muted`, cases à cocher dans la fenêtre 🔔) ; historique purgé à 60 jours.
+- **Après le lock de 21h30, plus rien ne part** : la compo vit alors dans `SESSIONS` (index.html), plus
+  dans `slot_sessions`. WhatsApp seul.
+- ⚠️ `slot_sessions` reste inscriptible avec la clé anon (`anon_all`) : quelqu'un pourrait forger une
+  compo et faire partir un « tu joues ». Limité par la vérification (le joueur doit être inscrit et non
+  absent) ; le vrai remède serait de faire publier la compo par une fonction.
 
-**Rien de tout ça ne peut fonctionner aujourd'hui**, et c'est volontaire. Constaté le
-7 septembre 2026, trois verrous dont chacun suffit :
+### Site
+- Cloche 🔔 dans l'en-tête (`#push-bell`, verte si activée), fenêtre `#push-overlay` (`_renderPushModal`) :
+  guide d'installation sur iPhone hors appli, champ « colle ton lien » sans lien perso, bouton
+  d'activation, cases par type, notification de test (`push_test`), désactivation.
+- **iPhone** : le push web n'existe que dans l'appli ajoutée à l'écran d'accueil (iOS 16.4+), qui **ne
+  partage pas le stockage de Safari** : le lien perso doit y être recollé (`_activateToken`, partagé avec
+  l'ouverture du lien).
+- Proposition une fois après sa propre inscription (`_pushNudge`, puis pas avant 30 jours).
+- **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
+  fenêtres de confirmation ajoutent seulement « 🔔 Jack sera aussi prévenu par notification »
+  (`_pushConfirmLine`, `push_reachable`), et la feuille de match un 🔔 après les prénoms joignables.
+- `sw.js` : affiche `{title, body, url, tag}`, un message par sujet (`tag`), clic → ouvre la session
+  (`#ins_dec_21`), ou recharge l'onglet déjà ouvert dessus.
+- Un lien révoqué (`player_whoami` vide) désabonne le téléphone (`_pushForget`).
 
-1. **`VAPID_PUBLIC_KEY` est vide** dans `index.html`. `registerPushSubscription` sort à sa
-   première ligne : la demande d'autorisation n'a jamais été affichée à personne.
-2. **La table `push_subscriptions` n'existe pas** dans le projet Supabase — la migration
-   est dans le dépôt, elle n'a jamais été appliquée. Vérifiable en une requête :
-   `registrations`, `presences`, `votes` et `slot_sessions` répondent, `push_subscriptions`
-   (comme `push_tokens`, `sessions` et `player_profiles`, tables du projet mobile) renvoie
-   **404**.
-3. **`icon-192.png` est absent du dépôt** alors que `sw.js` le référence en `icon` et en
-   `badge` — la notification s'afficherait sans logo.
+### Envoi : Web Push sans dépendance
+`supabase/functions/push-send/webpush.ts` chiffre (aes128gcm, RFC 8291) et signe (VAPID, RFC 8292) en
+WebCrypto pur : aucun import `esm.sh` ni `npm:`, donc pas de risque de bloquer `deploy-functions.yml`.
+Vérifié en déchiffrant avec la bibliothèque de référence `http_ece` et en vérifiant la signature avec
+`node:crypto`. Ne **jamais** relayer le statut du service push dans `new Response`.
 
-### Pourquoi on ne l'allume pas
+### Mise en place (une fois)
+1. Merger : `deploy-functions.yml` déploie `push-send`.
+2. Lancer le workflow **« Notifications push · mise en place »** (`push-setup.yml`) : applique la
+   migration `20261213_push.sql` via l'API de gestion, crée les clés VAPID **seulement si elles
+   n'existent pas** (en changer désabonne tout le monde), supprime l'ancienne `notify-substitute`, et
+   vérifie que `push-send` sert la clé publique. Si la migration échoue : la coller dans l'éditeur SQL.
+3. Depuis son téléphone (lien perso) : 🔔 › Activer → « Notifications activées ✅ » doit arriver.
 
-**On ne sait pas à qui on parle.** L'abonnement est rattaché au nom que le visiteur a tapé
-sur le site et que garde son `localStorage` : n'importe qui peut saisir n'importe quel
-prénom, et un téléphone partagé casse la correspondance. Prévenir « le bon joueur » suppose
-donc une **authentification**, qui est au backlog mobile et hors de portée à date. Envoyer
-une notification au mauvais joueur est pire que ne rien envoyer : le remplaçant croit être
-titulaire.
+Diagnostic : `select kind, name, status, detail, send_after from push_outbox order by id desc limit 20;`
+dans l'éditeur SQL (`stale` = plus vrai à l'envoi, `no_sub` = pas abonné, `muted` = coupé,
+`failed` + `detail` = codes HTTP du service push).
 
-Second obstacle, indépendant : sur **iPhone**, le push web exige que le site ait été
-**ajouté à l'écran d'accueil**, ce qui suppose un `manifest.json` (absent lui aussi) et un
-geste d'installation de chaque personne du groupe. Le groupe WhatsApp fait ce travail moins
-bien, mais sans rien installer.
+Testé sur un Postgres 16 local imitant Supabase (rôles, en-têtes, pg_net / pg_cron simulés) : 13
+scénarios (abonnement sans lien refusé, tables illisibles en anon, désistement depuis le lien général,
+republication identique sans doublon, 410 → abonnement supprimé, retour d'absence, désistement annulé
+→ `stale`, type coupé → `muted`, créneau passé, heures calmes). Puis dans Chromium : cloche, fenêtre,
+abonnement (`pushManager` simulé), service worker réel avec un push livré par CDP, guide iPhone.
 
-### Si on y revient un jour
-
-Dans cet ordre, et pas autrement : **authentification d'abord** (c'est elle qui débloque le
-sujet), puis paire de clés VAPID (publique dans `index.html`, privée dans les secrets
-Supabase), application de la migration, redéploiement des fonctions — attention,
-`deploy-functions.yml` déploie tout d'un bloc et échoue en bloc — puis `icon-192.png` et
-`manifest.json`.
-
-⚠️ **Ne pas recocher la ligne du backlog sans l'authentification.** Elle était cochée alors
-que rien ne pouvait partir, ce qui a fait croire pendant des mois que la fonction marchait.
+### Phases 2 et 3 : validées par l'utilisateur le 12 décembre 2026, pas encore construites
+Toutes passent par `push_outbox` (nouveau `kind`, à ajouter aussi à `_PUSH_KINDS` pour être réglable)
+et, pour celles qui dépendent de l'heure, par une tâche pg_cron qui remplit la file.
+1. ✅ fait (remplaçant promu / repasse au banc).
+2. **Relance des sans-réponse le vendredi à 9h** (pas la veille) : titulaires sans statut sur la feuille.
+3. **« Il manque un joueur »** aux abonnés non inscrits, **une seule fois** par créneau.
+4. **Compo publiée** (10ᵉ inscrit : titulaire ou banc), puis seulement si **son** statut change.
+5. **Alertes admin** : lock pas fait à 21h45, score pas saisi à 23h30.
+6. **Vote MVP** : ouverture à 22h30 aux dix, rappel le lendemain midi à ceux qui n'ont pas voté.
+7. **Une seule notif « homme du match + article »**, déclenchée à la publication de l'article (manuelle) ;
+   **nouveau(x) créneau(x) ouvert(s)** : une notif, envoyée **10 min après** l'ouverture (l'utilisateur
+   prévient ses amis à la main d'abord).
+8. **1 h avant le match** (20h30) aux 10 titulaires : « Commence à t'échauffer, tu joues dans 1h ».
+⚠️ 5, 7 et 8 dépendent d'`index.html` (lock = entrée `SESSIONS`, articles, créneaux) que la base ne voit
+pas : il faudra que le commit (lock, article, ouverture) écrive aussi en base, ou que la fonction lise le
+fichier publié.
 
 ## Passage à la session suivante
 Plus rien à faire : le lock du lundi crée la nouvelle session `current:true`, et
@@ -1295,7 +1333,7 @@ Application mobile (React Native) iOS + Android pour généraliser le concept à
 ### Infra
 - [ ] **Authentification** — connexion Google OAuth (+ email/password fallback)
 - [ ] **Supabase** — tout automatiser : sessions, inscriptions, votes MVP, stats, articles, profils, photos
-- [ ] **Notifications push** — relances ciblées, ex. : joueur titulaire dans 3 jours sans statut → push "Tu joues lundi ? Confirme ta présence". **Code écrit, jamais branché.** Sur le site, l'identité est désormais réglée par les liens perso (décembre 2026) ; restent VAPID, la migration `push_subscriptions` et l'installation sur iPhone
+- [ ] **Notifications push** — sur le site : phase 1 en place (décembre 2026, cf. « Notifications push »), phases 2-3 spécifiées. Côté app mobile : rien
 
 ## Revue du 8 septembre 2026 (tour complet du site)
 

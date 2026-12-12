@@ -27,7 +27,31 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .title{font-family:'Saira Condensed',sans-serif;font-size:clamp(1.9rem,4.6vw,2.6rem);font-weight:700;
   color:#FFE49B;letter-spacing:.1em;text-transform:uppercase;line-height:1}
 /* Marque compacte (décembre 2026) : une seule ligne fine sous le titre, plus de cartouche noir. */
-.link-badge{margin-left:.6em;padding:.05em .55em;border:1px solid rgba(74,222,128,.45);border-radius:999px;color:#86efac;letter-spacing:.12em}
+.push-bell{margin-left:.55em;background:none;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:0 .42em;font-size:.7rem;line-height:1.35;cursor:pointer;opacity:.5;filter:grayscale(1);vertical-align:1px;letter-spacing:0}
+.push-bell.on{opacity:1;filter:none;border-color:rgba(74,222,128,.45)}
+.cf-box.push-box{text-align:left;width:min(340px,100%);max-height:88vh;overflow-y:auto}
+.cf-box.push-box .cf-title{text-align:center;margin-bottom:.4rem}
+.push-p{font-family:'Saira',sans-serif;font-size:.8rem;line-height:1.45;color:rgba(255,255,255,.75);margin:.55rem 0}
+.push-p b{color:#fff}
+.push-small{font-size:.7rem;color:rgba(255,255,255,.45)}
+.push-steps{font-family:'Saira',sans-serif;font-size:.8rem;line-height:1.5;color:rgba(255,255,255,.8);padding-left:1.2rem;margin:.5rem 0}
+.push-steps li{margin:.3rem 0}
+.push-main{display:block;width:100%;margin:.8rem 0 .3rem;padding:.7rem;border:none;border-radius:10px;background:#4ade80;color:#06210f;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.06em;cursor:pointer}
+.push-main:disabled{opacity:.5}
+.push-link{display:block;margin:.4rem auto 0;background:none;border:none;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.72rem;text-decoration:underline;cursor:pointer}
+.push-kind{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem 0;border-top:1px solid rgba(255,255,255,.08);font-family:'Saira',sans-serif;font-size:.8rem;color:#fff;cursor:pointer}
+.push-kind input{margin-top:.2rem;accent-color:#4ade80;width:1.05rem;height:1.05rem;flex-shrink:0}
+.push-kind small{display:block;color:rgba(255,255,255,.5);font-size:.7rem}
+.push-input{width:100%;box-sizing:border-box;padding:.55rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#0c1712;color:#fff;font-size:.8rem}
+.push-ok{color:#86efac;font-family:'Saira Condensed',sans-serif;font-weight:700;letter-spacing:.06em;text-align:center;margin:.4rem 0}
+.push-err{color:#fca5a5;font-family:'Saira',sans-serif;font-size:.75rem;margin-top:.4rem}
+.cf-push{font-family:'Saira',sans-serif;font-size:.75rem;color:#86efac;margin:-.7rem 0 1.1rem}
+.push-dot{font-size:.6rem;margin-left:.25rem;opacity:.75}
+.push-nudge{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:9999;width:min(92vw,360px);background:#0f2418;border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:.8rem 1rem;color:#e7f5ec;font-family:'Saira',sans-serif;font-size:.8rem;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.push-nudge-btns{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.6rem}
+.push-nudge-btns button{border-radius:8px;padding:.4rem .8rem;font-family:'Saira Condensed',sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:none;color:rgba(255,255,255,.7)}
+.push-nudge-btns .go{background:#4ade80;border-color:#4ade80;color:#06210f}
+.link-badge{white-space:nowrap;display:inline-block;margin-left:.6em;padding:.05em .55em;border:1px solid rgba(74,222,128,.45);border-radius:999px;color:#86efac;letter-spacing:.12em}
 .link-toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:9999;width:min(92vw,360px);background:#0f2418;border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:.8rem 1rem;color:#e7f5ec;font-family:'Saira Condensed',sans-serif;font-size:.95rem;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .5s}
 .link-toast small{color:rgba(231,245,236,.7);font-size:.82rem}
 .link-toast.out{opacity:0}
@@ -1616,7 +1640,7 @@ header{padding-top:.7rem}
 
 <header>
   <div class="title">vestiaire</div>
-  <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none"></span></div>
+  <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none"></span><button id="push-bell" class="push-bell" onclick="openPushModal()" aria-label="Notifications" title="Notifications">🔔</button></div>
   <div class="countdown-wrap" id="countdown-wrap"><div class="countdown-label">Prochain match</div><div id="countdown-timer">…</div></div>
 </header>
 
@@ -4216,7 +4240,6 @@ function buildStatsView(){
 var SB_URL  = 'https://fewbqcbzlmanmidvrxhs.supabase.co';
 var SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZld2JxY2J6bG1hbm1pZHZyeGhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NTkyNDAsImV4cCI6MjA5MzUzNTI0MH0.UnLqDjHSG4NwDOYmKfBW55uruEQeL6q_cijrddFQDYM';
 
-var VAPID_PUBLIC_KEY = '';
 /* noToken : pour les Edge Functions, dont le préflight CORS n'autorise pas x-player-token. */
 function sbHeaders(noToken) {
   var h = {
@@ -4289,6 +4312,7 @@ function _refreshWhoami() {
     if (!me || !me.name) {
       try { localStorage.removeItem('player_token'); localStorage.removeItem('player_linked'); } catch(e) {}
       _IS_ADMIN = false;
+      if (typeof _pushForget === 'function') _pushForget();
     } else {
       var was = _IS_ADMIN;
       _IS_ADMIN = !!me.admin;
@@ -4308,15 +4332,14 @@ var _protectedReady = sbRpc('protected_players').then(function(list) {
 
 /* Ouverture d'un lien perso : le jeton est retiré de l'adresse aussitôt (il ne doit
    pas finir dans une capture d'écran ou un lien recopié), puis vérifié en base. */
-(function _activateLinkFromUrl() {
-  var m = /[?&]j=([0-9a-f]{16,64})(?:&|$)/i.exec(location.search);
-  if (!m) return;
-  var tok = m[1].toLowerCase();
-  try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
-  sbRpc('player_activate', {p_token: tok}).then(function(name) {
+/* Active un jeton de lien perso sur ce téléphone. Sert à l'ouverture du lien, et au
+   champ « colle ton lien » de la fenêtre 🔔 : sur iPhone, l'appli ajoutée à l'écran
+   d'accueil a son propre stockage, séparé de Safari, et ne connaît pas encore le lien. */
+function _activateToken(tok) {
+  return sbRpc('player_activate', {p_token: tok}).then(function(name) {
     if (typeof name !== 'string' || !name) {
       _linkToast('⚠️ Ce lien perso n\'est plus valable.<br><small>Demande-en un nouveau.</small>');
-      return;
+      return null;
     }
     var prev = _myLinked();
     try {
@@ -4328,12 +4351,26 @@ var _protectedReady = sbRpc('protected_players').then(function(list) {
     _renderLinkBadge();
     _refreshWhoami();
     if (prev !== name) {
-      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place.</small>');
+      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place. Touche 🔔 en haut pour être prévenu si tu passes titulaire.</small>');
     }
+    if (typeof _pushResync === 'function') _pushResync();
     if (window._cur && typeof renderSession === 'function') renderSession(window._cur);
+    return name;
   }).catch(function() {
     _linkToast('⚠️ Impossible de vérifier ton lien pour l\'instant.<br><small>Réessaie un peu plus tard.</small>');
+    return null;
   });
+}
+function _tokenFromText(t) {
+  var m = /[?&]j=([0-9a-f]{16,64})(?:[&#\s]|$)/i.exec(t || '') || /^\s*([0-9a-f]{16,64})\s*$/i.exec(t || '');
+  return m ? m[1].toLowerCase() : '';
+}
+(function _activateLinkFromUrl() {
+  var m = /[?&]j=([0-9a-f]{16,64})(?:&|$)/i.exec(location.search);
+  if (!m) return;
+  var tok = m[1].toLowerCase();
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+  _activateToken(tok);
 })();
 
 async function sbGetVotes(sessionId) {
@@ -5472,7 +5509,7 @@ function presenceRowHtml(sid, name, status, isMe, faded, tag) {
   var tagHtml = tag ? '<span style="font-family:Saira Condensed,sans-serif;font-size:.55rem;font-weight:700;color:' + tagColor + ';text-transform:uppercase;letter-spacing:.06em;margin-right:.3rem">' + tag + '</span>' : '';
   var html = '<div class="presence-row' + (isMe ? ' is-me' : '') + '" id="prow-' + safeName(name) + '" style="' + (faded ? 'opacity:.55;' : '') + '">';
   html += photoHtml;
-  html += '<span class="presence-name">' + name + '</span>';
+  html += '<span class="presence-name">' + name + ((typeof _PUSH !== 'undefined' && _PUSH.reach.sub_in[name]) ? '<span class="push-dot" title="Prévenu par notification s\'il passe titulaire">🔔</span>' : '') + '</span>';
   html += tagHtml;
   html += '<div class="presence-btns">';
   if (status === 'absent') {
@@ -5817,66 +5854,279 @@ function renderPresence(s) {
 }
 
 
-function urlBase64ToUint8Array(b64) {
-  var pad = '='.repeat((4 - b64.length % 4) % 4);
-  var s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
-  var raw = atob(s);
-  return Uint8Array.from(Array.from(raw).map(function(c){ return c.charCodeAt(0); }));
-}
+/* ══ NOTIFICATIONS PUSH (décembre 2026) ══════════════════════
+   Réservées aux liens perso : l'abonnement est rattaché au prénom du jeton, jamais à
+   un prénom choisi dans un menu (push_subscribe le lit dans x-player-token).
 
-async function registerPushSubscription(playerName) {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-  if (!VAPID_PUBLIC_KEY) return;
-  try {
-    var reg = await navigator.serviceWorker.register('./sw.js');
-    var perm = await Notification.requestPermission();
-    if (perm !== 'granted') return;
-    var sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-    });
-    await fetch(SB_URL + '/rest/v1/push_subscriptions', {
-      method: 'POST',
-      headers: Object.assign({}, sbHeaders(), {'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'}),
-      body: JSON.stringify({name: playerName, subscription: sub.toJSON(), updated_at: new Date().toISOString()})
-    });
-  } catch(e) {
-    console.warn('registerPushSubscription:', e);
+   Le site ne fait que S'ABONNER. Les messages partent de la base : un trigger sur
+   slot_sessions repère qui entre dans la compo et qui en sort, quel que soit le lien
+   de celui qui a agi (perso, général, admin), et les met dans une file que vide
+   l'Edge Function push-send (supabase/migrations/20261213_push.sql).
+
+   Les boutons WhatsApp (« prévenir le groupe », « relancer ») restent pour tout le
+   monde : le push prévient UNE personne, WhatsApp prévient le groupe. Les fenêtres de
+   confirmation disent seulement en plus « 🔔 Jack sera prévenu » quand c'est vrai.
+
+   iPhone : le push web n'existe que dans l'appli ajoutée à l'écran d'accueil (iOS
+   16.4+), qui a son propre stockage — d'où le champ « colle ton lien perso » ici. */
+var _PUSH = { reach: {sub_in: {}, to_bench: {}}, settings: null, busy: false, err: '' };
+/* Les types qu'on peut couper. Phase 1 : les remplacements. Chaque type ajouté côté
+   base (push_outbox.kind) doit être ajouté ici pour être réglable. */
+var _PUSH_KINDS = [
+  {keys: ['sub_in'],   label: 'Tu passes titulaire', desc: 'Un titulaire se désiste et c\'est toi qui entres.'},
+  {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'}
+];
+function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function _isStandalone() {
+  return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+function _b64uToBytes(b64) {
+  var s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
+  var raw = atob(s), out = new Uint8Array(raw.length);
+  for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function _bytesToB64u(buf) {
+  var b = new Uint8Array(buf), s = '';
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+var _swRegP = null;
+function _pushSW() {
+  if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+  if (!_swRegP) {
+    _swRegP = navigator.serviceWorker.register('./sw.js')
+      .then(function() { return navigator.serviceWorker.ready; })
+      .catch(function(e) { console.warn('sw', e); _swRegP = null; return null; });
   }
+  return _swRegP;
 }
+function _pushVapid() {
+  return fetch(SB_URL + '/functions/v1/push-send?vapid=1', {headers: sbHeaders(true)})
+    .then(function(r) { return r.ok ? r.json() : {}; })
+    .then(function(j) { if (!j.publicKey) throw new Error('vapid'); return j.publicKey; });
+}
+function _pushCurrentSub() {
+  if (!_pushSupported()) return Promise.resolve(null);
+  return _pushSW().then(function(reg) { return reg ? reg.pushManager.getSubscription() : null; });
+}
+function _pushSave(sub, welcome) {
+  var j = sub.toJSON();
+  return sbRpc('push_subscribe', {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth,
+    p_ua: navigator.userAgent, p_welcome: !!welcome}).then(function(st) { _PUSH.settings = st; return st; });
+}
+/* S'abonne (ou réutilise l'abonnement du navigateur s'il a la bonne clé). welcome :
+   la base envoie aussitôt « Notifications activées ✅ », la preuve que tout marche. */
+function _pushSubscribe(welcome) {
+  return Promise.all([_pushSW(), _pushVapid()]).then(function(a) {
+    var reg = a[0], key = a[1];
+    if (!reg) throw new Error('sw');
+    return reg.pushManager.getSubscription().then(function(sub) {
+      var k = sub && sub.options && sub.options.applicationServerKey;
+      if (sub && k && _bytesToB64u(k) !== key) return sub.unsubscribe().then(function() { return null; });
+      return sub;
+    }).then(function(sub) {
+      return sub || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: _b64uToBytes(key)});
+    });
+  }).then(function(sub) {
+    try { localStorage.setItem('push_on', '1'); } catch(e) {}
+    return _pushSave(sub, welcome);
+  });
+}
+/* Toujours appelée depuis un clic : iOS refuse la demande d'autorisation sinon. */
+function pushEnable() {
+  if (_PUSH.busy) return;
+  _PUSH.busy = true; _PUSH.err = ''; _renderPushModal();
+  Notification.requestPermission().then(function(perm) {
+    if (perm !== 'granted') return null;
+    return _pushSubscribe(true);
+  }).then(function() {
+    _pushLoadReach();
+  }).catch(function(e) {
+    console.warn('pushEnable', e);
+    _PUSH.err = 'L\'activation n\'a pas abouti. Réessaie dans un moment.';
+  }).then(function() {
+    _PUSH.busy = false; _renderPushBell(); _renderPushModal();
+  });
+}
+function pushDisable() {
+  _PUSH.busy = true; _renderPushModal();
+  _pushCurrentSub().then(function(sub) {
+    if (!sub) return;
+    return sbRpc('push_unsubscribe', {p_endpoint: sub.endpoint}).catch(function() {})
+      .then(function() { return sub.unsubscribe(); });
+  }).catch(function(e) { console.warn('pushDisable', e); }).then(function() {
+    try { localStorage.removeItem('push_on'); } catch(e) {}
+    _PUSH.settings = null; _PUSH.busy = false;
+    _pushLoadReach(); _renderPushBell(); _renderPushModal();
+  });
+}
+function pushTest() {
+  sbRpc('push_test').then(function() { _PUSH.err = ''; _PUSH.tested = true; _renderPushModal(); })
+    .catch(function() { _PUSH.err = 'Le test n\'est pas parti.'; _renderPushModal(); });
+}
+function pushToggleKind(i, on) {
+  var muted = ((_PUSH.settings && _PUSH.settings.muted) || []).filter(function(k) { return _PUSH_KINDS[i].keys.indexOf(k) === -1; });
+  if (!on) muted = muted.concat(_PUSH_KINDS[i].keys);
+  sbRpc('push_set_muted', {p_muted: muted}).then(function(st) { _PUSH.settings = st; _pushLoadReach(); })
+    .catch(function() { _PUSH.err = 'Réglage non enregistré.'; }).then(_renderPushModal);
+}
+/* Lien révoqué : ce téléphone ne doit plus recevoir les messages de ce prénom. */
+function _pushForget() {
+  _pushCurrentSub().then(function(sub) { if (sub) return sub.unsubscribe(); }).catch(function() {});
+  try { localStorage.removeItem('push_on'); } catch(e) {}
+  _PUSH.settings = null; _renderPushBell();
+}
+/* À chaque visite d'un lien perso déjà abonné : on redit à la base quel appareil est
+   à qui (l'endpoint peut changer, le lien a pu changer de prénom), et on se réabonne
+   en silence si le navigateur a perdu l'abonnement (autorisation déjà donnée). */
+function _pushResync() {
+  if (!_myLinked() || !_pushSupported() || Notification.permission !== 'granted') { _renderPushBell(); return; }
+  _pushCurrentSub().then(function(sub) {
+    if (sub) return _pushSave(sub, false);
+    var was = false; try { was = !!localStorage.getItem('push_on'); } catch(e) {}
+    if (was) return _pushSubscribe(false);
+  }).catch(function(e) { console.warn('pushResync', e); }).then(_renderPushBell);
+}
+function _pushLoadReach() {
+  ['sub_in', 'to_bench'].forEach(function(k) {
+    sbRpc('push_reachable', {p_kind: k}).then(function(list) {
+      var m = {};
+      (list || []).forEach(function(x) { var n = typeof x === 'string' ? x : (x && x.push_reachable); if (n) m[n] = true; });
+      _PUSH.reach[k] = m;
+    }).catch(function() { /* migration pas encore appliquée : rien à afficher */ });
+  });
+}
+/* Le push ne part que d'un créneau encore ouvert (c'est sa compo qui est comparée) :
+   après le lock de 21h30, plus de message, WhatsApp seul. */
+function _pushWillReach(sessionId, name, kind) {
+  if (!name || !/^ins_/.test(sessionId || '')) return false;
+  var slot = INSCRIPTION_SLOTS.find(function(s) { return s.id === sessionId; });
+  if (!slot || slot.tournament || _slotLocked(slot)) return false;
+  return !!(_PUSH.reach[kind] || {})[name];
+}
+function _pushConfirmLine(elId, sessionId, name, kind) {
+  var el = document.getElementById(elId);
+  if (!el) return;
+  var on = _pushWillReach(sessionId, name, kind);
+  el.textContent = on ? '🔔 ' + name + ' sera aussi prévenu par notification.' : '';
+  el.style.display = on ? '' : 'none';
+}
+function _pushIsOn() {
+  try { return !!localStorage.getItem('push_on') && _pushSupported() && Notification.permission === 'granted' && !!_myLinked(); }
+  catch(e) { return false; }
+}
+function _renderPushBell() {
+  var b = document.getElementById('push-bell');
+  if (!b) return;
+  var on = _pushIsOn();
+  b.classList.toggle('on', on);
+  b.title = on ? 'Notifications activées' : 'Notifications';
+}
+function openPushModal() {
+  _PUSH.err = ''; _PUSH.tested = false;
+  document.getElementById('push-overlay').style.display = 'flex';
+  _renderPushModal();
+  if (_pushIsOn() && !_PUSH.settings) sbRpc('push_my_settings').then(function(st) { _PUSH.settings = st; _renderPushModal(); }).catch(function() {});
+}
+function closePushModal() { document.getElementById('push-overlay').style.display = 'none'; }
+function pushPasteLink() {
+  var inp = document.getElementById('push-paste'), tok = _tokenFromText(inp && inp.value);
+  if (!tok) { _PUSH.err = 'Ce n\'est pas un lien perso. Il ressemble à …/five-lundi/?j=…'; _renderPushModal(); return; }
+  _activateToken(tok).then(function(name) { _PUSH.err = name ? '' : 'Lien refusé.'; _renderPushModal(); });
+}
+function _renderPushModal() {
+  var box = document.getElementById('push-box');
+  if (!box || document.getElementById('push-overlay').style.display === 'none') return;
+  var me = _myLinked(), h = '<div class="cf-title">🔔 Notifications</div>';
+  var close = '<button class="push-link" onclick="closePushModal()">Fermer</button>';
+  var err = _PUSH.err ? '<div class="push-err">' + _PUSH.err + '</div>' : '';
+  var what = '<p class="push-p">Tu reçois un message sur ton téléphone quand <b>tu passes titulaire</b> parce que quelqu\'un s\'est désisté, '
+    + 'ou quand <b>tu repasses au banc</b>. Le groupe WhatsApp reste là pour tout le reste.</p>';
 
-async function notifySubstituteIfNeeded(s, absentName) {
-  try {
-    var starterNames = (s._originalPlayers || s.players.map(function(p){ return p.name; }));
-    var bench = s.bench || [];
-    if (!bench.length || starterNames.indexOf(absentName) === -1) return;
-
-    var presences = await sbGetPresences(s.id);
-    var byName = {};
-    presences.forEach(function(p){ byName[p.name] = p.status; });
-
-    var absentStarters = starterNames.filter(function(n){ return byName[n] === 'absent'; });
-    var absentIdx = absentStarters.indexOf(absentName);
-    if (absentIdx < 0) return;
-
-    var bi = 0;
-    for (var slot = 0; slot <= absentIdx; slot++) {
-      while (bi < bench.length && byName[bench[bi]] === 'absent') bi++;
-      if (bi >= bench.length) return;
-      if (slot === absentIdx) {
-        var substitute = bench[bi];
-        await fetch(SB_URL + '/functions/v1/notify-substitute', {
-          method: 'POST',
-          headers: Object.assign({}, sbHeaders(true), {'Content-Type': 'application/json'}),
-          body: JSON.stringify({substitute: substitute, absentPlayer: absentName, sessionDate: s.date})
-        });
-      }
-      bi++;
-    }
-  } catch(e) {
-    console.warn('notifySubstituteIfNeeded:', e);
+  if (_isIOS() && !_isStandalone()) {
+    h += what + '<p class="push-p">Sur iPhone, il faut d\'abord <b>installer le site comme une appli</b> (iOS 16.4 ou plus récent), depuis Safari :</p>'
+      + '<ol class="push-steps"><li>Touche <b>Partager</b> en bas de l\'écran (le carré avec une flèche vers le haut)</li>'
+      + '<li>Choisis <b>Sur l\'écran d\'accueil</b>, puis <b>Ajouter</b></li>'
+      + '<li>Ouvre <b>Vestiaire</b> depuis l\'icône, touche 🔔 et <b>colle ton lien perso</b> : l\'appli ne partage pas la mémoire de Safari</li></ol>';
+    box.innerHTML = h + close; return;
   }
+  if (!_pushSupported()) {
+    box.innerHTML = h + '<p class="push-p">Ce navigateur ne gère pas les notifications. Sur Android, ouvre le site dans <b>Chrome</b> ; sur iPhone, dans <b>Safari</b>.</p>' + close;
+    return;
+  }
+  if (!me) {
+    h += what + '<p class="push-p">Les notifications sont réservées aux <b>liens perso</b> : il faut savoir à qui on parle. '
+      + 'Ouvre le lien que tu as reçu sur WhatsApp, ou colle-le ici :</p>'
+      + '<input id="push-paste" class="push-input" placeholder="https://…/five-lundi/?j=…" autocomplete="off">'
+      + '<button class="push-main" onclick="pushPasteLink()">Relier ce téléphone</button>'
+      + '<p class="push-p push-small">Pas de lien perso ? Demande-le à Gugu. Sans lui, tout le reste du site marche comme avant.</p>';
+    box.innerHTML = h + err + close; return;
+  }
+  if (Notification.permission === 'denied') {
+    box.innerHTML = h + '<p class="push-p">Les notifications sont <b>bloquées</b> pour ce site. Débloque-les dans les réglages '
+      + (_isIOS() ? '(Réglages › Notifications › Vestiaire)' : 'du navigateur (cadenas à gauche de l\'adresse › Notifications)')
+      + ', puis reviens ici.</p>' + close;
+    return;
+  }
+  if (!_pushIsOn()) {
+    h += what + '<button class="push-main" onclick="pushEnable()"' + (_PUSH.busy ? ' disabled' : '') + '>'
+      + (_PUSH.busy ? 'Activation…' : 'Activer pour ' + me) + '</button>'
+      + '<p class="push-p push-small">Rien entre 23h et 8h, sauf le jour du match. Tu pourras couper chaque type de message.</p>';
+    box.innerHTML = h + err + close; return;
+  }
+  var st = _PUSH.settings || {}, muted = st.muted || [];
+  h += '<div class="push-ok">✅ Activées pour ' + me + (st.devices > 1 ? ' · ' + st.devices + ' appareils' : '') + '</div>';
+  _PUSH_KINDS.forEach(function(k, i) {
+    var on = k.keys.every(function(x) { return muted.indexOf(x) === -1; });
+    h += '<label class="push-kind"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="pushToggleKind(' + i + ',this.checked)">'
+      + '<span>' + k.label + '<small>' + k.desc + '</small></span></label>';
+  });
+  h += '<p class="push-p push-small">Rien entre 23h et 8h, sauf le jour du match. Prévenir le groupe sur WhatsApp reste utile : '
+    + 'tout le monde n\'a pas activé les notifications.</p>'
+    + '<button class="push-link" onclick="pushTest()">' + (_PUSH.tested ? 'Test envoyé ✓' : 'M\'envoyer une notification de test') + '</button>'
+    + '<button class="push-link" onclick="pushDisable()">Désactiver sur ce téléphone</button>';
+  box.innerHTML = h + err + close;
 }
+/* Après sa propre inscription : proposer une fois (puis pas avant 30 jours). */
+function _pushNudge() {
+  if (_pushIsOn() || !_myLinked()) return;
+  var ios = _isIOS() && !_isStandalone();
+  if (!ios && (!_pushSupported() || Notification.permission !== 'default')) return;
+  try {
+    var t = +localStorage.getItem('push_nudge_at') || 0;
+    if (Date.now() - t < 30 * 864e5) return;
+    localStorage.setItem('push_nudge_at', String(Date.now()));
+  } catch(e) { return; }
+  var el = document.createElement('div');
+  el.className = 'push-nudge';
+  el.innerHTML = '🔔 <b>Être prévenu si tu passes titulaire ?</b><br><small>Une notification quand quelqu\'un se désiste et que c\'est ton tour.</small>'
+    + '<div class="push-nudge-btns"><button class="later">Plus tard</button><button class="go">' + (ios ? 'Comment faire' : 'Activer') + '</button></div>';
+  el.querySelector('.later').onclick = function() { el.remove(); };
+  el.querySelector('.go').onclick = function() { el.remove(); openPushModal(); if (!ios) pushEnable(); };
+  document.body.appendChild(el);
+}
+/* Clic sur une notification alors que le site est déjà ouvert : sw.js demande
+   d'aller à la session concernée (ancre lue au chargement). */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', function(e) {
+    if (!e.data || e.data.type !== 'push-open') return;
+    try {
+      var u = new URL(e.data.url, location.href);
+      if (u.hash) location.hash = u.hash;
+      location.reload();
+    } catch(err) {}
+  });
+}
+(function _pushBoot() {
+  function go() {
+    _renderPushBell();
+    _pushLoadReach();
+    _pushResync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 
 /* Relance WhatsApp des joueurs sans réponse. Même principe que le désistement : un
    message pré-rempli, la personne choisit le groupe et envoie. Le texte est construit
@@ -5984,6 +6234,7 @@ function _askAbsenceConfirm(sessionId, name, backStatus) {
   document.getElementById('abs-confirm-sub').textContent = back
     ? (imp.bumped ? name + ' reprend sa place, ' + imp.bumped + ' repasse au banc.' : 'La compo ne change pas.')
     : (imp.substitute ? imp.substitute + ' prend sa place.' : 'Personne au banc pour le remplacer.');
+  _pushConfirmLine('abs-confirm-push', sessionId, back ? imp.bumped : imp.substitute, back ? 'to_bench' : 'sub_in');
   /* 'back' = clic sur son ❌ actif pour l'annuler : re-cliquer ❌ le désélectionne. */
   var status = (back && backStatus !== 'back') ? backStatus : 'absent';
   var close = function(){ ov.style.display = 'none'; };
@@ -6006,9 +6257,7 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
   if (!_guardName(name, 'changer sa présence')) return;
   /* Un téléphone relié à un lien reste ce joueur, même quand l'admin coche pour un autre. */
   if (!_myLinked() || name === _myLinked()) {
-    var prevName = localStorage.getItem('presence_name');
     localStorage.setItem('presence_name', name);
-    if (name !== prevName) registerPushSubscription(name);
   }
 
   // Lire le statut actuel depuis le bouton actif
@@ -6068,10 +6317,8 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
     : sbDeletePresence(sessionId, name);
 
   promise.then(function() {
-    // Notification push si un titulaire passe absent
-    if (newStatus === 'absent' && window._cur) {
-      notifySubstituteIfNeeded(window._cur, name);
-    }
+    /* Le remplaçant est prévenu par la base (trigger sur slot_sessions), quel que soit
+       le lien utilisé ici : rien à envoyer depuis le navigateur. */
     // Un passage absent/présent change les 10 titulaires effectifs : republier la compo
     // partagée pour que le lock de 21h30 la reprenne telle quelle au lieu de tout reshuffler
     var slot = INSCRIPTION_SLOTS.find(function(sl){ return sl.id === sessionId; });
@@ -8421,6 +8668,7 @@ function insConfirmMatch(matchSlotId, playerName){
   if(!overlay) return;
   document.getElementById('ins-confirm-name').textContent=playerName;
   document.getElementById('ins-confirm-sub').textContent='';
+  _pushConfirmLine('ins-confirm-push', '', '', 'sub_in');
   document.getElementById('ins-confirm-quiet').style.display='none';
   document.getElementById('ins-confirm-ok').textContent='SE DÉSINSCRIRE';
   document.getElementById('ins-confirm-ok').onclick=function(){
@@ -8461,6 +8709,7 @@ function insConfirm(slotId, playerName){
   var imp=slot?_unregisterImpact(slot, playerName):{inPlay:false};
   document.getElementById('ins-confirm-name').textContent=playerName;
   document.getElementById('ins-confirm-sub').textContent=!imp.inPlay?'':(imp.substitute?imp.substitute+' prend sa place.':'Personne au banc pour le remplacer.');
+  _pushConfirmLine('ins-confirm-push', slotId, imp.inPlay?imp.substitute:'', 'sub_in');
   document.getElementById('ins-confirm-ok').textContent=imp.inPlay?'SE DÉSINSCRIRE + PRÉVENIR 📲':'SE DÉSINSCRIRE';
   var quiet=document.getElementById('ins-confirm-quiet');
   quiet.style.display=imp.inPlay?'inline-block':'none';
@@ -8516,7 +8765,7 @@ function doRegister(slotId){
   if(btn) btn.disabled=true;
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
   var matchPromise=slot&&slot.matchEvent?sbGetRegistrations(slot.matchEvent.id):Promise.resolve([]);
-  sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); }).catch(function(e){ console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false; });
+  sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); if(name===_myLinked()) _pushNudge(); }).catch(function(e){ console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false; });
 }
 
 function doUnregister(slotId, playerName){
@@ -9697,6 +9946,7 @@ function updateCountdown() {
     <div class="cf-title" id="abs-confirm-title">Se désister</div>
     <div id="abs-confirm-name" class="cf-name"></div>
     <div id="abs-confirm-sub" class="cf-sub"></div>
+    <div id="abs-confirm-push" class="cf-push" style="display:none"></div>
     <div class="cf-btns">
       <button id="abs-confirm-cancel" class="cf-cancel">Annuler</button>
       <button id="abs-confirm-ok" class="cf-ok cf-ok-wa">CONFIRMER + PRÉVENIR 📲</button>
@@ -9704,11 +9954,15 @@ function updateCountdown() {
     <button id="abs-confirm-quiet" class="cf-quiet">Se désister sans prévenir le groupe</button>
   </div>
 </div>
+<div id="push-overlay" class="cf-overlay" style="display:none" onclick="if(event.target===this)closePushModal()">
+  <div class="cf-box push-box" id="push-box"></div>
+</div>
 <div id="ins-confirm-overlay" class="cf-overlay" style="display:none">
   <div class="cf-box">
     <div class="cf-title">Désinscrire</div>
     <div id="ins-confirm-name" class="cf-name"></div>
     <div id="ins-confirm-sub" class="cf-sub"></div>
+    <div id="ins-confirm-push" class="cf-push" style="display:none"></div>
     <div class="cf-btns">
       <button id="ins-confirm-cancel" class="cf-cancel">Annuler</button>
       <button id="ins-confirm-ok" class="cf-ok">SE DÉSINSCRIRE</button>

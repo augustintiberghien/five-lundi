@@ -1,0 +1,88 @@
+name: Notifications push · mise en place
+
+# À lancer à la main (onglet Actions › « Notifications push · mise en place » › Run workflow).
+# Relançable sans risque.
+#
+#  1. Applique supabase/migrations/20261213_push.sql (API de gestion Supabase).
+#     Si l'étape échoue : coller le fichier dans l'éditeur SQL du tableau de bord.
+#  2. Crée la paire de clés VAPID et la dépose dans les secrets des Edge Functions,
+#     SEULEMENT si elle n'existe pas déjà : en changer rendrait caducs tous les
+#     abonnements (cocher « regenerate_keys » pour le faire exprès).
+#     La clé privée n'apparaît jamais en clair, ni ici ni dans le dépôt.
+#  3. Supprime l'ancienne fonction notify-substitute (envoyait à n'importe quel
+#     prénom passé par le navigateur, remplacée par push-send).
+#  4. Vérifie que push-send répond et sert la clé publique.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply_migration:
+        description: Appliquer la migration SQL
+        type: boolean
+        default: true
+      regenerate_keys:
+        description: Recréer les clés VAPID (désabonne tout le monde)
+        type: boolean
+        default: false
+
+env:
+  REF: fewbqcbzlmanmidvrxhs
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Migration SQL
+        if: ${{ inputs.apply_migration }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          jq -Rs '{query: .}' supabase/migrations/20261213_push.sql > body.json
+          code=$(curl -s -o out.json -w '%{http_code}' -X POST \
+            "https://api.supabase.com/v1/projects/$REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H 'Content-Type: application/json' \
+            --data @body.json)
+          echo "HTTP $code"; head -c 600 out.json; echo
+          if [ "${code:0:1}" != 2 ]; then
+            echo "::error::Migration refusée : coller supabase/migrations/20261213_push.sql dans l'éditeur SQL du tableau de bord."
+            exit 1
+          fi
+
+      - name: Clés VAPID
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if supabase secrets list --project-ref "$REF" | grep -q VAPID_PRIVATE_KEY && [ "${{ inputs.regenerate_keys }}" != true ]; then
+            echo "Clés VAPID déjà en place : on n'y touche pas."
+            exit 0
+          fi
+          node -e '
+            const c = require("crypto");
+            const k = c.generateKeyPairSync("ec", {namedCurve: "prime256v1"}).privateKey.export({format: "jwk"});
+            const pub = Buffer.concat([Buffer.from([4]), Buffer.from(k.x, "base64url"), Buffer.from(k.y, "base64url")]).toString("base64url");
+            require("fs").writeFileSync("vapid.env", `VAPID_PUBLIC_KEY=${pub}\nVAPID_PRIVATE_KEY=${k.d}\n`);
+          '
+          echo "::add-mask::$(grep VAPID_PRIVATE_KEY vapid.env | cut -d= -f2)"
+          echo "VAPID_SUBJECT=https://augustintiberghien.github.io/five-lundi/" >> vapid.env
+          supabase secrets set --project-ref "$REF" --env-file vapid.env
+          grep VAPID_PUBLIC_KEY vapid.env
+          rm -f vapid.env
+
+      - name: Retrait de notify-substitute
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions delete notify-substitute --project-ref "$REF" --yes \
+            || echo "notify-substitute absente ou déjà supprimée."
+
+      - name: Vérification
+        run: |
+          sleep 15
+          KEY=$(grep -o "^var SB_KEY  = '[^']*" index.html | cut -d"'" -f2)
+          curl -s "https://$REF.supabase.co/functions/v1/push-send?vapid=1" -H "Authorization: Bearer $KEY" | tee pk.json; echo
+          grep -q '"publicKey":"B' pk.json || { echo "::warning::push-send ne sert pas encore la clé (déployée ? cf. deploy-functions.yml)"; }
