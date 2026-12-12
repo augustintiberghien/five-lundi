@@ -382,6 +382,16 @@ Le formulaire s'affiche sous le terrain à partir de 22h30 Paris le soir du matc
 
 `formulaire` → Edge Function `submit-score` → **`GITHUB_PAT`** → `workflow_dispatch` sur `set-score.yml` → `set_score.py` + `update_stats.py` → commit « Auto : score … » poussé sur `main`.
 
+**Réservée aux liens perso depuis le 12 décembre 2026** (choix de l'utilisateur : « joueurs avec un lien
+activé, plus l'admin »). Le premier score envoyé l'emporte (`set_score.py` n'écrase jamais) : on ne le
+laisse plus à n'importe qui. `submit-score` exige l'en-tête `x-player-token` et le vérifie par
+`player_whoami()` (403 « Réservé aux joueurs avec leur lien perso » sinon) ; sans lien, le site affiche
+« 🔒 Le score se saisit avec ton lien perso » à la place du formulaire. **Trace** : le prénom part dans
+l'entrée `by` de `set-score.yml`, et le commit devient `Auto : score s33 → 8-6 (A) · saisi par Khalid`.
+Le même jour, les entrées du workflow sont passées par l'environnement (elles étaient interpolées par
+`${{ }}` dans le script shell du commit : injection possible depuis un formulaire public).
+Le test à blanc ci-dessous demande donc maintenant un jeton : `-H "x-player-token: <jeton admin>"`.
+
 ⚠️ **`GITHUB_PAT` est un token GitHub stocké dans les secrets Supabase** (Project Settings → Edge Functions → Secrets), pas dans les secrets GitHub. Il doit être *fine-grained*, limité au dépôt `five-lundi`, avec la permission **Actions : Read and write**. Il expire — et son expiration est passée inaperçue de mai à juillet 2026, période pendant laquelle la saisie sur le site n'a jamais fonctionné et où tous les scores ont été rentrés à la main.
 
 Diagnostic en une commande (payload volontairement invalide, rejeté avant tout appel à GitHub) :
