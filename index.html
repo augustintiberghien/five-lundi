@@ -874,6 +874,12 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .pr-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;
   font-family:'Saira',sans-serif;font-size:.78rem;padding:.45rem 0}
 .pr-search input::placeholder{color:rgba(255,255,255,.3)}
+/* iPhone : Safari zoome sur tout champ dont le texte fait moins de 16 px, et la page reste
+   zoomée après. On passe les champs à 16 px sur iOS seulement (-webkit-touch-callout
+   n'existe que là) : le rendu ordinateur et Android ne bouge pas. */
+@supports (-webkit-touch-callout:none){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)!important}
+}
 .pr-sug{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem .4rem 0;max-height:8.2rem;overflow-y:auto}
 .pr-sug[hidden]{display:none}
 .pr-sug button.me{border-color:rgba(255,228,155,.5);background:rgba(255,228,155,.06);color:#FFE49B}

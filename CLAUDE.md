@@ -864,7 +864,8 @@ le portait — un seul à la fois, celui du match affiché.
 - **Filtre par prénom** : pastilles de prénoms sous le champ (`#pr-sug`, `_prSug`), visibles tant
   qu'il a le focus, filtrées par début de prénom, limitées aux prénoms cités sur la période ; le
   joueur connecté (lien perso) en tête, en or. ⚠️ Plus de `datalist` (12 décembre 2026) : sur
-  iPhone la liste native ne s'affichait pas. Chaque carte affiche le nombre de mentions **et la couleur portée ce soir-là**
+  iPhone la liste native ne s'affichait pas. ⚠️ **Champs de saisie à 16 px sur iPhone** (règle `@supports (-webkit-touch-callout:none)` près de `.pr-search`) :
+  sous 16 px Safari zoome au toucher et la page reste zoomée. Tout nouveau champ en hérite, ne pas l'annuler. Chaque carte affiche le nombre de mentions **et la couleur portée ce soir-là**
   (`_prWore`), les occurrences sont surlignées dans l'article déplié.
 
 **Mise en page (décembre 2026)** : même barre collante que Stats (`#pr-bar`, classes `.st-bar` / `.st-seg` /
