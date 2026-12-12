@@ -1138,6 +1138,33 @@ restées bloquées sur « authentification d'abord », pensée comme l'authentif
 Google, e-mail). Personne n'a cherché plus léger. Un lien perso suffit à savoir à qui on parle : quand un
 verrou est jugé « hors de portée », chercher la version la plus simple qui lève le même risque.
 
+## Carte du joueur connecté (décembre 2026)
+
+Pour un téléphone relié à un **lien perso** (`_myLinked()`), une carte au-dessus des onglets (`#me-card`)
+montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien. Pas de titre générique
+(« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
+le titre est la question elle-même.
+
+- **Où** : seulement sur la session d'arrivée (`_landingSession`, donc le prochain lundi, ou le match de la
+  veille tant que son vote court), jamais sur Stats / Joueurs / Presse / Inscriptions (`_meSession`).
+- **États** (`_meSlotHtml` sur un créneau ouvert, `_meMatchHtml` sur une entrée `SESSIONS`) :
+  pas inscrit (« Tu joues lundi 14 ? », jauge 10 cases, « Pas cette fois » → `me_skip_<créneau>`) ·
+  inscrit sans compo (< 10) · titulaire à confirmer (pastille de couleur, coéquipiers, « 3 sur 5 ont
+  confirmé », « la compo peut encore bouger jusqu'à 21h30 ») · **appelé du banc** (même carte en doré :
+  dans la compo alors que son rang d'inscription dépasse 10) · confirmé et banc en **une ligne** · absent
+  (« Je peux finalement ») · rien de 21h30 à 22h30 · **score** (compteurs −/+, lien perso requis, « Voter
+  d'abord » → `me_skipscore_<id>`) · **vote** (tableau d'affichage du score, anneau de la couleur de
+  l'équipe, commentaire, pas de vote pour soi) · disparaît une fois le vote envoyé.
+- **Aucune règle recopiée** : titulaires = compo publiée, banc = `_rosterOrder`, heures = `_slotLocked`,
+  `_matchDateParis`, `mvpIsOpen`. Les écritures passent par les fonctions du site : `doRegister(slot, nom)`
+  (2ᵉ argument ajouté, rend sa promesse), `doUnregister`, `setPresence` (donc la fenêtre de désistement +
+  WhatsApp), `_mvpCast` (cœur de `submitMvpVote`, extrait) et `_postScore` (cœur de `_submitScore`, extrait).
+- **Rafraîchissement** : `_meCardSync()` est appelée par `setActiveTab`, par `renderPresence` (qui pose
+  `window._presFor`) et chaque minute. Elle ne repeint que si le HTML change ; le commentaire du vote n'en
+  fait pas partie (sinon la minuterie replierait le clavier en pleine saisie).
+- Testé dans Chromium, base simulée et horloge truquée : 12 scénarios (dont sans lien, compo figée à
+  21h45, 22h10 avant le vote, vote déjà fait ailleurs), écritures vérifiées une à une, 320 px sans débordement.
+
 ## Notifications push (décembre 2026)
 
 Phase 1 en place : **« tu passes titulaire » / « tu repasses au banc »**. Remplace le code de mai 2026, qui
