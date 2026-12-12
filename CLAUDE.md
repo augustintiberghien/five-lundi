@@ -1080,7 +1080,50 @@ remplace les deux au démarrage, donc une divergence ne se voit que quelques diz
 millisecondes — mais **ne pas la laisser s'installer** : c'est ce bloc statique qui
 s'affiche sur une connexion lente, exactement quand l'écran de chargement sert vraiment.
 
+## Liens perso : savoir qui est qui (décembre 2026)
+
+Chaque joueur peut recevoir un **lien perso** `https://augustintiberghien.github.io/five-lundi/?j=<jeton>`.
+Ouvert une fois, le téléphone le retient (`localStorage` `player_token` / `player_linked`), l'envoie dans
+l'en-tête `x-player-token` de chaque requête Supabase, et le prénom devient **protégé** : la base refuse
+vote, inscription, désinscription et présence sous ce prénom sans le bon jeton.
+
+- **Rien d'obligatoire.** L'adresse du site ne change pas. Un prénom n'est protégé qu'après ouverture de
+  son lien (`activated_at`) : ceux qui ne veulent pas de lien continuent avec le menu « Je suis ».
+  **`Invité` n'a jamais de lien** (nom partagé) ; un joueur connecté peut toujours inscrire « Invité ».
+- **C'est la base qui contrôle**, par des triggers (`guard_player_name` sur `votes`, `presences`,
+  `registrations`, migration `supabase/migrations/20261212_player_links.sql`) : la clé anon est publique,
+  un contrôle côté site ne protégerait rien. Le site (`_PROTECTED`, `_guardName`, `_lockedOut`) ne fait que
+  prévenir avant d'écrire : 🔒 dans les menus, menu du vote figé sur le joueur connecté, badge `🔒 Prénom`
+  dans l'en-tête, message d'accueil à l'ouverture du lien.
+- **Jetons jamais en clair** : `player_tokens` ne garde que le SHA-256, illisible avec la clé anon. Les liens
+  se génèrent avec `supabase/player_links_generate.sql`, **dans l'éditeur SQL du tableau de bord
+  uniquement** (les journaux des workflows d'un dépôt public sont publics) ; ne jamais les committer.
+  Relançable : un prénom déjà pourvu est ignoré ; la liste `a_refaire` remplace un lien perdu ou transféré
+  (l'ancien cesse de marcher, la protection reste). Nouveau joueur : l'ajouter à la liste `joueurs`.
+- **Téléphone perdu** : le même lien marche sur le nouveau (il n'est pas à usage unique). Volé : `a_refaire`.
+- Le jeton est **retiré de l'adresse** dès l'ouverture (`history.replaceState`) pour ne pas finir dans une
+  capture ou un lien recopié.
+- **Admin** : le SQL direct et la clé `service_role` passent outre les triggers. `cancel_slot.py` utilise
+  `SUPABASE_SERVICE_ROLE_KEY` (secret GitHub) s'il existe ; sans lui, il échoue avec un message clair dès
+  qu'un inscrit du créneau est protégé. Les scripts qui ne font que lire (`lock_session.py`…) ne changent pas.
+- L'appel à l'Edge Function `notify-substitute` passe `sbHeaders(true)` (sans jeton) : son préflight CORS
+  n'autorise pas `x-player-token`. Toute nouvelle Edge Function appelée avec `sbHeaders()` doit l'autoriser.
+- Testé sur un Postgres 16 local qui imite Supabase (rôles anon/service_role, `request.headers`,
+  `request.jwt.claims`) : 17 scénarios, dont vote sous un prénom protégé sans lien (refusé), avec le lien
+  d'un autre (refusé), avec le sien (accepté), PATCH/DELETE de présence et désinscription (refusés), lecture
+  de `player_tokens` (refusée). Puis dans Chromium, écritures interceptées.
+
+⚠️ **Erreur de raisonnement à ne pas refaire.** De septembre à décembre 2026, les notifications push sont
+restées bloquées sur « authentification d'abord », pensée comme l'authentification de l'app mobile (comptes,
+Google, e-mail). Personne n'a cherché plus léger. Un lien perso suffit à savoir à qui on parle : quand un
+verrou est jugé « hors de portée », chercher la version la plus simple qui lève le même risque.
+
 ## Notifications push : construites, jamais branchées — décision de septembre 2026
+
+> **Décembre 2026 : le premier verrou (« on ne sait pas à qui on parle ») est levé par les liens perso**
+> (section ci-dessus). L'abonnement doit être rattaché à `_myLinked()`, jamais au prénom tapé, et
+> `push_subscriptions` protégée comme les autres tables. Restent les verrous techniques ci-dessous
+> (VAPID, migration, icône déjà ajoutée depuis) et le geste d'installation sur iPhone.
 
 Le code existe et il est complet : `registerPushSubscription` dans `index.html`, `sw.js`
 (affichage + clic), les Edge Functions `send-push` et `notify-substitute`, la migration
@@ -1232,7 +1275,7 @@ Application mobile (React Native) iOS + Android pour généraliser le concept à
 ### Infra
 - [ ] **Authentification** — connexion Google OAuth (+ email/password fallback)
 - [ ] **Supabase** — tout automatiser : sessions, inscriptions, votes MVP, stats, articles, profils, photos
-- [ ] **Notifications push** — relances ciblées, ex. : joueur titulaire dans 3 jours sans statut → push "Tu joues lundi ? Confirme ta présence". **Code écrit, jamais branché** : dépend de l'authentification, sans laquelle on ne peut pas garantir qu'on prévient le bon joueur (cf. « Notifications push : construites, jamais branchées »)
+- [ ] **Notifications push** — relances ciblées, ex. : joueur titulaire dans 3 jours sans statut → push "Tu joues lundi ? Confirme ta présence". **Code écrit, jamais branché.** Sur le site, l'identité est désormais réglée par les liens perso (décembre 2026) ; restent VAPID, la migration `push_subscriptions` et l'installation sur iPhone
 
 ## Revue du 8 septembre 2026 (tour complet du site)
 

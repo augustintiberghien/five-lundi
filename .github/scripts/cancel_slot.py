@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -18,16 +19,29 @@ with open('index.html', encoding='utf-8') as f:
 
 SB_URL = re.search(r"var SB_URL\s*=\s*'([^']+)'", content).group(1)
 SB_KEY = re.search(r"var SB_KEY\s*=\s*'([^']+)'", content).group(1)
+# Depuis les liens perso (décembre 2026), la base refuse à la clé anon de supprimer
+# l'inscription ou la présence d'un joueur dont le prénom est protégé. La clé
+# service_role (secret GitHub SUPABASE_SERVICE_ROLE_KEY) passe outre ; sans elle,
+# le script marche tant qu'aucun inscrit du créneau n'a activé son lien.
+SERVICE_KEY = os.environ.get('SB_SERVICE_KEY', '').strip()
+KEY = SERVICE_KEY or SB_KEY
 
 
 def sb_delete(path):
     req = urllib.request.Request(
         SB_URL + path,
-        headers={'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Prefer': 'return=representation'},
+        headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Prefer': 'return=representation'},
         method='DELETE',
     )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read() or b'[]')
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read() or b'[]')
+    except urllib.error.HTTPError as e:
+        body = e.read().decode('utf-8', 'replace')
+        if 'nom_protege' in body and not SERVICE_KEY:
+            sys.exit("Refusé : un inscrit a un prénom protégé (lien perso). Ajouter le secret "
+                     "GitHub SUPABASE_SERVICE_ROLE_KEY (Supabase → Project Settings → API) et relancer.")
+        raise
 
 
 sid_q = urllib.parse.quote(SLOT_ID)
