@@ -353,12 +353,10 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   0%,100% { box-shadow: 0 0 6px 2px #7b00ff, 0 0 16px 4px #3d0080, 0 0 28px 6px #7b00ff44; border-color: #7b00ff; }
   50%      { box-shadow: 0 0 10px 3px #b44fff, 0 0 22px 6px #7b00ff, 0 0 34px 8px #b44fff44; border-color: #b44fff; }
 }
-@keyframes curse-flicker {
-  0%,100% { opacity: 1; } 92% { opacity: 1; } 94% { opacity: .6; } 96% { opacity: 1; } 98% { opacity: .7; }
-}
+/* Sans clignotement (décembre 2026), comme Enterré : la pulsation suffit. */
 .badge-curse .card {
   border-color: #7b00ff !important;
-  animation: curse-pulse 2s ease-in-out infinite, curse-flicker 4s ease-in-out infinite;
+  animation: curse-pulse 2s ease-in-out infinite;
   overflow: visible !important;
 }
 
