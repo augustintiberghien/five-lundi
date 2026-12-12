@@ -69,7 +69,7 @@ jobs:
           '
           echo "::add-mask::$(grep VAPID_PRIVATE_KEY vapid.env | cut -d= -f2)"
           echo "VAPID_SUBJECT=https://augustintiberghien.github.io/five-lundi/" >> vapid.env
-          supabase secrets set --project-ref "$REF" --env-file vapid.env
+          supabase secrets set --project-ref "$REF" --env-file vapid.env --yes
           grep VAPID_PUBLIC_KEY vapid.env
           rm -f vapid.env
 
