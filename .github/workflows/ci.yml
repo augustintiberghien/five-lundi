@@ -1,0 +1,43 @@
+name: ci
+
+# Vérifications du site sur chaque PR et chaque push sur main.
+# Volontairement PAS une vérification obligatoire de main : le lock de 21h30 et la saisie
+# du score poussent directement sur main (commits « Auto : »), une protection de branche
+# exigeant cette CI les bloquerait le lundi soir. Ces pushs-là, faits avec GITHUB_TOKEN,
+# ne déclenchent d'ailleurs pas ce workflow.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Syntaxe JS d'index.html
+        run: npm run check:syntax
+      - name: Syntaxe des scripts Python
+        run: npm run check:py
+      - name: Le lock rejoue l'algo d'équilibrage dans node
+        run: npm run check:lock
+      - name: Tests navigateur (données, dates, équilibrage, onglets)
+        run: npx playwright test

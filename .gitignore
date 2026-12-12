@@ -3,3 +3,7 @@ mobile/.expo/
 mobile/dist/
 mobile/build/
 .github/scripts/__pycache__/
+node_modules/
+test-results/
+playwright-report/
+__pycache__/

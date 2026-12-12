@@ -152,3 +152,14 @@ ajout. Ne jamais agrandir, ne pas ré-encoder si ça ne fait pas gagner d'octets
 Les notifications push étaient cochées au backlog alors que trois verrous les
 empêchaient de partir (clé VAPID vide, table absente, icône manquante). Une case cochée
 sur une fonction jamais branchée fait croire pendant des mois qu'elle marche.
+
+## 12. Un test qui n'a jamais échoué ne prouve rien
+
+La suite (`npm run check`, cf. `CLAUDE.md`) a été validée le 10 décembre 2026 en
+réintroduisant sept pannes passées : chacune doit faire échouer un test. Une première
+tentative pour « déplacer un helper hors du bloc du lock » passait au vert : l'endroit choisi
+tombait dans une autre tranche extraite. Le test n'était pas en cause, la panne simulée
+l'était. → Pour un nouveau test, le faire échouer au moins une fois sur l'ancien code.
+
+Lire le code de sortie, pas le texte : `commande | tail` rend le code de `tail`.
+

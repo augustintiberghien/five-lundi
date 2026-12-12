@@ -7,12 +7,41 @@
 
 ## Commande type pour chaque changement
 ```bash
+npm run check            # code de sortie 0 obligatoire
 git add index.html
 git commit -m "description"
 git push -u origin <branche-de-la-session>
 # puis PR + merge squash (outils MCP GitHub s'ils sont là, sinon gh api repos/augustintiberghien/five-lundi/pulls)
 # puis git fetch origin main && git rebase origin/main && git push origin <branche-de-la-session> --force-with-lease
 ```
+
+## Changements sûrs (depuis le 10 décembre 2026)
+
+- **Jamais de commit sur `main`** : branche, commit, push, PR (ce qui change, la cause, ce qui a été vérifié).
+- **Tout correctif ajoute un test qui échoue sur l'ancien code** et passe sur le nouveau ; toute nouvelle
+  fonction ajoute au moins un test de son comportement principal. C'est comme ça que la suite grandit.
+- **Avant de pousser : `npm run check`**, et lire le **code de sortie**, pas seulement le texte affiché
+  (un échec passé dans un `| tail` peut avoir l'air d'un succès).
+- **Fusionner seulement quand la CI est verte.** Claude ne fusionne pas de lui-même : l'utilisateur
+  le demande, PR par PR.
+
+Ce que vérifie `npm run check` (et le workflow `ci` sur chaque PR et chaque push sur `main`) :
+- `check:syntax` — chaque bloc `<script>` d'`index.html` compile (le « type check » d'un site sans build) ;
+- `check:py` — les scripts Python compilent ;
+- `check:lock` — `generate_compo` de `lock_session.py` rejoue l'algo dans node sur le roster de la
+  dernière session (casse si un helper sort des tranches extraites) ;
+- `npm test` (Playwright, Chromium, Supabase coupé) — `_computeStats(null)` ≡ tables figées, cohérence de
+  `SESSIONS` / `ARTICLES` / `FOCUS` / créneaux, libellés décorés, vote et atterrissage autour de minuit et
+  compte à rebours sous quatre fuseaux, équilibrage (déterminisme, `together`, couleur indépendante de
+  l'ordre), chaque onglet sans erreur JS ni défilement horizontal à 320 et 390 px, chaque article.
+
+Les tests ouvrent `index.html` en local et **coupent tout le réseau sauf Google Fonts** (les largeurs se
+mesurent avec les vraies polices). Ils ne lisent ni n'écrivent jamais dans Supabase. Le premier `npm ci`
+installe `@playwright/test` ; ne pas lancer `playwright install` dans le conteneur cloud (Chromium y est
+déjà), seulement en CI ou sur une autre machine.
+
+⚠️ **La CI n'est pas une vérification obligatoire de `main`**, et ne doit pas le devenir : le lock et la
+saisie du score poussent directement sur `main` le lundi soir, une protection de branche les bloquerait.
 
 ## Stack
 - **App** : single-file HTML (`index.html`, ~1 Mo) — tout est dedans : CSS, JS, photos joueurs en base64

@@ -1,0 +1,15 @@
+{
+  "name": "five-lundi-checks",
+  "private": true,
+  "description": "Vérifications du site (aucun build : sert uniquement aux tests et à la CI)",
+  "scripts": {
+    "check:syntax": "node tests/check-syntax.mjs",
+    "check:py": "python3 -m py_compile .github/scripts/*.py republish_compo.py flip_slot_colors.py",
+    "check:lock": "python3 tests/lock_extraction.py",
+    "test": "playwright test",
+    "check": "npm run check:syntax && npm run check:py && npm run check:lock && npm test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
