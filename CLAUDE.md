@@ -1168,6 +1168,33 @@ le titre est la question elle-même.
 - Testé dans Chromium, base simulée et horloge truquée : 12 scénarios (dont sans lien, compo figée à
   21h45, 22h10 avant le vote, vote déjà fait ailleurs), écritures vérifiées une à une, 320 px sans débordement.
 
+## « C'est toi » : le joueur connecté mis en avant (décembre 2026)
+
+Pour un téléphone relié à un **lien perso** (`_myLinked()`), le site repère ce joueur partout, **sans rien
+réorganiser** (demande de l'utilisateur : « partir de l'existant », design sobre). Sans lien : rien ne change —
+`presence_name` n'est qu'une supposition et ne déclenche aucune mise en avant (sauf, comme avant, l'ouverture
+des duos).
+
+- **Helpers** (près de `_myLinked`) : `_me()`, `_isMe(n)`, `_youTag(n)` (petite étiquette dorée `TOI`, classe
+  `.you-tag`). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
+  ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
+  c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
+- **Terrain** : ta carte cerclée d'or + `TOI` au-dessus (`.is-you-player`) ; si elle porte déjà un badge de
+  forme, `TOI` se range dans le badge (« 💀 Maudit · toi », `:has(.badge-label)`) au lieu de le chevaucher.
+- **Feuille de match** : ta ligne surlignée + `TOI`. **Vote clos** : ta barre surlignée, puis « Toi : 3 voix ·
+  ton vote : Samba » et les commentaires reçus si tu n'as pas gagné (`.mvp-you`).
+- **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Toi : 7ᵉ sur 16 · 56 % · Voir › »
+  (ou « Toi : 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
+  tête ; **hommes du match** : tes médaillons entourés et « Tes titres : … » ou « Pas encore de titre sur
+  cette période · ton meilleur score : 3 voix (7 décembre) ».
+- **Joueurs** : ta fiche en premier, entourée. **Presse** : bouton « Mes articles · N › » sous le champ de
+  recherche (il remplit le filtre existant). **À la une** : ta fiche joueur (`pl-<nom>`) assurée dans le
+  rail, juste après le dernier article (`buildPlan`). **Inscriptions** : ta ligne surlignée, « banc · 2ᵉ
+  remplaçant » si tu es au banc ; ta case dorée dans la bannière « en formation ».
+- Vérifié dans Chromium à 320 et 390 px, avec et sans lien : aucune erreur, aucune écriture, aucun nouveau
+  débordement (les 326 px mesurés à 320 px existent aussi sans lien : police de repli, Google Fonts coupé
+  dans le test).
+
 ## Notifications push (décembre 2026)
 
 Phase 1 en place : **« tu passes titulaire » / « tu repasses au banc »**. Remplace le code de mai 2026, qui
