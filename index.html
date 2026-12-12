@@ -874,6 +874,10 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .pr-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;
   font-family:'Saira',sans-serif;font-size:.78rem;padding:.45rem 0}
 .pr-search input::placeholder{color:rgba(255,255,255,.3)}
+.pr-sug{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem .4rem 0;max-height:8.2rem;overflow-y:auto}
+.pr-sug[hidden]{display:none}
+.pr-sug button.me{border-color:rgba(255,228,155,.5);background:rgba(255,228,155,.06);color:#FFE49B}
+.pr-sug button{padding:.3rem .65rem;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.85);font-family:'Saira Condensed',sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.04em;cursor:pointer;min-height:30px}
 .pr-mine{display:block;margin:.45rem .4rem 0 auto;padding:.22rem .6rem;border-radius:999px;background:transparent;border:1px solid rgba(255,228,155,.35);color:#FFE49B;font-family:'Saira Condensed',sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.06em;cursor:pointer}
 .pr-x{background:transparent;border:none;color:rgba(255,255,255,.35);font-size:.8rem;
   cursor:pointer;padding:.3rem .5rem;line-height:1}
@@ -8618,6 +8622,40 @@ function _prClear(){
   _prRenderList();
 }
 
+/* Pastilles de prenoms sous le champ de recherche (cf. renderPresseView). */
+var _prSugT = null;
+function _prSug(){
+  clearTimeout(_prSugT);
+  var box = document.getElementById('pr-sug'), inp = document.getElementById('pr-q');
+  if(!box || !inp) return;
+  var q = _prNorm(inp.value.trim()), scope = _presseScope();
+  var names = Object.keys(PLAYER_NOTES).filter(function(n){
+    var k = _prNorm(n);
+    if(q && (k === q || k.indexOf(q) !== 0)) return false;
+    return _prCountFor(n, scope) + _focusFiltered(scope, _prRegex(n)).length > 0;
+  }).sort(function(a, b){ return a.localeCompare(b, 'fr'); });
+  /* Le joueur connecte (lien perso) passe en tete, en or. */
+  var me = _me(), mi = me ? names.indexOf(me) : -1;
+  if(mi > 0){ names.splice(mi, 1); names.unshift(me); }
+  if(!names.length){ box.hidden = true; box.innerHTML = ''; return; }
+  box.innerHTML = names.map(function(n){
+    return '<button type="button"' + (n === me ? ' class="me"' : '') + ' onmousedown="event.preventDefault()" '
+      + 'onclick="_prSugPick(this.textContent)">' + _prEsc(n) + '</button>';
+  }).join('');
+  box.hidden = false;
+}
+function _prSugPick(n){
+  var inp = document.getElementById('pr-q');
+  if(inp){ inp.value = n; inp.blur(); }
+  _prSearch(n);
+  _prSugHide(true);
+}
+function _prSugHide(now){
+  clearTimeout(_prSugT);
+  var go = function(){ var b = document.getElementById('pr-sug'); if(b) b.hidden = true; };
+  if(now === true) go(); else _prSugT = setTimeout(go, 200);
+}
+
 /* Saison d'un focus = celle du match qu'il raconte. */
 function _focusSeason(f){
   var s = SESSIONS.filter(function(x){ return x.id === f.session; })[0];
@@ -8772,9 +8810,9 @@ function renderPresseView(){
 
   /* Filtre par prenom. La datalist donne l'autocompletion native du telephone. */
   h += '<div class="pr-search">';
-  h += '<input id="pr-q" list="pr-names" type="search" autocomplete="off" '
+  h += '<input id="pr-q" type="search" autocomplete="off" '
      + 'placeholder="Filtrer par prénom…" value="' + _prEsc(_presseQuery) + '" '
-     + 'oninput="_prSearch(this.value)">';
+     + 'oninput="_prSearch(this.value);_prSug()" onfocus="_prSug()" onblur="_prSugHide()">';
   h += '<button class="pr-x" onclick="_prClear()" title="Effacer">✕</button>';
   h += '</div>';
   /* Lien perso : raccourci vers les articles qui le citent (le filtre existant, pré-rempli). */
@@ -8783,11 +8821,10 @@ function renderPresseView(){
     var _pn = _prCountFor(_pme, scope) + _focusFiltered(scope, _prRegex(_pme)).length;
     if(_pn) h += '<button class="pr-mine" onclick="var i=document.getElementById(\'pr-q\');if(i)i.value=\'' + _pme.replace(/'/g,"\\'") + '\';_prSearch(\'' + _pme.replace(/'/g,"\\'") + '\')">Mes articles · ' + _pn + ' ›</button>';
   }
-  h += '<datalist id="pr-names">';
-  Object.keys(PLAYER_NOTES).sort().forEach(function(n){
-    h += '<option value="' + _prEsc(n) + '"></option>';
-  });
-  h += '</datalist>';
+  /* Suggestions de prenoms. Plus de <datalist> : sur telephone (iPhone surtout) la
+     liste native ne s'affichait pas. Pastilles maison, visibles tant que le champ a
+     le focus, limitees aux prenoms cites sur la periode. */
+  h += '<div id="pr-sug" class="pr-sug" hidden></div>';
 
   /* Section 1 : comptes rendus de match */
   h += '<section id="pr-matches" class="st-sec">';
