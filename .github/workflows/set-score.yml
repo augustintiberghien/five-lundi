@@ -15,6 +15,10 @@ on:
       winner:
         description: 'Gagnant (A ou B)'
         required: true
+      by:
+        description: 'Joueur qui a saisi le score (lien perso), pour la trace'
+        required: false
+        default: ''
 
 jobs:
   set-score:
@@ -37,11 +41,21 @@ jobs:
       - name: Recalculer PLAYER_STATS + PAIR_STATS
         run: python3 .github/scripts/update_stats.py
 
+      # Les entrées passent par l'environnement, jamais par ${{ }} dans le script :
+      # elles viennent d'un formulaire public, interpolées elles seraient exécutées par le shell.
       - name: Commit & push
+        env:
+          SESSION_ID: ${{ inputs.session_id }}
+          SCORE_A:    ${{ inputs.score_a }}
+          SCORE_B:    ${{ inputs.score_b }}
+          WINNER:     ${{ inputs.winner }}
+          BY:         ${{ inputs.by }}
         run: |
           git config user.name "five-lundi-bot"
           git config user.email "bot@five-lundi.fr"
           git add index.html
           git diff --cached --quiet && echo "Rien à committer" && exit 0
-          git commit -m "Auto : score ${{ inputs.session_id }} → ${{ inputs.score_a }}-${{ inputs.score_b }} (${{ inputs.winner }})"
+          MSG="Auto : score $SESSION_ID → $SCORE_A-$SCORE_B ($WINNER)"
+          if [ -n "$BY" ]; then MSG="$MSG · saisi par $BY"; fi
+          git commit -m "$MSG"
           git push origin HEAD:main

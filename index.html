@@ -1862,6 +1862,13 @@ function renderScoreForm(s) {
   if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); return; }
   var expired = _scorePendingExpired(s.id);
 
+  /* Saisie réservée aux liens perso (la fonction submit-score refuse sans jeton). */
+  if (!_myToken()) {
+    wrap.style.display = 'block';
+    wrap.innerHTML = '<div style="font-size:.78rem;color:rgba(255,255,255,.6);line-height:1.45">🔒 Le score se saisit avec ton <b>lien perso</b>.<br>Ouvre celui que tu as reçu sur WhatsApp pour le rentrer.</div>';
+    return;
+  }
+
   wrap.style.display = 'block';
   wrap.innerHTML =
     '<div class="score-inputs">' +
@@ -1941,7 +1948,8 @@ async function _submitScore(sessionId) {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'x-player-token': _myToken()
       },
       body: JSON.stringify({session_id: sessionId, score_a: a, score_b: b})
     });
