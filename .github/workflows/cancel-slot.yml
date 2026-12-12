@@ -20,6 +20,7 @@ jobs:
       - name: Supprimer les inscriptions et le créneau
         env:
           SLOT_ID: ${{ inputs.slot_id }}
+          SB_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 .github/scripts/cancel_slot.py
 
       - name: Commit & push si changement

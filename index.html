@@ -27,6 +27,10 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .title{font-family:'Saira Condensed',sans-serif;font-size:clamp(1.9rem,4.6vw,2.6rem);font-weight:700;
   color:#FFE49B;letter-spacing:.1em;text-transform:uppercase;line-height:1}
 /* Marque compacte (décembre 2026) : une seule ligne fine sous le titre, plus de cartouche noir. */
+.link-badge{margin-left:.6em;padding:.05em .55em;border:1px solid rgba(74,222,128,.45);border-radius:999px;color:#86efac;letter-spacing:.12em}
+.link-toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:9999;width:min(92vw,360px);background:#0f2418;border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:.8rem 1rem;color:#e7f5ec;font-family:'Saira Condensed',sans-serif;font-size:.95rem;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .5s}
+.link-toast small{color:rgba(231,245,236,.7);font-size:.82rem}
+.link-toast.out{opacity:0}
 .brand-sub{font-family:'Saira Condensed',sans-serif;font-size:clamp(.68rem,1.9vw,.8rem);font-weight:600;color:rgba(255,228,155,.62);letter-spacing:.34em;text-transform:uppercase;margin-top:.3rem;padding-left:.34em}
 
 /* ONGLETS SESSION */
@@ -1612,7 +1616,7 @@ header{padding-top:.7rem}
 
 <header>
   <div class="title">vestiaire</div>
-  <div class="brand-sub">Five Lundi · Urban</div>
+  <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none"></span></div>
   <div class="countdown-wrap" id="countdown-wrap"><div class="countdown-label">Prochain match</div><div id="countdown-timer">…</div></div>
 </header>
 
@@ -4205,14 +4209,106 @@ var SB_URL  = 'https://fewbqcbzlmanmidvrxhs.supabase.co';
 var SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZld2JxY2J6bG1hbm1pZHZyeGhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NTkyNDAsImV4cCI6MjA5MzUzNTI0MH0.UnLqDjHSG4NwDOYmKfBW55uruEQeL6q_cijrddFQDYM';
 
 var VAPID_PUBLIC_KEY = '';
-function sbHeaders() {
-  return {
+/* noToken : pour les Edge Functions, dont le préflight CORS n'autorise pas x-player-token. */
+function sbHeaders(noToken) {
+  var h = {
     'apikey': SB_KEY,
     'Authorization': 'Bearer ' + SB_KEY,
     'Content-Type': 'application/json',
     'Prefer': 'return=representation'
   };
+  var t = noToken ? '' : _myToken();
+  if (t) h['x-player-token'] = t;
+  return h;
 }
+
+/* ══ LIEN PERSO (décembre 2026) ══════════════════════════════
+   Chaque joueur peut recevoir un lien …/five-lundi/?j=<jeton>. Ouvert une fois, le
+   téléphone le retient (localStorage player_token / player_linked) et l'envoie dans
+   l'en-tête x-player-token de chaque requête. Son prénom devient alors PROTÉGÉ :
+   la base refuse vote, inscription, désinscription et présence sous ce prénom sans
+   le bon jeton (triggers de supabase/migrations/20261212_player_links.sql — c'est
+   la base qui contrôle, la clé anon étant publique). Rien d'obligatoire : un prénom
+   sans lien activé, et « Invité », marchent comme avant.
+   Côté site, _PROTECTED ne sert qu'à prévenir avant d'écrire (🔒 dans les menus,
+   message clair) : la vraie barrière est en base. */
+var _PROTECTED = {};
+function _myToken()  { try { return localStorage.getItem('player_token')  || ''; } catch(e) { return ''; } }
+function _myLinked() { try { return localStorage.getItem('player_linked') || ''; } catch(e) { return ''; } }
+/* Prénom protégé par le lien de quelqu'un d'autre que ce téléphone. */
+function _lockedOut(name) { return !!(name && _PROTECTED[name] && name !== _myLinked()); }
+function _guardName(name, what) {
+  if (!_lockedOut(name)) return true;
+  alert('🔒 ' + name + ' a activé son lien perso : lui seul peut ' + what + ' sous ce prénom.\n'
+      + 'Si c\'est toi, ouvre le lien que tu as reçu sur WhatsApp.');
+  return false;
+}
+async function sbRpc(fn, args) {
+  var r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method:'POST', headers: sbHeaders(), body: JSON.stringify(args || {})});
+  if (!r.ok) throw new Error(fn + ' ' + r.status);
+  return r.json();
+}
+/* Erreur renvoyée par la base pour un prénom protégé (trigger guard_player_name). */
+async function _sbProtectedError(r) {
+  var err = await r.json().catch(function(){ return {}; });
+  return (err.message || '').indexOf('nom_protege') === 0 ? err : null;
+}
+function _linkToast(html) {
+  function go() {
+    var el = document.createElement('div');
+    el.className = 'link-toast';
+    el.innerHTML = html;
+    el.onclick = function(){ el.remove(); };
+    document.body.appendChild(el);
+    setTimeout(function(){ el.classList.add('out'); }, 6000);
+    setTimeout(function(){ el.remove(); }, 6600);
+  }
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+}
+function _renderLinkBadge() {
+  var el = document.getElementById('link-badge');
+  if (!el) return;
+  var me = _myLinked();
+  el.textContent = me ? '🔒 ' + me : '';
+  el.style.display = me ? '' : 'none';
+}
+_renderLinkBadge();
+var _protectedReady = sbRpc('protected_players').then(function(list) {
+  _PROTECTED = {};
+  (list || []).forEach(function(x) {
+    var n = typeof x === 'string' ? x : (x && (x.protected_players || x.name));
+    if (n) _PROTECTED[n] = true;
+  });
+}).catch(function(){ /* table absente ou réseau : comportement d'avant */ });
+
+/* Ouverture d'un lien perso : le jeton est retiré de l'adresse aussitôt (il ne doit
+   pas finir dans une capture d'écran ou un lien recopié), puis vérifié en base. */
+(function _activateLinkFromUrl() {
+  var m = /[?&]j=([0-9a-f]{16,64})(?:&|$)/i.exec(location.search);
+  if (!m) return;
+  var tok = m[1].toLowerCase();
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch(e) {}
+  sbRpc('player_activate', {p_token: tok}).then(function(name) {
+    if (typeof name !== 'string' || !name) {
+      _linkToast('⚠️ Ce lien perso n\'est plus valable.<br><small>Demande-en un nouveau.</small>');
+      return;
+    }
+    var prev = _myLinked();
+    try {
+      localStorage.setItem('player_token', tok);
+      localStorage.setItem('player_linked', name);
+      localStorage.setItem('presence_name', name);
+    } catch(e) {}
+    _PROTECTED[name] = true;
+    _renderLinkBadge();
+    if (prev !== name) {
+      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place.</small>');
+    }
+    if (window._cur && typeof renderSession === 'function') renderSession(window._cur);
+  }).catch(function() {
+    _linkToast('⚠️ Impossible de vérifier ton lien pour l\'instant.<br><small>Réessaie un peu plus tard.</small>');
+  });
+})();
 
 async function sbGetVotes(sessionId) {
   try {
@@ -4240,6 +4336,7 @@ async function sbInsertVote(sessionId, voter, motm, comment) {
     var err = await r.json().catch(function(){return {};});
     // code 23505 = unique violation = déjà voté
     if (err.code === '23505') throw new Error('already_voted');
+    if ((err.message || '').indexOf('nom_protege') === 0) throw new Error('protected');
     throw new Error('insert_failed');
   }
   return true;
@@ -5744,7 +5841,7 @@ async function notifySubstituteIfNeeded(s, absentName) {
         var substitute = bench[bi];
         await fetch(SB_URL + '/functions/v1/notify-substitute', {
           method: 'POST',
-          headers: Object.assign({}, sbHeaders(), {'Content-Type': 'application/json'}),
+          headers: Object.assign({}, sbHeaders(true), {'Content-Type': 'application/json'}),
           body: JSON.stringify({substitute: substitute, absentPlayer: absentName, sessionDate: s.date})
         });
       }
@@ -5880,6 +5977,7 @@ function _askAbsenceConfirm(sessionId, name, backStatus) {
 }
 
 function setPresence(sessionId, name, clickedStatus, skipConfirm) {
+  if (!_guardName(name, 'changer sa présence')) return;
   var prevName = localStorage.getItem('presence_name');
   localStorage.setItem('presence_name', name);
   if (name !== prevName) registerPushSubscription(name);
@@ -6171,11 +6269,14 @@ function _renderMvpInner(s, votes) {
     html += '<div id="mvp-form-' + s.id + '">';
 
     // Sélection voter
-    html += '<div class="mvp-voter-row"><label>Je suis</label><select id="mvp-voter-' + s.id + '" onchange="mvpRefreshCards(\'' + s.id + '\')">';
+    /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
+    var _me = _myLinked(), _meIn = _me && players.indexOf(_me) !== -1;
+    html += '<div class="mvp-voter-row"><label>Je suis</label><select id="mvp-voter-' + s.id + '"' + (_meIn ? ' disabled' : '') + ' onchange="mvpRefreshCards(\'' + s.id + '\')">';
     html += '<option value="">— choisis ton nom</option>';
     players.forEach(function(p) {
       var alreadyVoted = votes.some(function(v){ return v.voter === p; });
-      html += '<option value="' + p + '"' + (alreadyVoted ? ' disabled' : '') + '>' + p + (alreadyVoted ? ' ✓' : '') + '</option>';
+      var lock = _lockedOut(p);
+      html += '<option value="' + p + '"' + (alreadyVoted || lock ? ' disabled' : '') + (_meIn && p === _me ? ' selected' : '') + '>' + p + (alreadyVoted ? ' ✓' : lock ? ' 🔒' : '') + '</option>';
     });
     html += '</select></div>';
 
@@ -6199,7 +6300,7 @@ function _renderMvpInner(s, votes) {
     html += '<div class="mvp-comment-row"><textarea id="mvp-comment-' + s.id + '" placeholder="Pourquoi ? (optionnel)"></textarea></div>';
 
     // Bouton
-    html += '<div style="text-align:center"><button class="mvp-btn" id="mvp-submit-' + s.id + '" onclick="submitMvpVote(\'' + s.id + '\')">' + _mvpBtnLabel('') + '</button></div>';
+    html += '<div style="text-align:center"><button class="mvp-btn" id="mvp-submit-' + s.id + '" onclick="submitMvpVote(\'' + s.id + '\')">' + _mvpBtnLabel(_meIn ? _me : '') + '</button></div>';
 
     // Deadline
     var dl = mvpDeadline(s.date, s.id);
@@ -6246,6 +6347,7 @@ async function submitMvpVote(sid) {
   if (!voter) { alert('Sélectionne ton nom !'); return; }
   if (!motm)  { alert('Clique sur un joueur pour voter !'); return; }
   if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return; }
+  if (!_guardName(voter, 'voter')) return;
 
   // Vérifier localStorage
   var lsKey = 'mvp_voted_' + sid;
@@ -6278,6 +6380,9 @@ async function submitMvpVote(sid) {
     if (e.message === 'already_voted') {
       localStorage.setItem(lsKey, voter); // stocker quand même
       alert('Tu as déjà voté pour cette session !');
+    } else if (e.message === 'protected') {
+      _PROTECTED[voter] = true;
+      _guardName(voter, 'voter');
     } else {
       alert('Erreur lors du vote. Vérifie ta connexion.');
     }
@@ -8229,7 +8334,8 @@ function _updateSlotUI(slot, regs, myName, matchRegs){
   if(!slot.open||!formEl) return;
   var players=Object.keys(Object.assign({},PLAYER_STATS,PLAYER_NOTES)).sort();
   var regNames=regs.map(function(r){return r.player_name;});
-  var opts=players.map(function(n){var d=regNames.indexOf(n)!==-1;return '<option value="'+n+'"'+(d?' disabled':'')+'>'+(d?'✓ ':'')+n+'</option>';}).join('');
+  var _me=_myLinked();
+  var opts=players.map(function(n){var d=regNames.indexOf(n)!==-1,l=!d&&_lockedOut(n);return '<option value="'+n+'"'+(d||l?' disabled':'')+(!d&&n===_me?' selected':'')+'>'+(d?'✓ ':'')+n+(l?' 🔒':'')+'</option>';}).join('');
   formEl.innerHTML=`<div class="ins-register"><select class="ins-select" id="ins-input-${slot.id}"><option value="">— Ton prénom —</option>${opts}</select><button class="ins-btn" onclick="doRegister('${slot.id}')">S'inscrire</button></div>`;
 }
 
@@ -8320,6 +8426,7 @@ function _unregisterImpact(slot, name){
 function insConfirm(slotId, playerName){
   var overlay=document.getElementById('ins-confirm-overlay');
   if(!overlay) return;
+  if(!_guardName(playerName,'se désinscrire')) return;
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
   var imp=slot?_unregisterImpact(slot, playerName):{inPlay:false};
   document.getElementById('ins-confirm-name').textContent=playerName;
@@ -8347,6 +8454,7 @@ function doRegister(slotId){
   if(!input) return;
   var name=input.value.trim();
   if(!name){ return; }
+  if(!_guardName(name,'s\'inscrire')) return;
   /* Une inscription par navigateur et par creneau : le nom pose ici est memorise
      (ins_reg_<creneau>). Un autre nom est refuse tant que le premier figure encore
      sur la feuille — verifie cote serveur, donc se desinscrire (d'ici ou d'ailleurs)
