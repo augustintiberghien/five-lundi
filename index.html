@@ -1654,6 +1654,77 @@ header{padding-top:.7rem}
 .month-row.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
 @media (max-width:360px){.team-pill{font-size:.7rem}}
+/* ── Carte du joueur connecté (décembre 2026) ── */
+#me-card:empty{display:none}
+.mc{width:min(420px,calc(100vw - 1.6rem));margin:.95rem auto .45rem;box-sizing:border-box;border-radius:16px;padding:.9rem 1rem 1rem;background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5);font-family:'Saira',sans-serif;color:#fff;text-align:left;position:relative;animation:mcIn .35s ease-out}
+@keyframes mcIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.mc,.mc-dot{animation:none}}
+.mc.call{background:radial-gradient(120% 90% at 0% 0%,rgba(255,196,60,.2),rgba(255,196,60,.04) 60%),#151007;border-color:rgba(255,196,60,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -16px rgba(255,180,60,.6)}
+.mc-who{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:600;color:rgba(255,255,255,.62)}
+.mc-who .mc-av{width:26px;height:26px;font-size:.6rem}
+.mc-av{border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.55);flex:none}
+span.mc-av{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-weight:700;color:rgba(255,255,255,.75)}
+.mc-tag{margin-left:auto;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#FFC43C;display:flex;align-items:center;gap:.35rem}
+.mc-dot{width:6px;height:6px;border-radius:50%;background:#FFC43C;animation:mcPl 1.6s infinite}
+@keyframes mcPl{0%{box-shadow:0 0 0 0 rgba(255,196,60,.6)}70%{box-shadow:0 0 0 7px rgba(255,196,60,0)}100%{box-shadow:0 0 0 0 rgba(255,196,60,0)}}
+.mc-h{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:1.45rem;line-height:1.05;letter-spacing:.015em;margin:.6rem 0 .3rem}
+.mc.call .mc-h{color:#FFD36B}
+.mc-p{font-size:.95rem;line-height:1.5;color:rgba(255,255,255,.74)}
+.mc-p b{color:#fff;font-weight:600}
+.mc-note{font-size:.8rem;color:rgba(255,255,255,.45);margin-top:.45rem}
+.mc-pill{display:inline-block;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.06em;padding:.02rem .5rem .04rem;border-radius:999px;vertical-align:.08em;line-height:1.35;text-transform:uppercase}
+.mc-pill.w{background:#F3F1EA;color:#0b1a10}.mc-pill.b{background:#3D9BFF;color:#fff}
+.mc-mates{display:flex;align-items:center;margin:.7rem 0 0}
+.mc-mates .mc-av{width:30px;height:30px;margin-right:-7px;font-size:.62rem;box-shadow:0 0 0 2px #0a1a10,0 0 0 3.2px var(--r)}
+.mc-mates .mc-av.off{opacity:.45}
+.mc-mates em{font-style:normal;margin-left:1rem;font-size:.85rem;color:rgba(255,255,255,.55)}
+.mc-btns{display:flex;gap:.55rem;margin-top:.95rem}
+.mc-btn{flex:1;min-height:46px;border-radius:12px;border:0;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;background:#4ade80;color:#04210f;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 16px -8px rgba(74,222,128,.8);cursor:pointer;padding:0 .6rem}
+.mc.call .mc-btn{background:#FFC43C;color:#2a1a00;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 16px -8px rgba(255,196,60,.8)}
+.mc .mc-btn.no{flex:.8;background:transparent;color:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.mc-btn.gold{background:#FFE49B;color:#1d1606;box-shadow:0 6px 16px -8px rgba(255,228,155,.8)}
+.mc-btn:disabled{opacity:.55;cursor:default}
+.mc-slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:.75rem 0 .1rem}
+.mc-slots i{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}.mc-slots i.on{background:#4ade80}.mc-slots i.me{background:rgba(74,222,128,.35);outline:1px dashed #4ade80;outline-offset:1px}
+.mc-sec{display:block;width:100%;text-align:center;margin-top:.65rem;font-size:.85rem;color:rgba(255,255,255,.5);background:none;border:0;font-family:'Saira',sans-serif;padding:.2rem 0}
+button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}
+.mc.slim{padding:.6rem .75rem .6rem .6rem;display:flex;align-items:center;gap:.65rem}
+.mc-ck{width:32px;height:32px;border-radius:50%;background:#4ade80;color:#04210f;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.mc-ck.bn{background:rgba(255,165,0,.18);color:#FFB547;font-size:.8rem;box-shadow:inset 0 0 0 1px rgba(255,165,0,.5)}
+.mc-ck.off{background:rgba(239,68,68,.15);color:#f87171;box-shadow:inset 0 0 0 1px rgba(239,68,68,.45)}
+.mc.slim>div{min-width:0}
+.mc-t{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:1rem;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-t .mc-pill{font-size:.72rem}
+.mc-s{font-size:.8rem;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-x{margin-left:auto;font-size:.8rem;color:rgba(255,255,255,.6);white-space:nowrap;background:none;border:0;font-family:'Saira',sans-serif;padding:.5rem 0 .5rem .3rem;flex:none}
+.mc-board{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:.75rem 0 .2rem;padding:.55rem 0;border-radius:12px;background:rgba(0,0,0,.22)}
+.mc-board .tm{font-family:'Saira Condensed',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;width:5.5rem}
+.mc-board .tm.a{text-align:right}.mc-board .tm.l{opacity:.45}
+.mc-board .tm small{display:block;font-size:.62rem;letter-spacing:.18em;color:#4ade80}
+.mc-board .sc{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;letter-spacing:.04em;white-space:nowrap}
+.mc-board .sc span{opacity:.4}
+.mc-board .tbd{font-family:'Saira Condensed',sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.mc-vg{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.7rem;margin-top:.8rem}
+.mc-vg button{display:flex;flex-direction:column;align-items:center;gap:.32rem;font-family:'Saira',sans-serif;font-size:.8rem;color:rgba(255,255,255,.78);position:relative;background:none;border:0;padding:0;cursor:pointer;min-width:0}
+.mc-vg button span.nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-vg .mc-av{width:46px;height:46px;font-size:.8rem;box-shadow:0 0 0 2px #0a1a10,0 0 0 4px var(--r)}
+.mc-vg .w{--r:rgba(243,241,234,.9)}.mc-vg .bl{--r:#3D9BFF}
+.mc-vg button.sel{color:#fff;font-weight:700}
+.mc-vg button.sel .mc-av{box-shadow:0 0 0 2px #0a1a10,0 0 0 4px var(--r),0 0 0 6px #0a1a10,0 0 0 7.5px #FFE49B}
+.mc-vg button.sel::after{content:'★';position:absolute;top:-4px;right:calc(50% - 27px);width:17px;height:17px;border-radius:50%;background:#FFE49B;color:#1d1606;font-size:.62rem;display:flex;align-items:center;justify-content:center}
+.mc-vg-sep{grid-column:1/-1;height:1px;background:rgba(255,255,255,.07)}
+.mc-cm{margin-top:.85rem;display:block;width:100%;box-sizing:border-box;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:'Saira',sans-serif;font-size:16px;padding:.6rem .7rem;resize:none;line-height:1.45}
+.mc-cm::placeholder{color:rgba(255,255,255,.4)}
+.mc-cm:focus{outline:none;border-color:rgba(255,228,155,.5)}
+.mc button:focus-visible{outline:2px solid #FFE49B;outline-offset:2px}
+.mc-stp{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.7rem}
+.mc-stp .t{display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.mc-stp .st{display:flex;align-items:center;gap:.5rem}
+.mc-stp .st button{width:38px;height:38px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);background:transparent;color:#fff;font-size:1.15rem;cursor:pointer}
+.mc-stp .st b{font-family:'Saira Condensed',sans-serif;font-size:2.4rem;min-width:2rem;text-align:center;line-height:1}
+.mc-stp .dash{color:rgba(255,255,255,.3);font-size:1.6rem;margin-top:1.3rem}
+.mc-err{font-size:.82rem;color:#fca5a5;margin-top:.5rem;text-align:center}
+@media (max-width:340px){.mc{padding-left:.8rem;padding-right:.8rem}.mc-vg .mc-av{width:40px;height:40px}.mc-s{font-size:.74rem}.mc-stp{gap:.6rem}}
 </style>
 </head>
 <body>
@@ -1663,6 +1734,8 @@ header{padding-top:.7rem}
   <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none"></span><button id="push-bell" class="push-bell" onclick="openPushModal()" aria-label="Notifications" title="Notifications">🔔</button></div>
   <div class="countdown-wrap" id="countdown-wrap"><div class="countdown-label">Prochain match</div><div id="countdown-timer">…</div></div>
 </header>
+
+<div id="me-card" aria-live="polite"></div>
 
 <div class="tabs" id="tabs"></div>
 
@@ -1975,6 +2048,29 @@ function _renderScoreWaiting(s, pend, aLabel, bLabel) {
   }, 10000);
 }
 
+/* Envoi du score à submit-score, partagé par le formulaire et la carte du joueur
+   connecté. Renvoie '' si c'est parti (le score est noté « en attente »), sinon le
+   message à afficher. */
+async function _postScore(sessionId, a, b) {
+  try {
+    var res = await fetch(SB_URL + '/functions/v1/submit-score', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'x-player-token': _myToken()
+      },
+      body: JSON.stringify({session_id: sessionId, score_a: a, score_b: b})
+    });
+    var text = await res.text();
+    if (!res.ok) return 'Erreur : ' + text;
+    try { localStorage.setItem('score_pending_' + sessionId, JSON.stringify({a: a, b: b, t: Date.now()})); } catch(e) {}
+    return '';
+  } catch(e) {
+    return 'Erreur réseau.';
+  }
+}
+
 async function _submitScore(sessionId) {
   var a = parseInt(document.getElementById('sc-a').value, 10);
   var b = parseInt(document.getElementById('sc-b').value, 10);
@@ -1987,27 +2083,13 @@ async function _submitScore(sessionId) {
   btn.disabled = true;
   status.textContent = 'Envoi en cours…';
 
-  try {
-    var res = await fetch(SB_URL + '/functions/v1/submit-score', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json',
-        'x-player-token': _myToken()
-      },
-      body: JSON.stringify({session_id: sessionId, score_a: a, score_b: b})
-    });
-    var text = await res.text();
-    if (res.ok) {
-      try { localStorage.setItem('score_pending_' + sessionId, JSON.stringify({a: a, b: b, t: Date.now()})); } catch(e) {}
-      var cur = (typeof SESSIONS !== 'undefined') ? SESSIONS.filter(function(x){ return x.id === sessionId; })[0] : null;
-      renderScoreForm(cur || {id: sessionId, date: '', nameA: 'Blanche', nameB: 'Bleue'});
-    } else {
-      status.textContent = 'Erreur : ' + text;
-      btn.disabled = false;
-    }
-  } catch(e) {
-    status.textContent = 'Erreur réseau.';
+  var err = await _postScore(sessionId, a, b);
+  if (!err) {
+    var cur = (typeof SESSIONS !== 'undefined') ? SESSIONS.filter(function(x){ return x.id === sessionId; })[0] : null;
+    renderScoreForm(cur || {id: sessionId, date: '', nameA: 'Blanche', nameB: 'Bleue'});
+    if (typeof _meCardSync === 'function') _meCardSync();
+  } else {
+    status.textContent = err;
     btn.disabled = false;
   }
 }
@@ -3118,6 +3200,8 @@ function setActiveTab(id){
   document.querySelectorAll('.tab').forEach(function(t){
     t.classList.toggle('active', t.dataset.id===id);
   });
+  /* Tout changement de session ou de vue passe ici : la carte du joueur suit. */
+  if(typeof _meCardSync==='function') _meCardSync();
 }
 function showPitch(){
   var _vr=document.getElementById('view-recap'); if(_vr) _vr.style.display='none';
@@ -5649,6 +5733,8 @@ function renderPresence(s) {
     presences.forEach(function(p) { byName[p.name] = p.status; });
 
     window._presByName = byName;   /* lu par _absenceImpact (confirmation + WhatsApp) */
+    window._presFor = s.id;        /* lu par la carte du joueur connecté */
+    if (typeof _meCardSync === 'function') _meCardSync();
 
     var starterNames = (s._originalPlayers || s.players.map(function(p){ return p.name; }));
     var absentStarters = starterNames.filter(function(n){ return byName[n] === 'absent'; });
@@ -6724,6 +6810,40 @@ function _renderMvpInner(s, votes) {
   }
 }
 
+/* Envoi d'un vote, partagé par le formulaire et la carte du joueur connecté :
+   mêmes contrôles, mêmes messages. Renvoie true si le vote est parti. */
+async function _mvpCast(sid, voter, motm, comment) {
+  if (!voter) { alert('Sélectionne ton nom !'); return false; }
+  if (!motm)  { alert('Clique sur un joueur pour voter !'); return false; }
+  if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return false; }
+  if (!_guardName(voter, 'voter')) return false;
+
+  // Vérifier localStorage
+  var lsKey = 'mvp_voted_' + sid;
+  if (localStorage.getItem(lsKey)) {
+    alert('Tu as déjà voté pour cette session !');
+    return false;
+  }
+  try {
+    await sbInsertVote(sid, voter, motm, comment);
+    localStorage.setItem(lsKey, voter);
+    if (typeof _meCardSync === 'function') _meCardSync();
+    return true;
+  } catch(e) {
+    if (e.message === 'already_voted') {
+      localStorage.setItem(lsKey, voter); // stocker quand même
+      alert('Tu as déjà voté pour cette session !');
+      if (typeof _meCardSync === 'function') _meCardSync();
+    } else if (e.message === 'protected') {
+      _PROTECTED[voter] = true;
+      _guardName(voter, 'voter');
+    } else {
+      alert('Erreur lors du vote. Vérifie ta connexion.');
+    }
+    return false;
+  }
+}
+
 async function submitMvpVote(sid) {
   var voterEl   = document.getElementById('mvp-voter-' + sid);
   var commentEl = document.getElementById('mvp-comment-' + sid);
@@ -6732,47 +6852,21 @@ async function submitMvpVote(sid) {
   var motm    = _mvpSelected[sid] || '';
   var comment = commentEl ? commentEl.value.trim() : '';
 
-  if (!voter) { alert('Sélectionne ton nom !'); return; }
-  if (!motm)  { alert('Clique sur un joueur pour voter !'); return; }
-  if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return; }
-  if (!_guardName(voter, 'voter')) return;
-
-  // Vérifier localStorage
-  var lsKey = 'mvp_voted_' + sid;
-  if (localStorage.getItem(lsKey)) {
-    alert('Tu as déjà voté pour cette session !');
-    return;
-  }
-
   if (btn) { btn.disabled = true; btn.textContent = 'Envoi…'; }
+  var ok = await _mvpCast(sid, voter, motm, comment);
+  if (!ok) { if (btn) { btn.disabled = false; btn.textContent = _mvpBtnLabel(voter); } return; }
 
-  try {
-    await sbInsertVote(sid, voter, motm, comment);
-    // Stocker dans localStorage
-    localStorage.setItem(lsKey, voter);
-    // Reload votes et refresh
-    var s = SESSIONS.find(function(x){ return x.id === sid; });
-    if (s) {
-      var votes = await sbGetVotes(sid);
-      var inner = document.getElementById('mvp-inner');
-      if (inner) {
-        inner.innerHTML = '<div class="mvp-voted-ok">✅ Vote enregistré — merci ' + voter + ' !</div>';
-        setTimeout(function(){
-          _renderMvpInner(s, votes);
-          if (document.getElementById('view-stats').style.display !== 'none') buildStatsView();
-        }, 1800);
-      }
-    }
-  } catch(e) {
-    if (btn) { btn.disabled = false; btn.textContent = _mvpBtnLabel(voter); }
-    if (e.message === 'already_voted') {
-      localStorage.setItem(lsKey, voter); // stocker quand même
-      alert('Tu as déjà voté pour cette session !');
-    } else if (e.message === 'protected') {
-      _PROTECTED[voter] = true;
-      _guardName(voter, 'voter');
-    } else {
-      alert('Erreur lors du vote. Vérifie ta connexion.');
+  // Reload votes et refresh
+  var s = SESSIONS.find(function(x){ return x.id === sid; });
+  if (s) {
+    var votes = await sbGetVotes(sid);
+    var inner = document.getElementById('mvp-inner');
+    if (inner) {
+      inner.innerHTML = '<div class="mvp-voted-ok">✅ Vote enregistré — merci ' + voter + ' !</div>';
+      setTimeout(function(){
+        _renderMvpInner(s, votes);
+        if (document.getElementById('view-stats').style.display !== 'none') buildStatsView();
+      }, 1800);
     }
   }
 }
@@ -8839,10 +8933,12 @@ function insConfirm(slotId, playerName){
   };
   overlay.style.display='flex';
 }
-function doRegister(slotId){
-  var input=document.getElementById('ins-input-'+slotId);
-  if(!input) return;
-  var name=input.value.trim();
+/* `forced` : le nom vient de la carte du joueur connecté, pas du champ de saisie.
+   Les règles sont les mêmes ; la promesse rendue permet à la carte de se rafraîchir. */
+function doRegister(slotId, forced){
+  var input=forced?null:document.getElementById('ins-input-'+slotId);
+  if(!forced&&!input) return;
+  var name=forced||input.value.trim();
   if(!name){ return; }
   if(!_guardName(name,'s\'inscrire')) return;
   /* Une inscription par navigateur et par creneau : le nom pose ici est memorise
@@ -8855,39 +8951,357 @@ function doRegister(slotId){
   try{ _mine=localStorage.getItem(_regKey)||''; }catch(e){}
   /* L'admin inscrit les autres : ni la règle « un nom par navigateur », ni la mémoire du nom. */
   if(name!=='Invité' && _mine && _mine!==name && !_IS_ADMIN){
-    sbGetRegistrations(slotId).then(function(regs){
+    return sbGetRegistrations(slotId).then(function(regs){
       var still=regs.some(function(r){return r.player_name===_mine;});
       if(still){
         alert('Tu es déjà inscrit comme '+_mine+' sur ce créneau.\nDésinscris-toi d\'abord (touche ton nom dans la liste) si tu veux changer.');
-        input.value='';
+        if(input) input.value='';
       } else {
         try{ localStorage.removeItem(_regKey); }catch(e){}
-        doRegister(slotId);
+        return doRegister(slotId, forced);
       }
     }).catch(function(e){ console.error(e); });
-    return;
   }
   if(!_IS_ADMIN || name===_myLinked()){
     localStorage.setItem('presence_name', name);
     if(name!=='Invité'){ try{ localStorage.setItem(_regKey, name); }catch(e){} }
   }
-  input.disabled=true;
-  var btn=input.parentElement.querySelector('.ins-btn');
+  if(input) input.disabled=true;
+  var btn=input?input.parentElement.querySelector('.ins-btn'):null;
   if(btn) btn.disabled=true;
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
   var matchPromise=slot&&slot.matchEvent?sbGetRegistrations(slot.matchEvent.id):Promise.resolve([]);
-  sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); if(name===_myLinked()) _pushNudge(); }).catch(function(e){ console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false; });
+  return sbRegister(slotId, name).then(function(){ return Promise.all([sbGetRegistrations(slotId),matchPromise]); }).then(function(results){ _updateSlotUI(slot,results[0],name,results[1]); _resyncSharedCompo(slot,results[0]); if(name===_myLinked()) _pushNudge(); }).catch(function(e){ console.error(e); if(input) input.disabled=false; if(btn) btn.disabled=false; });
 }
 
 function doUnregister(slotId, playerName){
   if(!playerName) return;
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
-  sbUnregister(slotId, playerName).then(function(){
+  return sbUnregister(slotId, playerName).then(function(){
     var fivePromise=sbGetRegistrations(slotId);
     var matchPromise=slot&&slot.matchEvent ? sbGetRegistrations(slot.matchEvent.id) : Promise.resolve([]);
     return Promise.all([fivePromise, matchPromise]);
   }).then(function(results){ _updateSlotUI(slot,results[0],'',results[1]); _resyncSharedCompo(slot,results[0]); }).catch(function(e){ console.error(e); });
 }
+
+
+/* ── CARTE DU JOUEUR CONNECTÉ (décembre 2026) ──
+   Pour un téléphone relié à un lien perso : la seule chose que ce joueur a à faire
+   maintenant — s'inscrire, confirmer, venir en remplaçant, rentrer le score, voter —
+   en grand, au-dessus des onglets. Sans lien perso, rien ne s'affiche.
+   Uniquement sur la session d'arrivée (_landingSession : le prochain lundi, ou le
+   match de la veille tant que son vote court), et jamais sur les vues plein écran.
+   Aucune règle n'est recopiée ici : titulaires (compo publiée), banc (_rosterOrder),
+   horaires (_slotLocked, _matchDateParis, mvpIsOpen) et écritures (doRegister,
+   doUnregister, setPresence, _mvpCast, _postScore) passent par les fonctions du site.
+   Point d'entrée unique : _meCardSync(), appelée par setActiveTab (tout changement de
+   session ou de vue), par renderPresence (après chaque lecture de la feuille de match)
+   et chaque minute (passage de 21h30, 22h30, deadline du vote). Elle ne repeint que si
+   le contenu change : un commentaire en cours de saisie n'est jamais effacé. */
+var _meSel = {};      // vote : joueur choisi, par session
+var _meCm = {};       // vote : commentaire saisi, par session
+var _meVotes = {};    // votes lus, par session (undefined = pas encore lus)
+var _meOpen = {};     // « Modifier » : carte de présence rouverte, par session
+var _meScore = {};    // compteurs du score, par session
+var _meErr = {};      // dernier message d'erreur, par session
+var _meDone = {};     // vote envoyé : remerciement affiché quelques secondes
+var _meBusy = false;  // une écriture est en cours : boutons désactivés
+var _meHtml = null;
+
+function _meEsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function _meLS(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function _meAv(name, extra){
+  var src = name === 'Invité' ? null : _getPhotoSrc(name);
+  var cls = 'mc-av' + (extra ? ' ' + extra : '');
+  return src ? '<img class="' + cls + '" src="' + _meEsc(src) + '" alt="">'
+             : '<span class="' + cls + '">' + (name === 'Invité' ? '?' : _meEsc(name.slice(0,2).toUpperCase())) + '</span>';
+}
+function _meDay(s, short){
+  var d = _matchDayFromLabel(s.date || s.shortDate);
+  if(!d) return '';
+  var j = _JOURS_FR[d.getDay()].toLowerCase() + ' ' + d.getDate() + (d.getDate() === 1 ? 'ᵉʳ' : '');
+  return short ? j : j + ' ' + _MOIS_FR[d.getMonth()];
+}
+function _mePill(teamA){ return '<span class="mc-pill ' + (teamA ? 'w' : 'b') + '">' + (teamA ? 'Blanc' : 'Bleu') + '</span>'; }
+function _meWho(me, s, tag){
+  return '<div class="mc-who">' + _meAv(me) + _meEsc(me) + ' · ' + _meEsc(_meDay(s)) + (tag || '') + '</div>';
+}
+function _meNames(list){
+  if(list.length < 2) return list.join('');
+  return list.slice(0, -1).join(', ') + ' et ' + list[list.length - 1];
+}
+function _meBtn(act, label, cls, v){
+  return '<button type="button" class="mc-btn' + (cls ? ' ' + cls : '') + '" data-me="' + act + '"' + (v != null ? ' data-v="' + _meEsc(v) + '"' : '') + (_meBusy ? ' disabled' : '') + '>' + label + '</button>';
+}
+function _meLink(act, label, cls){
+  return '<button type="button" class="' + (cls || 'mc-x') + '" data-me="' + act + '"' + (_meBusy ? ' disabled' : '') + '>' + label + '</button>';
+}
+function _meSlim(ck, ckCls, title, sub, act, label){
+  return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div></div>' + (act ? _meLink(act, label) : '') + '</div>';
+}
+
+/* La session à l'écran, si c'est elle qui porte la carte. */
+function _meSession(){
+  if(typeof _visibleViewTab === 'function' && _visibleViewTab()) return null;
+  var id = _activeTabId;
+  if(!id) return null;
+  var s = SESSIONS.find(function(x){ return x.id === id; })
+       || (typeof _INS_SESSIONS !== 'undefined' && _INS_SESSIONS ? _INS_SESSIONS.find(function(x){ return x.id === id; }) : null);
+  if(!s) return null;
+  var land = (typeof _landingSession === 'function') ? _landingSession() : null;
+  return (land && land.id === s.id) ? s : null;
+}
+
+/* Créneau ouvert : inscription, attente de la compo, présence, remplacement, banc. */
+function _meSlotHtml(s, me){
+  var slot = INSCRIPTION_SLOTS.find(function(x){ return x.id === s.id; });
+  if(!slot || !slot.open || slot.tournament || _slotLocked(slot)) return '';
+  var regs = (s.regs || []).map(function(r){ return r.player_name; });
+  var by = (window._presFor === s.id && window._presByName) || s.byStatus || {};
+  var avail = regs.filter(function(n){ return by[n] !== 'absent'; }).length;
+  var st = by[me];
+
+  /* Pas inscrit */
+  if(regs.indexOf(me) === -1){
+    if(_meLS('me_skip_' + s.id)) return '';
+    var full = avail >= 10, cells = '';
+    for(var i = 0; i < 10; i++) cells += i < avail ? '<i class="on"></i>' : (i === avail ? '<i class="me"></i>' : '<i></i>');
+    var left = 10 - avail;
+    var sub = full
+      ? '<b>Complet</b> · tu serais remplaçant n°' + (avail - 9) + '.'
+      : '<b>' + avail + ' inscrit' + (avail > 1 ? 's' : '') + ' sur 10</b> · il reste ' + left + ' place' + (left > 1 ? 's' : '') + '.';
+    return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu joues ' + _meEsc(_meDay(s, true)) + ' ?</div>'
+      + '<div class="mc-p">' + sub + '</div><div class="mc-slots">' + cells + '</div>'
+      + '<div class="mc-btns">' + _meBtn('join', full ? 'Sur le banc' : 'Je m\'inscris') + _meBtn('skip', 'Pas cette fois', 'no') + '</div></div>';
+  }
+
+  /* Inscrit, compo pas encore sortie */
+  if(!(s.players && s.players.length >= 10)){
+    var cells2 = '';
+    for(var k = 0; k < 10; k++) cells2 += k < avail ? '<i class="on"></i>' : '<i></i>';
+    return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu es inscrit</div>'
+      + '<div class="mc-p"><b>' + avail + ' sur 10</b> · la compo sort dès 10 inscrits.</div><div class="mc-slots">' + cells2 + '</div>'
+      + _meLink('unreg', 'Me désinscrire', 'mc-sec') + '</div>';
+  }
+
+  /* Forfait déclaré */
+  if(st === 'absent')
+    return _meSlim('✕', 'off', 'Absent ' + _meEsc(_meDay(s, true)), 'Tu peux revenir jusqu\'à 21h30', 'back', 'Je peux finalement');
+
+  var mine = s.players.find(function(p){ return p.name === me; });
+  /* Sur le banc */
+  if(!mine){
+    var bench = (s.bench || []).filter(function(n){ return by[n] !== 'absent'; });
+    var rank = bench.indexOf(me) + 1;
+    if(rank < 1) return '';
+    return _meSlim(rank + 'ᵉ', 'bn', 'Remplaçant n°' + rank, 'Si une place se libère, ça s\'affiche ici', 'out', 'Me retirer');
+  }
+
+  var mates = s.players.filter(function(p){ return p.teamA === mine.teamA; });
+  var conf = mates.filter(function(p){ return by[p.name] === 'playing'; }).length;
+  /* Confirmé : une ligne */
+  if(st === 'playing' && !_meOpen[s.id])
+    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier');
+
+  /* Titulaire à confirmer — ou appelé du banc : son rang d'inscription le place au-delà des dix premiers */
+  var called = st !== 'playing' && _rosterOrder(slot, s.regs || []).indexOf(me) >= 10;
+  var others = mates.filter(function(p){ return p.name !== me; }).map(function(p){ return p.name; });
+  var ring = mine.teamA ? 'rgba(243,241,234,.85)' : '#3D9BFF';
+  var av = [me].concat(others).map(function(n){ return _meAv(n, by[n] === 'playing' ? '' : 'off'); }).join('');
+  var h = '<div class="mc' + (called ? ' call' : '') + '">'
+    + _meWho(me, s, called ? '<span class="mc-tag"><span class="mc-dot"></span>Remplacement</span>' : '')
+    + '<div class="mc-h">' + (called ? 'Tu es appelé !' : 'Tu joues ' + _meEsc(_meDay(s, true))) + '</div>'
+    + '<div class="mc-p">' + (called
+        ? 'Un titulaire a déclaré forfait : tu entres dans le cinq ' + _mePill(mine.teamA) + ' avec <b>' + _meEsc(_meNames(others)) + '</b>.'
+        : 'Dans le cinq ' + _mePill(mine.teamA) + ' avec <b>' + _meEsc(_meNames(others)) + '</b>. 21h30.') + '</div>'
+    + '<div class="mc-mates" style="--r:' + ring + '">' + av + '<em>' + conf + ' sur 5 ont confirmé</em></div>'
+    + '<div class="mc-note">La compo peut encore bouger jusqu\'à 21h30.</div>'
+    + '<div class="mc-btns">'
+    + (st === 'playing' ? _meBtn('close', 'C\'est bon') : _meBtn('yes', 'Je viens'))
+    + _meBtn('no', called ? 'Je ne peux pas' : 'Je ne peux plus', 'no') + '</div></div>';
+  return h;
+}
+
+/* Match joué : score à rentrer, puis vote. */
+function _meMatchHtml(s, me){
+  if(!(s.players || []).some(function(p){ return p.name === me; })) return '';
+  var d = _matchDayFromLabel(s.date);
+  if(!d || Date.now() < _matchDateParis(s.date).getTime()) return '';
+  var sid = s.id;
+  if(_meDone[sid] && Date.now() - _meDone[sid].t < 6000)
+    return _meSlim('✓', '', 'Vote envoyé', 'Pour ' + _meEsc(_meDone[sid].motm) + ' · résultats à la clôture', null);
+
+  var pend = _scorePending(sid);
+  if(!s.scoreWinner && !pend && _myToken() && !_meLS('me_skipscore_' + sid)){
+    var sc = _meScore[sid] || (_meScore[sid] = {a: 0, b: 0});
+    var same = sc.a === sc.b;
+    return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Le score final ?</div>'
+      + '<div class="mc-p">Le premier score envoyé fait foi.</div>'
+      + '<div class="mc-stp">'
+      + '<div class="t">' + _mePill(true).replace('>Blanc<', '>Blancs<') + '<div class="st">' + _meLink('a-', '−', 'x') + '<b>' + sc.a + '</b>' + _meLink('a+', '+', 'x') + '</div></div>'
+      + '<div class="dash">–</div>'
+      + '<div class="t">' + _mePill(false).replace('>Bleu<', '>Bleus<') + '<div class="st">' + _meLink('b-', '−', 'x') + '<b>' + sc.b + '</b>' + _meLink('b+', '+', 'x') + '</div></div>'
+      + '</div>'
+      + '<div class="mc-btns"><button type="button" class="mc-btn" data-me="send"' + (same || _meBusy ? ' disabled' : '') + '>' + (same ? 'Envoyer le score' : 'Envoyer ' + sc.a + ' – ' + sc.b) + '</button></div>'
+      + (_meErr[sid] ? '<div class="mc-err">' + _meEsc(_meErr[sid]) + '</div>' : '')
+      + _meLink('skipscore', 'Voter d\'abord', 'mc-sec') + '</div>';
+  }
+
+  if(!mvpIsOpen(s) || _meLS('mvp_voted_' + sid)) return '';
+  var votes = _meVotes[sid];
+  if(votes === undefined){
+    _meVotes[sid] = null;
+    sbGetVotes(sid).then(function(v){ _meVotes[sid] = v || []; _meCardSync(); })
+                   .catch(function(){ _meVotes[sid] = undefined; });
+    return '';
+  }
+  if(votes === null) return '';
+  if(mvpIsFullVote(s, votes) || votes.some(function(v){ return v.voter === me; })) return '';
+
+  /* Tableau d'affichage : le score publié, sinon celui qui vient d'être envoyé. */
+  var a = null, b = null, win = s.scoreWinner || '';
+  var m = /(\d+)\s*[–-]\s*(\d+)/.exec(s.scoreWinner ? s.score : '');
+  if(m){ a = +m[1]; b = +m[2]; }
+  else if(pend){ a = pend.a; b = pend.b; win = a > b ? 'A' : 'B'; }
+  var board = a === null
+    ? '<div class="mc-board"><span class="tbd">Score à venir</span></div>'
+    : '<div class="mc-board"><div class="tm a' + (win === 'B' ? ' l' : '') + '">Blancs' + (win === 'A' ? '<small>Victoire</small>' : '') + '</div>'
+      + '<div class="sc">' + a + '<span> – </span>' + b + '</div>'
+      + '<div class="tm' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
+  var sel = _meSel[sid] || '';
+  var cell = function(p){
+    return '<button type="button" class="' + (p.teamA ? 'w' : 'bl') + (p.name === sel ? ' sel' : '') + '" data-me="pick" data-v="' + _meEsc(p.name) + '" aria-pressed="' + (p.name === sel) + '">'
+      + _meAv(p.name) + '<span class="nm">' + _meEsc(p.name) + '</span></button>';
+  };
+  var whites = s.players.filter(function(p){ return p.teamA && p.name !== me; });
+  var blues = s.players.filter(function(p){ return !p.teamA && p.name !== me; });
+  return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Ton homme du match ?</div>' + board
+    + '<div class="mc-vg">' + whites.map(cell).join('') + '<div class="mc-vg-sep"></div>' + blues.map(cell).join('') + '</div>'
+    + '<textarea class="mc-cm" id="mc-cm-' + sid + '" rows="2" placeholder="Pourquoi lui ? (facultatif)" maxlength="500"></textarea>'
+    + (sel ? '<div class="mc-btns">' + _meBtn('vote', 'Voter pour ' + _meEsc(sel), 'gold') + '</div><div class="mc-sec">Ton vote part au nom de ' + _meEsc(me) + '</div>' : '')
+    + '</div>';
+}
+
+function _meCardSync(){
+  var el = document.getElementById('me-card');
+  if(!el) return;
+  var me = (typeof _myLinked === 'function') ? _myLinked() : '';
+  var s = me ? _meSession() : null;
+  var html = '';
+  try {
+    if(s) html = s.fromInscription ? _meSlotHtml(s, me) : _meMatchHtml(s, me);
+  } catch(e) { console.warn('[carte joueur]', e); html = ''; }
+  /* Le commentaire n'entre pas dans le HTML comparé : taper ne provoque aucun repeint
+     (le clavier resterait sinon replié à chaque passage de la minuterie). Il est remis
+     dans le champ après un repeint voulu (choix d'un autre joueur). */
+  if(html === _meHtml) return;
+  _meHtml = html;
+  el.innerHTML = html;
+  var cm = el.querySelector('.mc-cm');
+  if(cm && s && _meCm[s.id]) cm.value = _meCm[s.id];
+}
+
+/* Relit inscriptions et feuille de match d'un créneau, puis repeint la session. */
+async function _meReloadSlot(slotId){
+  var s = (typeof _INS_SESSIONS !== 'undefined' && _INS_SESSIONS) ? _INS_SESSIONS.find(function(x){ return x.id === slotId; }) : null;
+  if(!s) return;
+  var regs = await sbGetRegistrations(slotId);
+  var by;
+  try { by = await sbGetPresenceMap(slotId); } catch(e) { by = undefined; }
+  s.regs = regs; s.regCount = regs.length; s.byStatus = by;
+  s.availCount = regs.filter(function(r){ return (by || {})[r.player_name] !== 'absent'; }).length;
+  s.bench = regs.slice(10).map(function(r){ return r.player_name; });
+  if(regs.length >= 10) await syncSharedTeams(s, regs, by).catch(function(){ return false; });
+  else s.players = [];
+  if(window._presFor === slotId) window._presFor = null;
+  if(_activeTabId === slotId && !_visibleViewTab()) renderSession(s);
+  _meCardSync();
+}
+
+function _meAct(act, v){
+  var me = _myLinked(), s = _meSession();
+  if(!me || !s) return;
+  var sid = s.id;
+  var done = function(){ _meBusy = false; _meCardSync(); };
+  switch(act){
+    case 'join':
+      _meBusy = true; _meCardSync();
+      Promise.resolve(doRegister(sid, me)).then(function(){ return _meReloadSlot(sid); }).catch(function(e){ console.error(e); }).then(done);
+      return;
+    case 'skip':
+      try { localStorage.setItem('me_skip_' + sid, '1'); } catch(e) {}
+      return _meCardSync();
+    case 'unreg':
+      if(!confirm('Te désinscrire du ' + _meDay(s) + ' ?')) return;
+      _meBusy = true; _meCardSync();
+      Promise.resolve(doUnregister(sid, me)).then(function(){ return _meReloadSlot(sid); }).catch(function(e){ console.error(e); }).then(done);
+      return;
+    case 'yes': case 'back':
+      _meOpen[sid] = false;
+      return setPresence(sid, me, 'playing');
+    case 'no': case 'out':
+      _meOpen[sid] = false;
+      return setPresence(sid, me, 'absent');
+    case 'open': _meOpen[sid] = true; return _meCardSync();
+    case 'close': _meOpen[sid] = false; return _meCardSync();
+    case 'pick':
+      _meSel[sid] = (_meSel[sid] === v) ? '' : v;
+      return _meCardSync();
+    case 'vote':
+      var cm = document.getElementById('mc-cm-' + sid);
+      var comment = cm ? cm.value.trim() : '';
+      var motm = _meSel[sid];
+      _meBusy = true; _meCardSync();
+      _mvpCast(sid, me, motm, comment).then(function(ok){
+        _meBusy = false;
+        if(ok){
+          _meDone[sid] = {t: Date.now(), motm: motm};
+          _meCm[sid] = ''; _meSel[sid] = '';
+          setTimeout(_meCardSync, 6100);
+          if(typeof renderMvpSection === 'function' && window._cur && window._cur.id === sid) renderMvpSection(window._cur);
+        }
+        _meCardSync();
+      });
+      return;
+    case 'a-': case 'a+': case 'b-': case 'b+':
+      var sc = _meScore[sid] || (_meScore[sid] = {a: 0, b: 0});
+      var k = act[0], n = sc[k] + (act[1] === '+' ? 1 : -1);
+      sc[k] = Math.max(0, Math.min(30, n));
+      _meErr[sid] = '';
+      return _meCardSync();
+    case 'send':
+      var sc2 = _meScore[sid] || {a: 0, b: 0};
+      if(sc2.a === sc2.b) return;
+      if(!confirm('Envoyer le score ' + sc2.a + ' – ' + sc2.b + ' (Blancs – Bleus) ?')) return;
+      _meBusy = true; _meErr[sid] = ''; _meCardSync();
+      _postScore(sid, sc2.a, sc2.b).then(function(err){
+        _meBusy = false;
+        _meErr[sid] = err || '';
+        if(!err && window._cur && window._cur.id === sid) renderScoreForm(window._cur);
+        _meCardSync();
+      });
+      return;
+    case 'skipscore':
+      try { localStorage.setItem('me_skipscore_' + sid, '1'); } catch(e) {}
+      return _meCardSync();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  var el = document.getElementById('me-card');
+  if(!el) return;
+  el.addEventListener('click', function(e){
+    var b = e.target.closest('[data-me]');
+    if(!b || b.disabled) return;
+    _meAct(b.dataset.me, b.dataset.v);
+  });
+  el.addEventListener('input', function(e){
+    if(e.target.classList.contains('mc-cm')){
+      var s = _meSession(); if(s) _meCm[s.id] = e.target.value;
+    }
+  });
+  setInterval(_meCardSync, 60000);
+});
 
 /* ── HISTORISATION PAR MOIS ── */
 var _INS_SESSIONS = [];
