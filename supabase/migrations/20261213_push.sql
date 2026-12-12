@@ -25,8 +25,6 @@
 CREATE EXTENSION IF NOT EXISTS pg_net;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 
-DROP POLICY IF EXISTS "anon_upsert" ON push_subscriptions;   -- l'ancienne, si jamais
-
 CREATE TABLE IF NOT EXISTS push_subscriptions (
   endpoint    TEXT PRIMARY KEY,           -- un appareil (navigateur) = un endpoint
   name        TEXT NOT NULL,              -- prénom du lien perso qui l'a créé
@@ -37,6 +35,9 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   last_ok_at  TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS push_subscriptions_name ON push_subscriptions(name);
+-- L'ancienne policy, si jamais (après le CREATE : sur Postgres 15, DROP POLICY sur une
+-- table absente est une erreur, pas un avertissement).
+DROP POLICY IF EXISTS "anon_upsert" ON push_subscriptions;
 
 CREATE TABLE IF NOT EXISTS push_settings (
   name   TEXT PRIMARY KEY,
