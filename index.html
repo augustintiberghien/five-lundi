@@ -4540,7 +4540,9 @@ function _activateToken(tok) {
     _renderLinkBadge();
     _refreshWhoami();
     if (prev !== name) {
-      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place. Touche 🔔 en haut pour recevoir la compo, les remplacements et le vote sur ton téléphone.</small>');
+      _linkToast('👋 Salut <b>' + name + '</b> ! Ce téléphone est reconnu.<br><small>🔒 Plus personne ne peut voter ou se déclarer absent à ta place. ' + ((typeof _isIOSSafari === 'function' && _isIOS() && !_isIOSSafari() && !_isStandalone())
+        ? 'Sur iPhone, les notifications passent par Safari : touche 🔔 pour la marche à suivre.'
+        : 'Touche 🔔 en haut pour recevoir la compo, les remplacements et le vote sur ton téléphone.') + '</small>');
     }
     if (typeof _pushResync === 'function') _pushResync();
     if (window._cur && typeof renderSession === 'function') renderSession(window._cur);
@@ -6079,6 +6081,23 @@ var _PUSH_KINDS = [
   {g: 'Admin', keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score absent à 23h30.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+/* Le vrai Safari d'iPhone : seul lui sait ajouter l'appli à l'écran d'accueil avec le lien
+   perso glissé dedans (manifest-ios.json + _iosInstallPrep). Chrome, Firefox, Edge sur
+   iPhone et les navigateurs intégrés (Gmail, Instagram…) ont chacun leur propre mémoire. */
+function _isIOSSafari() {
+  var ua = navigator.userAgent;
+  return _isIOS() && /Version\/[\d.]+.*Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|YaBrowser/.test(ua);
+}
+function _myLinkUrl() {
+  var t = _myToken();
+  return t ? location.origin + location.pathname + '?j=' + t : '';
+}
+function _copyMyLink(btn) {
+  var u = _myLinkUrl(); if (!u) return;
+  var ok = function() { if (btn) btn.textContent = 'Lien copié ✓ · colle-le dans Safari'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function() { prompt('Copie ce lien :', u); });
+  else prompt('Copie ce lien :', u);
+}
 function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function _isStandalone() {
   return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -6310,6 +6329,16 @@ function _renderPushModal() {
     + '<b>il manque un joueur</b>, l\'<b>échauffement</b>, le <b>vote</b>, l\'<b>article</b> et les <b>nouveaux créneaux</b>. '
     + 'Chaque type se coupe. Le groupe WhatsApp reste là pour tout le reste.</p>';
 
+  if (_isIOS() && !_isStandalone() && !_isIOSSafari()) {
+    h += what + '<p class="push-p">Sur iPhone, les notifications passent par <b>Safari</b> : tu es dans un autre navigateur.</p>'
+      + '<ol class="push-steps">'
+      + (me ? '<li><button class="push-link" onclick="_copyMyLink(this)">📋 Copier mon lien perso</button></li>'
+              + '<li>Ouvre <b>Safari</b>, colle le lien dans la barre d\'adresse et valide</li>'
+            : '<li>Ouvre le lien perso reçu sur WhatsApp <b>dans Safari</b> (appui long sur le lien › Ouvrir dans Safari, ou copie-colle)</li>')
+      + '<li>Dans Safari, touche 🔔 : la suite est expliquée</li></ol>'
+      + '<p class="push-p push-small">Le site marche normalement ici, seules les notifications demandent Safari.</p>';
+    box.innerHTML = h + close; return;
+  }
   if (_isIOS() && !_isStandalone()) {
     _iosInstallPrep(true);
     h += what + '<p class="push-p">Sur iPhone, il faut d\'abord <b>installer le site comme une appli</b> (iOS 16.4 ou plus récent), depuis Safari :</p>'
