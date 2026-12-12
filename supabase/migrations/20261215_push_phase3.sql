@@ -50,7 +50,29 @@ BEGIN
          'Désistement de dernière minute : si tu es dispo, ou si tu connais quelqu''un, la place est libre.',
          './#' || p_slot, 'high', _push_when(interval '2 minutes', p_slot)
   FROM push_subscriptions s
+  -- Inutile de demander « si tu es dispo » à qui s'est déjà déclaré absent ce lundi-là.
+  WHERE NOT EXISTS (SELECT 1 FROM presences p WHERE p.session_id = p_slot AND p.name = s.name AND p.status = 'absent')
   ON CONFLICT DO NOTHING;   -- une seule fois par créneau et par joueur
+END $$;
+
+-- Celui dont le désistement fait tomber le créneau sous 10 ne reçoit pas « il manque
+-- un joueur, si tu es dispo… » : son message est marqué périmé (il compte pour
+-- « une seule fois », il ne le recevra pas au désistement suivant).
+CREATE OR REPLACE FUNCTION _push_on_drop() RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_slot TEXT; v_name TEXT;
+BEGIN
+  IF TG_TABLE_NAME = 'registrations' THEN
+    v_slot := OLD.slot_id; v_name := OLD.player_name;
+  ELSIF NEW.status = 'absent' THEN
+    v_slot := NEW.session_id; v_name := NEW.name;
+  ELSE
+    RETURN NULL;
+  END IF;
+  PERFORM _push_check_missing(v_slot);
+  UPDATE push_outbox SET status = 'stale', detail = 'auteur du désistement'
+  WHERE kind = 'manque' AND slot_id = v_slot AND name = v_name AND status = 'pending';
+  RETURN NULL;
 END $$;
 
 -- ── Qui a voté, qui est homme du match ──────────────────────────────────────
@@ -209,30 +231,7 @@ BEGIN
   RETURN json_build_object('queued', queued);
 END $$;
 
--- ── push_tick : l'échauffement, sans index.html ─────────────────────────────
-CREATE OR REPLACE FUNCTION push_tick() RETURNS INT
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
-DECLARE now_p TIMESTAMP := _paris_now(); s RECORD; k INT; n INT := 0;
-BEGIN
-  IF NOT (now_p::time >= time '20:30' AND now_p::time < time '21:30') THEN RETURN 0; END IF;
-  FOR s IN SELECT * FROM slot_sessions ss WHERE _slot_date(ss.slot_id) = now_p::date
-  LOOP
-    INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency)
-    SELECT 'echauffe', s.slot_id, x, '', '⚽ Commence à t''échauffer',
-           'Tu joues dans 1h. À tout à l''heure !', './#' || s.slot_id, 'high'
-    FROM unnest(string_to_array(s.roster_key, ',')) x
-    WHERE _slot_available(s.slot_id, x)
-    ON CONFLICT DO NOTHING;
-    GET DIAGNOSTICS k = ROW_COUNT; n := n + k;
-  END LOOP;
-  RETURN n;
-END $$;
-
--- ── recompo : la compo republiée à la main (republish_compo.py, flip_slot_colors.py) ──
--- Le site ne republie que quand les dix titulaires changent (roster_key). Une mise à jour
--- qui garde le même roster_key mais change les équipes est donc un geste manuel : on
--- prévient les titulaires disponibles de leur couleur. ref = empreinte de la compo, et
--- la revérification n'envoie que la dernière (deux retouches de suite = un seul message).
+-- Aides sur la compo publiée (players JSONB) : empreinte des Blancs, couleur d'un joueur.
 CREATE OR REPLACE FUNCTION _compo_sig(p JSONB) RETURNS TEXT
 LANGUAGE sql IMMUTABLE AS $$
   SELECT md5(coalesce(string_agg(x->>'name', ',' ORDER BY x->>'name'), ''))
@@ -244,6 +243,36 @@ LANGUAGE sql IMMUTABLE AS $$
   WHERE x->>'name' = n LIMIT 1
 $$;
 
+-- ── push_tick : l'échauffement, sans index.html ─────────────────────────────
+CREATE OR REPLACE FUNCTION push_tick() RETURNS INT
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE now_p TIMESTAMP := _paris_now(); s RECORD; k INT; n INT := 0;
+BEGIN
+  IF NOT (now_p::time >= time '20:30' AND now_p::time < time '21:30') THEN RETURN 0; END IF;
+  FOR s IN SELECT * FROM slot_sessions ss WHERE _slot_date(ss.slot_id) = now_p::date
+  LOOP
+    INSERT INTO push_outbox(kind, slot_id, name, ref, title, body, url, urgency)
+    SELECT 'echauffe', s.slot_id, x, '', '⚽ Commence à t''échauffer',
+           -- Un remplaçant entré à 21h05 ne doit pas lire « dans 1h ».
+           CASE WHEN now_p::time < time '20:45' THEN 'Tu joues dans 1h' ELSE 'Coup d''envoi à 21h30' END
+           || coalesce(CASE _team_of(s.players, x) WHEN true THEN ', dans le cinq blanc ⚪'
+                                                    WHEN false THEN ', dans le cinq bleu 🔵' END, '')
+           || '. À tout à l''heure !',
+           './#' || s.slot_id, 'high'
+    FROM unnest(string_to_array(s.roster_key, ',')) x
+    WHERE _slot_available(s.slot_id, x)
+      AND EXISTS (SELECT 1 FROM push_subscriptions ps WHERE ps.name = x)
+    ON CONFLICT DO NOTHING;
+    GET DIAGNOSTICS k = ROW_COUNT; n := n + k;
+  END LOOP;
+  RETURN n;
+END $$;
+
+-- ── recompo : la compo republiée à la main (republish_compo.py, flip_slot_colors.py) ──
+-- Le site ne republie que quand les dix titulaires changent (roster_key). Une mise à jour
+-- qui garde le même roster_key mais change les équipes est donc un geste manuel : on
+-- prévient les titulaires disponibles de leur couleur. ref = empreinte de la compo, et
+-- la revérification n'envoie que la dernière (deux retouches de suite = un seul message).
 CREATE OR REPLACE FUNCTION _push_on_recompo() RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE sig TEXT := _compo_sig(NEW.players); lbl TEXT := _slot_label(NEW.slot_id);
@@ -281,7 +310,11 @@ LANGUAGE sql STABLE AS $$
                          AND coalesce(_slot_date(r.slot_id) >= _paris_now()::date, true)
     WHEN 'relance'  THEN _roster_has(r.slot_id, r.name) AND _slot_upcoming(r.slot_id)
                          AND NOT EXISTS (SELECT 1 FROM presences p WHERE p.session_id = r.slot_id AND p.name = r.name)
+    -- La compo doit toujours exister : un créneau annulé (cancel_slot.py) ne « manque » de personne.
     WHEN 'manque'   THEN _slot_upcoming(r.slot_id) AND _slot_available_count(r.slot_id) < 10
+                         AND EXISTS (SELECT 1 FROM slot_sessions ss WHERE ss.slot_id = r.slot_id)
+                         AND NOT EXISTS (SELECT 1 FROM presences p WHERE p.session_id = r.slot_id
+                                         AND p.name = r.name AND p.status = 'absent')
     WHEN 'compo'    THEN _slot_upcoming(r.slot_id) AND _slot_available(r.slot_id, r.name)
                          AND (r.ref = 'in') = _roster_has(r.slot_id, r.name)
     WHEN 'echauffe' THEN _slot_upcoming(r.slot_id) AND _roster_has(r.slot_id, r.name)
@@ -295,6 +328,47 @@ LANGUAGE sql STABLE AS $$
                          AND r.ref = (SELECT _compo_sig(ss.players) FROM slot_sessions ss WHERE ss.slot_id = r.slot_id)
     ELSE true END
 $$;
+
+-- ── Étiquette des notifications sur le téléphone ─────────────────────────────
+-- Même étiquette = la plus récente remplace l'ancienne. « Tu passes titulaire » puis
+-- « tu repasses au banc » pour le même lundi : seul le dernier état reste affiché.
+CREATE OR REPLACE FUNCTION push_claim(p_limit INT DEFAULT 100)
+RETURNS TABLE(outbox_id BIGINT, endpoint TEXT, p256dh TEXT, auth TEXT,
+              title TEXT, body TEXT, url TEXT, tag TEXT, urgency TEXT, ttl INT)
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE r push_outbox;
+BEGIN
+  FOR r IN
+    SELECT * FROM push_outbox o
+    WHERE o.send_after <= now()
+      AND (o.status = 'pending'
+           OR (o.status = 'sending' AND o.claimed_at < now() - interval '5 minutes' AND o.attempts < 3))
+    ORDER BY o.send_after
+    LIMIT p_limit
+    FOR UPDATE SKIP LOCKED
+  LOOP
+    IF NOT _push_still_valid(r) THEN
+      UPDATE push_outbox SET status = 'stale' WHERE id = r.id;
+      CONTINUE;
+    END IF;
+    IF EXISTS (SELECT 1 FROM push_settings st WHERE st.name = r.name AND r.kind = ANY(st.muted)) THEN
+      UPDATE push_outbox SET status = 'muted' WHERE id = r.id;
+      CONTINUE;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM push_subscriptions s WHERE s.name = r.name) THEN
+      UPDATE push_outbox SET status = 'no_sub' WHERE id = r.id;
+      CONTINUE;
+    END IF;
+    UPDATE push_outbox SET status = 'sending', claimed_at = now(), attempts = attempts + 1 WHERE id = r.id;
+    RETURN QUERY
+      SELECT r.id, s.endpoint, s.p256dh, s.auth, r.title, r.body, r.url,
+             CASE WHEN r.kind IN ('compo', 'sub_in', 'to_bench', 'recompo') THEN 'statut:' || r.slot_id
+                  WHEN r.kind IN ('vote', 'vote_rappel') THEN 'vote:' || r.slot_id
+                  ELSE r.kind || ':' || coalesce(r.slot_id, '') END,
+             r.urgency, 43200
+      FROM push_subscriptions s WHERE s.name = r.name;
+  END LOOP;
+END $$;
 
 -- ── Planification ───────────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION _push_watch_kick() RETURNS VOID

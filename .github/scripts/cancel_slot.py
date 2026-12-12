@@ -46,15 +46,17 @@ def sb_delete(path):
 
 sid_q = urllib.parse.quote(SLOT_ID)
 
+# La compo d'abord : tant qu'elle existe, chaque inscription supprimée ferait croire
+# aux notifications push qu'il « manque un joueur » (trigger push_drop_registration).
+deleted_compo = sb_delete(f'/rest/v1/slot_sessions?slot_id=eq.{sid_q}')
+print(f"Compo partagée supprimée : {len(deleted_compo)}")
+
 deleted_regs = sb_delete(f'/rest/v1/registrations?slot_id=eq.{sid_q}')
 names = ', '.join(r['player_name'] for r in deleted_regs)
 print(f"Inscriptions supprimées : {len(deleted_regs)}" + (f" ({names})" if names else ""))
 
 deleted_pres = sb_delete(f'/rest/v1/presences?session_id=eq.{sid_q}')
 print(f"Présences supprimées : {len(deleted_pres)}")
-
-deleted_compo = sb_delete(f'/rest/v1/slot_sessions?slot_id=eq.{sid_q}')
-print(f"Compo partagée supprimée : {len(deleted_compo)}")
 
 # ── Retirer le créneau de INSCRIPTION_SLOTS ──
 pattern = re.compile(r"\n\s*\{\s*id:'" + re.escape(SLOT_ID) + r"'.*?\},")

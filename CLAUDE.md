@@ -1268,6 +1268,28 @@ abonnement (`pushManager` simulé), service worker réel avec un push livré par
   tournoi ignoré, alertes admin une fois, vote sans `Invité`, rappel aux seuls non-votants, échauffement
   sans les absents, aucun doublon au rejeu ; phases 1 et 2 rejouées sans régression.
 
+### Revue du 12 décembre 2026 (design + identification + push)
+Relecture complète, tournée Chromium à 320 / 390 px (aucun débordement, aucune erreur JS), 6 scénarios
+d'identification, 7 scénarios SQL. Corrigé :
+- **Cloche verte malgré un réseau coupé** : depuis la retouche du jour même, un échec d'enregistrement au
+  démarrage effaçait `push_on`. Désormais **l'abonnement du navigateur fait foi** (`_pushResync`) : `push_on`
+  n'est retiré que si le navigateur n'est plus abonné et que la réinscription échoue.
+- **Cloche** : zone de toucher ~44 px (`.push-bell::before`), l'aspect ne change pas. Fenêtre 🔔 : Échap ferme,
+  croix ✕ collante en haut, cases regroupées (`g` dans `_PUSH_KINDS` : semaine du match / après le match /
+  inscriptions / admin) et resserrées — elle tenait sur deux écrans d'iPhone SE.
+- **Téléphone déjà relié qui ouvre le lien d'un autre** (l'admin qui teste un lien avant de l'envoyer) :
+  `confirm()` avant de basculer. **Lien révoqué** : un message le dit au lieu de disparaître sans bruit.
+- **`manque`** : jamais à l'auteur du désistement (marqué `stale`, détail « auteur du désistement ») ni à qui
+  s'est déjà déclaré absent ; revérifié à l'envoi contre l'existence de la compo. **`cancel_slot.py` supprime
+  désormais la compo avant les inscriptions** : dans l'autre ordre, annuler un créneau annonçait « il manque
+  un joueur » à tout le groupe.
+- **`echauffe`** : « Coup d'envoi à 21h30 » au lieu de « dans 1h » après 20h45 (remplaçant de dernière minute),
+  avec la couleur de l'équipe ; seulement aux abonnés.
+- **Étiquette des notifs** (`push_claim`, phase 3) : `compo` / `sub_in` / `to_bench` / `recompo` partagent
+  `statut:<créneau>`, `vote` / `vote_rappel` partagent `vote:<session>` — la plus récente remplace l'ancienne.
+- Compte à rebours : unités et « Prochain match » éclaircis (contraste ~2,6:1 → lisible).
+- Les fausses notifications humoristiques attendent qu'une vraie bulle (`.link-toast`, `.push-nudge`) soit partie.
+
 ## Passage à la session suivante
 Plus rien à faire : le lock du lundi crée la nouvelle session `current:true`, et
 l'atterrissage (`_landingSession`) décide de la session affichée.
