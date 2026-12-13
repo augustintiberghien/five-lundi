@@ -1297,6 +1297,14 @@ navigateur. Cette fonction et l'ancienne migration ont été supprimées.
   notifications, la 2ᵉ bulle de la visite devient « Edouard reçoit déjà les notifs du five (avec 2 autres). Et
   toi ? · 🔔 Toucher pour activer · pour de vrai » (vrai abonné tiré de `push_reachable`), une fois par jour au
   plus (`push_toast_day`) ; toucher ouvre la fenêtre 🔔. Elle prend la place d'une fausse : toujours 5 par visite.
+- **Mesure du parcours d'activation** (13 décembre 2026, `20261218_push_funnel.sql`) : `_pushTrack(étape, écran, détail)`
+  écrit dans `push_funnel` via `push_track` (prénom tiré du jeton, jamais du navigateur ; sans lien, seule `app_open`
+  passe). Étapes : `seen` (cloche dorée affichée, 1/jour), `open` (écran montré : `pret_a_activer`,
+  `ios_guide_installation`, `ios_autre_navigateur`, `sans_lien`, `bloquees`, `non_supporte`, `deja_active` ; détail
+  = d'où : cloche, bulle, proposition_inscription), `enable`, `perm` (granted / denied / default), `subscribed`,
+  `error`, `copy_link`, `paste`, `app_open` (appli écran d'accueil, `reconnu` / `pas_reconnu`). Lecture :
+  `select * from push_funnel_summary()` (une ligne par joueur : étape la plus avancée, téléphone, dernière erreur)
+  et `push_funnel_anon_apps()`. Table illisible en anon, doublons ignorés 10 min, purge à 120 jours.
 - **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
   fenêtres de confirmation ajoutent seulement « 🔔 Jack sera aussi prévenu par notification »
   (`_pushConfirmLine`, `push_reachable`), et la feuille de match un 🔔 après les prénoms joignables.

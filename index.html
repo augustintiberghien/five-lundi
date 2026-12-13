@@ -6447,6 +6447,7 @@ function _myLinkUrl() {
 }
 function _copyMyLink(btn) {
   var u = _myLinkUrl(); if (!u) return;
+  _pushTrack('copy_link', 'ios_autre_navigateur');
   var ok = function() { if (btn) btn.textContent = 'Lien copié ✓ · colle-le dans Safari'; };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function() { prompt('Copie ce lien :', u); });
   else prompt('Copie ce lien :', u);
@@ -6454,6 +6455,30 @@ function _copyMyLink(btn) {
 function _isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function _isStandalone() {
   return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+}
+/* Parcours d'activation (table push_funnel) : où ça bloque. Le prénom vient du jeton,
+   côté base ; ici seulement l'étape, l'écran et une étiquette de téléphone. Ne lève
+   jamais : une mesure ne doit rien casser. */
+function _pushPlatform() {
+  var ua = navigator.userAgent;
+  if (_isIOS()) return 'iPhone ' + (_isStandalone() ? 'appli' : _isIOSSafari() ? 'Safari' : 'autre navigateur');
+  if (/Android/.test(ua)) return 'Android ' + (/SamsungBrowser/.test(ua) ? 'Samsung' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : 'autre') + (_isStandalone() ? ' appli' : '');
+  return 'Ordi ' + (/Edg\//.test(ua) ? 'Edge' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'autre');
+}
+function _pushTrack(step, screen, detail) {
+  try {
+    sbRpc('push_track', {p_step: step, p_screen: screen || null, p_platform: _pushPlatform(),
+      p_detail: detail == null ? null : String(detail).slice(0, 200)}).catch(function() {});
+  } catch(e) {}
+}
+/* Une fois par jour et par étape, pour ce qui se répète à chaque visite. */
+function _pushTrackDaily(step, screen, detail) {
+  try {
+    var k = 'pf_' + step + '_' + (screen || ''), d = new Date().toDateString();
+    if (localStorage.getItem(k) === d) return;
+    localStorage.setItem(k, d);
+  } catch(e) { return; }
+  _pushTrack(step, screen, detail);
 }
 function _b64uToBytes(b64) {
   var s = (b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/');
@@ -6518,13 +6543,16 @@ function _pushSubscribe(welcome) {
 function pushEnable() {
   if (_PUSH.busy) return;
   _PUSH.busy = true; _PUSH.err = ''; _renderPushModal();
+  _pushTrack('enable', null, 'permission avant : ' + Notification.permission);
   Notification.requestPermission().then(function(perm) {
+    _pushTrack('perm', null, perm);
     if (perm !== 'granted') return null;
-    return _pushSubscribe(true);
+    return _pushSubscribe(true).then(function(st) { _pushTrack('subscribed'); return st; });
   }).then(function() {
     _pushLoadReach();
   }).catch(function(e) {
     console.warn('pushEnable', e);
+    _pushTrack('error', null, String((e && (e.name + ' : ' + e.message)) || e));
     _PUSH.err = 'L\'activation n\'a pas abouti. Réessaie dans un moment.<br><small style="opacity:.6">'
       + String((e && (e.name + ' : ' + e.message)) || e).replace(/</g, '&lt;') + '</small>';
   }).then(function() {
@@ -6640,8 +6668,9 @@ function _renderPushBell() {
   b.classList.toggle('invite', _pushInviteDue());
   b.title = on ? 'Notifications activées' : 'Activer les notifications';
 }
-function openPushModal() {
+function openPushModal(src) {
   _PUSH.err = ''; _PUSH.tested = false;
+  _PUSH.openSrc = typeof src === 'string' ? src : 'cloche';
   document.getElementById('push-overlay').style.display = 'flex';
   _renderPushModal();
   if (_pushIsOn() && !_PUSH.settings) sbRpc('push_my_settings').then(function(st) { _PUSH.settings = st; _renderPushModal(); }).catch(function() {});
@@ -6680,7 +6709,7 @@ function pushPasteClipboard() {
 function pushPasteLink() {
   var inp = document.getElementById('push-paste'), tok = _tokenFromText(inp && inp.value);
   if (!tok) { _PUSH.err = 'Ce n\'est pas un lien perso. Il ressemble à …/five-lundi/?j=…'; _renderPushModal(); return; }
-  _activateToken(tok).then(function(name) { _PUSH.err = name ? '' : 'Lien refusé.'; _renderPushModal(); });
+  _activateToken(tok).then(function(name) { _PUSH.err = name ? '' : 'Lien refusé.'; if (name) _pushTrack('paste', null, 'lien collé dans ' + _pushPlatform()); _renderPushModal(); });
 }
 function _renderPushModal() {
   var box = document.getElementById('push-box');
@@ -6692,7 +6721,12 @@ function _renderPushModal() {
     + '<b>il manque un joueur</b>, l\'<b>échauffement</b>, le <b>vote</b>, l\'<b>article</b> et les <b>nouveaux créneaux</b>. '
     + 'Chaque type se coupe. Le groupe WhatsApp reste là pour tout le reste.</p>';
 
+  /* Premier rendu après ouverture : on note l'écran montré (c'est lui qui dit où ça bloque). */
+  var scr = function(name) {
+    if (_PUSH.openSrc) { _pushTrack('open', name, 'depuis : ' + _PUSH.openSrc); _PUSH.openSrc = null; }
+  };
   if (_isIOS() && !_isStandalone() && !_isIOSSafari()) {
+    scr('ios_autre_navigateur');
     h += what + '<p class="push-p">Sur iPhone, les notifications passent par <b>Safari</b> : tu es dans un autre navigateur.</p>'
       + '<ol class="push-steps">'
       + (me ? '<li><button class="push-link" onclick="_copyMyLink(this)">📋 Copier mon lien perso</button></li>'
@@ -6703,6 +6737,7 @@ function _renderPushModal() {
     box.innerHTML = h + close; return;
   }
   if (_isIOS() && !_isStandalone()) {
+    scr('ios_guide_installation');
     _iosInstallPrep(true);
     h += what + '<p class="push-p">Sur iPhone, il faut d\'abord <b>installer le site comme une appli</b> (iOS 16.4 ou plus récent), depuis Safari :</p>'
       + '<ol class="push-steps"><li>Touche <b>Partager</b> en bas de l\'écran (le carré avec une flèche vers le haut)</li>'
@@ -6714,10 +6749,12 @@ function _renderPushModal() {
     box.innerHTML = h + close; return;
   }
   if (!_pushSupported()) {
+    scr('non_supporte');
     box.innerHTML = h + '<p class="push-p">Ce navigateur ne gère pas les notifications. Sur Android, ouvre le site dans <b>Chrome</b> ; sur iPhone, dans <b>Safari</b>.</p>' + close;
     return;
   }
   if (!me) {
+    scr('sans_lien');
     h += what + '<p class="push-p">Les notifications sont réservées aux <b>liens perso</b> : il faut savoir à qui on parle. '
       + 'Ouvre le lien que tu as reçu sur WhatsApp, ou colle-le ici :</p>'
       + '<input id="push-paste" class="push-input" placeholder="https://…/five-lundi/?j=…" autocomplete="off">'
@@ -6727,17 +6764,20 @@ function _renderPushModal() {
     box.innerHTML = h + err + close; return;
   }
   if (Notification.permission === 'denied') {
+    scr('bloquees');
     box.innerHTML = h + '<p class="push-p">Les notifications sont <b>bloquées</b> pour ce site. Débloque-les dans les réglages '
       + (_isIOS() ? '(Réglages › Notifications › Vestiaire)' : 'du navigateur (cadenas à gauche de l\'adresse › Notifications)')
       + ', puis reviens ici.</p>' + close;
     return;
   }
   if (!_pushIsOn()) {
+    scr('pret_a_activer');
     h += what + '<button class="push-main" onclick="pushEnable()"' + (_PUSH.busy ? ' disabled' : '') + '>'
       + (_PUSH.busy ? 'Activation…' : 'Activer pour ' + me) + '</button>'
       + '<p class="push-p push-small">Rien entre 23h et 8h, sauf le jour du match. Tu pourras couper chaque type de message.</p>';
     box.innerHTML = h + err + close; return;
   }
+  scr('deja_active');
   var st = _PUSH.settings || {}, muted = st.muted || [];
   h += '<div class="push-ok">✅ Activées pour ' + me + (st.devices > 1 ? ' · ' + st.devices + ' appareils' : '') + '</div>';
   _PUSH_KINDS.forEach(function(k, i) {
@@ -6768,7 +6808,7 @@ function _pushNudge() {
   el.innerHTML = '🔔 <b>Être prévenu sur ton téléphone ?</b><br><small>La compo, ton tour quand quelqu\'un se désiste, l\'échauffement, le vote et l\'article.</small>'
     + '<div class="push-nudge-btns"><button class="later">Plus tard</button><button class="go">' + (ios ? 'Comment faire' : 'Activer') + '</button></div>';
   el.querySelector('.later').onclick = function() { el.remove(); };
-  el.querySelector('.go').onclick = function() { el.remove(); openPushModal(); if (!ios) pushEnable(); };
+  el.querySelector('.go').onclick = function() { el.remove(); openPushModal('proposition_inscription'); if (!ios) pushEnable(); };
   document.body.appendChild(el);
 }
 /* Clic sur une notification alors que le site est déjà ouvert : sw.js demande
@@ -6788,6 +6828,10 @@ if ('serviceWorker' in navigator) {
     _renderPushBell();
     _pushLoadReach();
     _pushResync();
+    /* Mesure : appli iPhone/Android ouverte depuis l'écran d'accueil (reconnue ou non),
+       et cloche dorée affichée à un lien perso pas encore abonné. */
+    if (_isStandalone()) _pushTrackDaily('app_open', _myLinked() ? 'reconnu' : 'pas_reconnu');
+    if (_pushInviteDue()) _pushTrackDaily('seen', 'cloche_doree', 'permission : ' + (_pushSupported() ? Notification.permission : 'n/a'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
@@ -11173,7 +11217,7 @@ function updateCountdown() {
         txt.appendChild(h('fa-toast-s','🔔 Toucher pour activer · pour de vrai','span'));
         t.appendChild(face(who||me)); t.appendChild(txt); document.body.appendChild(t);
         function close(){t.classList.remove('show');setTimeout(function(){t.remove();},reduce?0:500);}
-        t.onclick=function(){close(); if(typeof openPushModal==='function') openPushModal();};
+        t.onclick=function(){close(); if(typeof openPushModal==='function') openPushModal('bulle');};
         requestAnimationFrame(function(){requestAnimationFrame(function(){t.classList.add('show');});});
         try{localStorage.setItem(REAL_KEY,new Date().toDateString());}catch(e){}
         shown++; setTimeout(close,7000); later();
