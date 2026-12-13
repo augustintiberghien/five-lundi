@@ -8,7 +8,8 @@
  * Corps JSON (tout est facultatif sauf ce qu'on veut changer) :
  *   name   : prénom visé (admin seulement ; sinon c'est celui du lien)
  *   bio    : texte (≤ 140 caractères) ou null pour l'effacer
- *   club   : clé de club, '' pour « aucun », null pour « non renseigné »
+ *   club   : clé de club, '' pour « aucun », null pour « non renseigné »,
+ *            'autre' pour un club hors liste, dont le nom va dans club_autre (≤ 40)
  *   poste  : un des POSTES, ou null
  *   photo  : JPEG en base64 (déjà réduit par le navigateur), ou null pour la retirer
  *   reset  : true pour effacer tout le profil
@@ -55,11 +56,11 @@ function fileFor(name: string): string {
   return `${slug}-${Date.now()}.jpg`
 }
 
-function cleanBio(v: unknown): string | null | Error {
-  if (v === null) return null
+function cleanText(v: unknown, max: number): string | null | Error {
+  if (v === null || v === undefined) return null
   if (typeof v !== 'string') return new Error('Texte invalide')
-  const t = v.replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim()
-  if ([...t].length > 140) return new Error('140 caractères maximum')
+  const t = v.replace(/[\x00-\x1f\x7f​-‏‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim()
+  if ([...t].length > max) return new Error(`${max} caractères maximum`)
   return t || null
 }
 
@@ -112,13 +113,14 @@ Deno.serve(async (req) => {
     const d = await fetch(`${SUPABASE_URL}/rest/v1/site_profiles?name=eq.${enc}`, { method: 'DELETE', headers: svc })
     if (!d.ok) return reply(502, 'Suppression impossible')
     console.log(`Profil effacé : ${name} par ${me.name}`)
-    return reply(200, { name, bio: null, club: null, poste: null, photo: null })
+    return reply(200, { name, bio: null, club: null, club_autre: null, poste: null, photo: null })
   }
 
   const row: Record<string, unknown> = {
     name,
     bio: old?.bio ?? null,
     club: old?.club ?? null,
+    club_autre: old?.club_autre ?? null,
     poste: old?.poste ?? null,
     photo: old?.photo ?? null,
     updated_at: new Date().toISOString(),
@@ -126,7 +128,7 @@ Deno.serve(async (req) => {
   }
 
   if ('bio' in body) {
-    const b = cleanBio(body.bio)
+    const b = cleanText(body.bio, 140)
     if (b instanceof Error) return reply(400, b.message)
     row.bio = b
   }
@@ -134,6 +136,13 @@ Deno.serve(async (req) => {
     const c = body.club
     if (c !== null && (typeof c !== 'string' || !/^([a-z0-9]{2,8})?$/.test(c))) return reply(400, 'Club invalide')
     row.club = c
+    row.club_autre = null
+    if (c === 'autre') {
+      const a = cleanText(body.club_autre, 40)
+      if (a instanceof Error) return reply(400, 'Nom du club : ' + a.message)
+      if (!a) return reply(400, 'Indique le nom de ton club')
+      row.club_autre = a
+    }
   }
   if ('poste' in body) {
     const p = body.poste === '' ? null : body.poste
