@@ -1291,6 +1291,12 @@ navigateur. Cette fonction et l'ancienne migration ont été supprimées.
   du lien renvoie vers 🔔. Consigne à répéter dans le message d'envoi des liens : « sur iPhone, ouvre-le dans Safari ». Dans l'appli, bouton « 📋 Coller le lien copié » en secours. Non vérifiable hors d'un vrai iPhone : le champ « colle ton lien » (`_activateToken`)
   reste le filet. ⚠️ Garder `manifest-ios.json` aligné sur `manifest.json` (nom, icônes, couleurs).
 - Proposition une fois après sa propre inscription (`_pushNudge`, puis pas avant 30 jours).
+- **Cloche à trois états** (13 décembre 2026, `_pushInviteDue`) : lien perso sans notifications → « 🔔 Activer »
+  doré + point rouge qui pulse 4 fois puis reste fixe (sans le mot sous 360 px) ; activée → cloche seule, sans
+  cadre, à 50 % ; sans lien perso → cloche neutre. **Vraie bulle parmi les fausses** : à un lien perso sans
+  notifications, la 2ᵉ bulle de la visite devient « Edouard reçoit déjà les notifs du five (avec 2 autres). Et
+  toi ? · 🔔 Toucher pour activer · pour de vrai » (vrai abonné tiré de `push_reachable`), une fois par jour au
+  plus (`push_toast_day`) ; toucher ouvre la fenêtre 🔔. Elle prend la place d'une fausse : toujours 5 par visite.
 - **WhatsApp inchangé** : « se désister + prévenir », « relancer » restent pour tout le monde. Les
   fenêtres de confirmation ajoutent seulement « 🔔 Jack sera aussi prévenu par notification »
   (`_pushConfirmLine`, `push_reachable`), et la feuille de match un 🔔 après les prénoms joignables.
