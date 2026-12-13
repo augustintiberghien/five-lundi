@@ -1148,7 +1148,7 @@ verrou est jugé « hors de portée », chercher la version la plus simple qui l
 
 ## Carte du joueur connecté (décembre 2026)
 
-Pour un téléphone relié à un **lien perso** (`_myLinked()`), une carte au-dessus des onglets (`#me-card`)
+Pour un téléphone relié à un **lien perso** (`_myLinked()`), une carte **sous le menu** (`#me-card`, entre `#tabs` et l'en-tête du match ; elle était au-dessus du calendrier jusqu'au 13 décembre 2026, mais elle suit la date choisie et changeait donc quand on touchait plus bas)
 montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien. Pas de titre générique
 (« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
 le titre est la question elle-même.
