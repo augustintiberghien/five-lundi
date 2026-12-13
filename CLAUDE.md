@@ -1228,6 +1228,12 @@ lui** (140 caractères), **équipe de cœur**, **poste préféré**. **Publicati
   fiches. ⚠️ **`PLAYER_ROLES`, `PLAYER_PHOTOS`, `PLAYER_CLUBS` ne sont jamais modifiés** : `_assignPositions`
   lit `PLAYER_ROLES` pour placer les joueurs, et les notes ou l'équilibrage ne dépendent en rien du profil.
   L'étiquette de rôle imprimée sur les cartes du terrain (`crole`) reste celle du fichier.
+- **« Autre club… »** (dernière option du menu) : un club hors de `CLUBS` se tape en clair (40 caractères),
+  `club = 'autre'` et le nom dans `club_autre` (migration `20261217_site_profiles_autre_club.sql`). Affiché sur la
+  fiche par `_clubLabel`, **sans écusson** (aucune clé `autre` dans `CLUBS`, donc `_clubOf` rend `null`). Pour lui
+  donner ses couleurs ou un vrai logo : l'ajouter à `CLUBS` (et `CLUB_LOGOS`), puis changer le profil du joueur.
+  ⚠️ Une colonne lue par `_loadProfiles` doit exister **avant** le déploiement du site : un `select` sur une colonne
+  absente fait échouer toute la lecture des profils. Appliquer la migration d'abord (`push-setup.yml` sur la branche).
 - Le mot sur soi est échappé à l'affichage (`_profEsc`), nettoyé côté serveur (caractères de contrôle, espaces).
 - Testé : fonction rejouée sous Node contre un faux Supabase (sans lien, jeton inconnu, profil d'un autre,
   bio 141, poste et club invalides, PNG refusé, envoi complet, nouvelle photo → ancienne supprimée, retrait,

@@ -881,7 +881,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .prof-ph button{color:rgba(255,255,255,.6);background:none;border:1px solid rgba(255,255,255,.2)}
 .prof-f{display:block;margin-top:.85rem;font-family:'Saira',sans-serif;font-size:.68rem;color:rgba(255,255,255,.5);
   text-transform:uppercase;letter-spacing:.08em}
-.prof-f textarea,.prof-f select{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;background:rgba(255,255,255,.05);
+.prof-f[hidden]{display:none}
+.prof-f textarea,.prof-f select,.prof-f .prof-in{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;font-family:'Saira',sans-serif;font-size:.85rem;
   padding:.55rem .65rem;text-transform:none;letter-spacing:normal}
 .prof-f textarea{resize:none;height:4.6em;line-height:1.35}
@@ -3907,7 +3908,7 @@ function _futHtml(n, st, nb, scope){
   if(form.length){ h += '<div class="fut-fm">'; form.forEach(function(r){ h += '<i class="'+(r==='W'?'w':'l')+'"></i>'; }); h += '</div>'; }
   h += '<div class="fut-ft">'+st.played+' match'+(st.played>1?'s':'')+' · '+st.wins+' V</div></div>';
   h += '<div class="fut-b"><div class="rd">'+makeHexOverlaySvg(n,true)+'</div>';
-  var sub=[]; if(role) sub.push(role); if(club) sub.push(CLUBS[club].nom);
+  var sub=[]; if(role) sub.push(role); var clubNom=_clubLabel(n); if(clubNom) sub.push(_profEsc(clubNom));
   if(sub.length) h += '<div class="bn">'+sub.join(' · ')+'</div>';
   if(pf && pf.bio) h += '<div class="fut-bio">« '+_profEsc(pf.bio)+' »</div>';
   h += press+'</div></div></div>';
@@ -3995,7 +3996,8 @@ function renderJoueurs(){
     h += '</div>';
     var sub = [];
     if(role) sub.push(role);
-    if(club) sub.push(CLUBS[club].nom);
+    var clubNom = _clubLabel(n);
+    if(clubNom) sub.push(_profEsc(clubNom));
     h += '<div class="jr-sub">'+(sub.length?sub.join(' · '):'—')+'</div>';
     if(pf && pf.bio) h += '<div class="jr-bio">« '+_profEsc(pf.bio)+' »</div>';
 
@@ -4614,6 +4616,14 @@ function _roleOf(n) {
   var p = _prof(n);
   return (p && p.poste) || (typeof PLAYER_ROLES !== 'undefined' && PLAYER_ROLES[n]) || null;
 }
+/* Nom du club à afficher : un club de la liste, ou le club tapé en clair (« Autre club… »,
+   club = 'autre', sans écusson : aucune clé de CLUBS ne porte ce nom). */
+function _clubLabel(n) {
+  var k = _clubOf(n);
+  if (k) return CLUBS[k].nom;
+  var p = _prof(n);
+  return (p && p.club === 'autre' && p.club_autre) ? p.club_autre : null;
+}
 function _profEsc(t) { return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 /* Peut-on modifier ce profil depuis ce téléphone : le sien, ou tous pour l'admin. */
 function _canEditProfile(n) { return !!(n && _myToken() && (_isMe(n) || _IS_ADMIN) && n !== 'Invité'); }
@@ -4621,7 +4631,7 @@ function _canEditProfile(n) { return !!(n && _myToken() && (_isMe(n) || _IS_ADMI
 function _setProfiles(rows) {
   var m = {};
   (rows || []).forEach(function(r) {
-    if (r && r.name) m[r.name] = {bio: r.bio || null, club: (r.club == null ? null : r.club), poste: r.poste || null, photo: r.photo || null};
+    if (r && r.name) m[r.name] = {bio: r.bio || null, club: (r.club == null ? null : r.club), club_autre: r.club_autre || null, poste: r.poste || null, photo: r.photo || null};
   });
   var changed = JSON.stringify(m) !== JSON.stringify(_profiles());
   _PROFILES = m;
@@ -4629,7 +4639,7 @@ function _setProfiles(rows) {
   if (changed) _profilesChanged();
 }
 function _loadProfiles() {
-  return fetch(SB_URL + '/rest/v1/site_profiles?select=name,bio,club,poste,photo', {headers: sbHeaders(true)})
+  return fetch(SB_URL + '/rest/v1/site_profiles?select=name,bio,club,club_autre,poste,photo', {headers: sbHeaders(true)})
     .then(function(r) { if (!r.ok) throw new Error('site_profiles ' + r.status); return r.json(); })
     .then(_setProfiles)
     .catch(function() { /* table absente ou réseau : on garde la copie locale */ });
@@ -4715,9 +4725,12 @@ function _renderProfileEdit() {
   h += '<label class="prof-f">Un mot sur ' + (mine ? 'toi' : _profEsc(n)) + ' <span class="prof-cnt" id="prof-cnt">' + [...bio].length + ' / 140</span>'
     + '<textarea id="prof-bio" maxlength="140" placeholder="Pied gauche, retour de blessure, fan de Ciney…" oninput="_profCount()">' + _profEsc(bio) + '</textarea></label>';
   var keys = Object.keys(CLUBS).sort(function(a, b) { return CLUBS[a].nom.localeCompare(CLUBS[b].nom, 'fr'); });
-  h += '<label class="prof-f">Équipe de cœur<select id="prof-club"><option value="">— Aucune —</option>';
+  h += '<label class="prof-f">Équipe de cœur<select id="prof-club" onchange="_profClubToggle()"><option value="">— Aucune —</option>';
   keys.forEach(function(k) { h += '<option value="' + k + '"' + (k === club ? ' selected' : '') + '>' + _profEsc(CLUBS[k].nom) + '</option>'; });
+  h += '<option value="autre"' + (club === 'autre' ? ' selected' : '') + '>Autre club…</option>';
   h += '</select></label>';
+  h += '<label class="prof-f" id="prof-autre-l"' + (club === 'autre' ? '' : ' hidden') + '>Nom du club'
+    + '<input id="prof-club-autre" class="prof-in" maxlength="40" placeholder="Stade de Reims, Red Star, Celtic…" value="' + _profEsc(p.club_autre || '') + '"></label>';
   h += '<label class="prof-f">Poste préféré<select id="prof-poste"><option value="">— Pas de préférence —</option>';
   _PROF_POSTES.forEach(function(x) { h += '<option' + (x === poste ? ' selected' : '') + '>' + x + '</option>'; });
   h += '</select></label>';
@@ -4730,10 +4743,18 @@ function _renderProfileEdit() {
   h += '<button class="push-link" onclick="closeProfileEdit()">Annuler</button>';
   /* Garder ce qui a été tapé quand on repeint (choix de photo) */
   var keep = {};
-  ['prof-bio', 'prof-club', 'prof-poste'].forEach(function(id) { var e = document.getElementById(id); if (e) keep[id] = e.value; });
+  ['prof-bio', 'prof-club', 'prof-club-autre', 'prof-poste'].forEach(function(id) { var e = document.getElementById(id); if (e) keep[id] = e.value; });
   box.innerHTML = h;
   Object.keys(keep).forEach(function(id) { var e = document.getElementById(id); if (e) e.value = keep[id]; });
   _profCount();
+  _profClubToggle();
+}
+function _profClubToggle() {
+  var sel = document.getElementById('prof-club'), l = document.getElementById('prof-autre-l');
+  if (!sel || !l) return;
+  var on = sel.value === 'autre', was = !l.hidden;
+  l.hidden = !on;
+  if (on && !was) { var i = document.getElementById('prof-club-autre'); if (i && !i.value) i.focus(); }
 }
 function _profCount() {
   var t = document.getElementById('prof-bio'), c = document.getElementById('prof-cnt');
@@ -4785,6 +4806,10 @@ function _profSave(reset) {
     if ([...bio.trim()].length > 140) { _PF.err = '140 caractères maximum.'; _renderProfileEdit(); return; }
     body.bio = bio.trim() || null;
     body.club = (document.getElementById('prof-club') || {}).value || '';
+    if (body.club === 'autre') {
+      body.club_autre = ((document.getElementById('prof-club-autre') || {}).value || '').trim();
+      if (!body.club_autre) { _PF.err = 'Indique le nom de ton club (ou choisis « Aucune »).'; _renderProfileEdit(); return; }
+    }
     body.poste = (document.getElementById('prof-poste') || {}).value || null;
     if (_PF.photo !== undefined) body.photo = _PF.photo ? _PF.photo.replace(/^data:image\/jpeg;base64,/, '') : null;
   }
@@ -4799,7 +4824,7 @@ function _profSave(reset) {
     .then(function(row) {
       var m = JSON.parse(JSON.stringify(_profiles()));
       if (reset) delete m[n];
-      else m[n] = {bio: row.bio || null, club: (row.club == null ? null : row.club), poste: row.poste || null, photo: row.photo || null};
+      else m[n] = {bio: row.bio || null, club: (row.club == null ? null : row.club), club_autre: row.club_autre || null, poste: row.poste || null, photo: row.photo || null};
       _PF = null;
       closeProfileEdit();
       _setProfiles(Object.keys(m).map(function(k) { return Object.assign({name: k}, m[k]); }));
