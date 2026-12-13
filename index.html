@@ -5484,7 +5484,14 @@ async function sbUpsertPresence(sessionId, name, status) {
     headers: Object.assign({}, sbHeaders(), {'Prefer': 'return=representation'}),
     body: JSON.stringify({session_id: sessionId, name: name, status: status, updated_at: new Date().toISOString()})
   });
-  if (!r.ok) { if (await _sbProtectedError(r)) throw new Error('protected'); throw new Error('upsert_failed'); }
+  if (!r.ok) {
+    /* Un échec qui n'est pas une protection doit se voir (13 décembre 2026) : avant, le
+       bouton s'allumait puis s'éteignait sans un mot. On garde la réponse de la base. */
+    var txt = await r.text().catch(function(){ return ''; });
+    if (txt.indexOf('nom_protege') !== -1) throw new Error('protected');
+    var pe = patch.ok ? '' : ' (PATCH ' + patch.status + ')';
+    throw new Error('HTTP ' + r.status + pe + ' ' + txt.slice(0, 160));
+  }
   return true;
 }
 
@@ -5493,8 +5500,12 @@ async function sbDeletePresence(sessionId, name) {
     method: 'DELETE',
     headers: sbHeaders()
   });
-  if (!r.ok && await _sbProtectedError(r)) throw new Error('protected');
-  return r.ok;
+  if (!r.ok) {
+    var txt = await r.text().catch(function(){ return ''; });
+    if (txt.indexOf('nom_protege') !== -1) throw new Error('protected');
+    throw new Error('HTTP ' + r.status + ' ' + txt.slice(0, 160));
+  }
+  return true;
 }
 
 
@@ -6196,7 +6207,7 @@ function renderPresence(s) {
     (s.players || []).forEach(function(p){ _starterSet[p.name] = true; });
     bench.forEach(function(name) {
       if (calledUp.indexOf(name) === -1 && !_starterSet[name] && byName[name] && byName[name] !== 'absent') {
-        sbDeletePresence(s.id, name);
+        sbDeletePresence(s.id, name).catch(function(){});   /* ménage silencieux, comme avant */
         delete byName[name];
       }
     });
@@ -7063,7 +7074,9 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
     if (window._cur) renderPresence(window._cur);
   }).catch(function(e) {
     console.warn('setPresence error:', e);
-    _protectedRefused(e, name, 'changer sa présence');
+    if (!_protectedRefused(e, name, 'changer sa présence'))
+      _linkToast('⚠️ <b>Réponse non enregistrée</b> pour ' + name + '. Réessaie dans un instant.'
+        + '<br><span style="opacity:.6;font-size:.85em">' + String((e && e.message) || e).replace(/[<>&]/g, '') + '</span>');
     if (window._cur) renderPresence(window._cur);
   });
 }
