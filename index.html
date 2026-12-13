@@ -1674,12 +1674,13 @@ header{padding-top:.7rem}
 .presence-row.you-top .presence-name{font-size:1rem;color:#fff!important}
 .presence-row.you-top .presence-btns{gap:.4rem}
 .presence-row.you-top .pbtn{font-size:.82rem;min-height:44px;min-width:44px;padding:.35rem .75rem;white-space:nowrap}
+.presence-row.you-top .pres-rank{font-size:.85rem!important;color:rgba(255,228,155,.7)!important}
 @media(max-width:360px){
   .presence-row.you-top{gap:.5rem;padding:.45rem .4rem}
   .presence-row.you-top .presence-photo,.presence-row.you-top .presence-photo-init{width:40px;height:40px}
   .presence-row.you-top .presence-name{font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .presence-row.you-top .pbtn{font-size:.74rem;padding:.3rem .5rem}
-  .presence-row.you-top .presence-name+span{display:none}  /* « Banc » / « Rempl. » : le prénom passe avant */
+  .presence-row.you-top .presence-name+span:not(.pres-rank){display:none}  /* « Banc » / « Rempl. » : le prénom passe avant */
 }
 .month-row.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
@@ -5709,7 +5710,7 @@ function presenceStandbyRowHtml(sid, name, order) {
   var photoHtml = photo
     ? '<img class="presence-photo" src="' + photo + '" alt="' + name + '" style="opacity:.5">'
     : '<div class="presence-photo-init" style="opacity:.5">' + name.slice(0,2).toUpperCase() + '</div>';
-  var tagHtml = '<span style="font-family:Saira Condensed,sans-serif;font-size:.6rem;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.04em;margin-left:auto">' + order + '</span>';
+  var tagHtml = '<span class="pres-rank" style="font-family:Saira Condensed,sans-serif;font-size:.6rem;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.04em;margin-left:auto">' + order + '</span>';
   var btnHtml = '<button class="pbtn pbtn-absent" onclick="setPresence(\'' + sid + '\',\'' + name + '\',\'absent\')" style="margin-left:.5rem">❌ Se désister</button>';
   return '<div class="presence-row' + (_isMe(name) ? ' is-you' : '') + '" id="prow-' + safeName(name) + '" style="opacity:.65">' + photoHtml + '<span class="presence-name" style="color:rgba(255,255,255,.55)">' + name + '</span>' + tagHtml + btnHtml + '</div>';
 }
@@ -6029,9 +6030,11 @@ function renderPresence(s) {
     if (_youRow && _youRow.parentNode === grid) {
       _youRow.classList.add('you-top');
       _youRow.style.opacity = '';
-      /* Déjà déclaré absent : plus rien à faire, la ligne reste à sa place (section
-         Absents), en grand pour pouvoir revenir. */
-      if (!_youRow.querySelector('.pbtn-absent.active')) grid.insertBefore(_youRow, grid.firstChild);
+      /* Seuls les dix (titulaires et remplaçants appelés) remontent. Déclaré absent, plus
+         rien à faire : la ligne reste dans les Absents. Au banc, elle reste à son rang :
+         l'ordre de passage se lit dans la liste. Dans les deux cas, en grand. */
+      if (_youRow.querySelector('.pbtn-playing') && !_youRow.querySelector('.pbtn-absent.active'))
+        grid.insertBefore(_youRow, grid.firstChild);
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
