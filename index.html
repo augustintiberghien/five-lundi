@@ -861,6 +861,33 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .jr-press.duo{color:#4ade80;background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.28)}
 .jr-press.duo:active{background:rgba(74,222,128,.2)}
 .fut-b .jr-links{justify-content:center;margin-top:0}
+/* Profil du joueur (décembre 2026) : mot sur lui dans la fiche, formulaire d'édition. */
+.jr-bio{font-family:'Saira',sans-serif;font-size:.7rem;font-style:italic;line-height:1.35;color:rgba(255,255,255,.72);
+  margin-top:.2rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.fut-b .fut-bio{font-family:'Saira',sans-serif;font-style:italic;font-size:5.6cqw;line-height:1.3;color:rgba(255,255,255,.8);
+  text-align:center;padding:0 6cqw;margin:1cqw 0 2cqw;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.jr-press.prof{color:#e7f5ec;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+.jr-press.prof.cta{color:#06210f;background:#FFE49B;border-color:#FFE49B}
+.cf-box.prof-box{text-align:left;width:min(360px,100%);max-height:90vh;overflow-y:auto;position:relative}
+.prof-ph{display:flex;align-items:center;gap:.9rem;margin:.6rem 0 .2rem}
+.prof-ph .pic{width:72px;height:78px;border-radius:12px;overflow:hidden;flex:none;background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:1.3rem;color:rgba(255,255,255,.6)}
+.prof-ph .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-ph .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
+.prof-ph label,.prof-ph button{font-family:'Saira Condensed',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;border-radius:99px;padding:.4rem .8rem;cursor:pointer;min-height:36px;display:inline-flex;align-items:center}
+.prof-ph label{color:#06210f;background:#4ade80;border:none}
+.prof-ph button{color:rgba(255,255,255,.6);background:none;border:1px solid rgba(255,255,255,.2)}
+.prof-f{display:block;margin-top:.85rem;font-family:'Saira',sans-serif;font-size:.68rem;color:rgba(255,255,255,.5);
+  text-transform:uppercase;letter-spacing:.08em}
+.prof-f textarea,.prof-f select{display:block;width:100%;box-sizing:border-box;margin-top:.3rem;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;font-family:'Saira',sans-serif;font-size:.85rem;
+  padding:.55rem .65rem;text-transform:none;letter-spacing:normal}
+.prof-f textarea{resize:none;height:4.6em;line-height:1.35}
+.prof-f select option{background:#1a1a2e}
+.prof-cnt{float:right;text-transform:none;letter-spacing:normal}
+.prof-cnt.over{color:#fca5a5}
 
 /* == VUE PRESSE == */
 #view-presse{display:none}
@@ -1788,7 +1815,7 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 
 <header>
   <div class="title">vestiaire</div>
-  <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none"></span><button id="push-bell" class="push-bell" onclick="openPushModal()" aria-label="Notifications" title="Notifications">🔔</button></div>
+  <div class="brand-sub">Five Lundi · Urban<span id="link-badge" class="link-badge" style="display:none;cursor:pointer" role="button" tabindex="0" title="Mon profil" onclick="_openMyProfile()" onkeydown="if(event.key==='Enter')_openMyProfile()"></span><button id="push-bell" class="push-bell" onclick="openPushModal()" aria-label="Notifications" title="Notifications">🔔</button></div>
   <div class="countdown-wrap" id="countdown-wrap"><div class="countdown-label">Prochain match</div><div id="countdown-timer">…</div></div>
 </header>
 
@@ -2740,6 +2767,7 @@ function renderSession(s){
     d.style.top=p.y+'%';
     var _ph=p.html||_getPlayerHtml(p.name).replace(/class="card team-[ab]"/,'class="card '+(p.teamA?'team-a':'team-b')+'"');
     d.innerHTML=_ph;
+    _applyProfilePhoto(d, p.name);
     _addClubBadge(d, p.name);
     layer.appendChild(d);
     addHexOverlays(d, p.name, p.teamA);
@@ -3798,7 +3826,9 @@ function _addClubBadge(playerDiv, name){
 }
 
 function _clubOf(name){
-  var k = PLAYER_CLUBS[name];
+  /* Le club choisi par le joueur sur son profil prime ('' = aucun). */
+  var pf = (typeof _prof === 'function') ? _prof(name) : null;
+  var k = (pf && pf.club != null) ? pf.club : PLAYER_CLUBS[name];
   return (k && CLUBS[k]) ? k : null;
 }
 
@@ -3853,8 +3883,9 @@ var _futCtx = null;
 function _futHtml(n, st, nb, scope){
   var wr = st.played ? Math.round(st.wins/st.played*100) : 0;
   var photo = (typeof _getPhotoSrc==='function') ? _getPhotoSrc(n) : null;
-  var role = (typeof PLAYER_ROLES!=='undefined' && PLAYER_ROLES[n]) ? PLAYER_ROLES[n] : null;
+  var role = _roleOf(n);
   var club = _clubOf(n);
+  var pf = _prof(n);
   var form = (typeof getPlayerForm==='function') ? getPlayerForm(n, scope).slice(-5) : [];
   /* Grade : suit le winrate du perimetre affiche (jamais la note interne, affichee nulle part).
      Moins de 3 matchs = recrue ; 2 titres d'homme du match = icone. */
@@ -3878,6 +3909,7 @@ function _futHtml(n, st, nb, scope){
   h += '<div class="fut-b"><div class="rd">'+makeHexOverlaySvg(n,true)+'</div>';
   var sub=[]; if(role) sub.push(role); if(club) sub.push(CLUBS[club].nom);
   if(sub.length) h += '<div class="bn">'+sub.join(' · ')+'</div>';
+  if(pf && pf.bio) h += '<div class="fut-bio">« '+_profEsc(pf.bio)+' »</div>';
   h += press+'</div></div></div>';
   return h;
 }
@@ -3889,7 +3921,10 @@ function _openFut(n){
   m.onclick = function(e){ if(e.target === m) _closeFut(); };
   m.innerHTML = '<button class="fut-x" aria-label="Fermer" onclick="_closeFut()">✕</button>'
     + _futHtml(n, _futCtx.S.players[n], _futCtx.titres[n]||0, _futCtx.scope)
-    + '<div class="fut-hint">Touche la carte pour la retourner</div>';
+    + '<div class="fut-hint">Touche la carte pour la retourner</div>'
+    /* Modifier le profil : sous la carte (au dos, un 3ᵉ bouton ne tient pas à 320 px). */
+    + (_canEditProfile(n) ? '<button class="jr-press prof" style="margin:.2rem auto 0;min-height:36px" onclick="openProfileEdit(\''+n.replace(/'/g,"\\'")+'\')">✏️ '
+       + (_isMe(n) ? 'Modifier mon profil' : 'Modifier le profil de '+n) + '</button>' : '');
   document.body.appendChild(m);
 }
 function _closeFut(){ var m = document.getElementById('fut-modal'); if(m) m.remove(); }
@@ -3936,8 +3971,9 @@ function renderJoueurs(){
     var wr = st.played ? Math.round(st.wins/st.played*100) : 0;
     var col = wr>=67 ? '#4ade80' : wr>=50 ? '#FFE49B' : '#ef4444';
     var photo = (typeof _getPhotoSrc==='function') ? _getPhotoSrc(n) : null;
-    var role = (typeof PLAYER_ROLES!=='undefined' && PLAYER_ROLES[n]) ? PLAYER_ROLES[n] : null;
+    var role = _roleOf(n);
     var club = _clubOf(n);
+    var pf = _prof(n);
     var nb = titres[n] || 0;
     var form = (typeof getPlayerForm==='function') ? getPlayerForm(n, scope).slice(-5) : [];
 
@@ -3961,6 +3997,7 @@ function renderJoueurs(){
     if(role) sub.push(role);
     if(club) sub.push(CLUBS[club].nom);
     h += '<div class="jr-sub">'+(sub.length?sub.join(' · '):'—')+'</div>';
+    if(pf && pf.bio) h += '<div class="jr-bio">« '+_profEsc(pf.bio)+' »</div>';
 
     h += '<div class="jr-stats">';
     h += '<div class="jr-st"><b>'+st.played+'</b><span>matchs</span></div>';
@@ -3989,6 +4026,12 @@ function renderJoueurs(){
     /* Ses duos : l'onglet Stats, section « Avec qui je gagne », pré-filtrée sur lui
        (même _statsSeason que cette vue, donc même périmètre). */
     if(st.played) h += '<button class="jr-press duo" onclick="event.stopPropagation();_duoOpenFor(\''+n.replace(/'/g,"\\'")+'\')">\u{1F91D} Ses duos \u203A</button>';
+    /* Son profil : sur sa propre fiche (lien perso). Fiche encore vide : bouton doré qui invite à la remplir. */
+    if(_isMe(n) && _myToken()){
+      var vide = !pf || (!pf.photo && !pf.bio && pf.club == null && !pf.poste);
+      h += '<button class="jr-press prof'+(vide?' cta':'')+'" onclick="event.stopPropagation();openProfileEdit(\''+n.replace(/'/g,"\\'")+'\')">'
+         + (vide ? '📸 Ta photo, un mot sur toi \u203A' : '✏️ Mon profil \u203A') + '</button>';
+    }   /* admin : « Modifier » au dos de la carte (_futHtml), pour ne pas charger la liste */
     h += '</div>';
     h += '</div><span class="jr-chev" aria-hidden="true">\u203A</span></div>';
   });
@@ -4543,6 +4586,233 @@ var _protectedReady = sbRpc('protected_players').then(function(list) {
   });
 }).catch(function(){ /* table absente ou réseau : comportement d'avant */ });
 
+/* ══ PROFILS DES JOUEURS (décembre 2026) ══════════════════════
+   Un joueur relié à son lien perso renseigne, depuis sa fiche de l'onglet Joueurs :
+   photo, un mot sur lui (140 caractères), équipe de cœur, poste préféré. Publication
+   directe, visible de tous. Lecture : table site_profiles (clé anon) ; écriture :
+   Edge Function profile-save, qui vérifie le jeton (la table refuse la clé anon).
+   Le profil PRIME sur les données du fichier pour l'affichage seulement :
+   - photo → _getPhotoSrc et cartes du terrain (_applyProfilePhoto) ;
+   - club  → _clubOf ('' = « aucun club » choisi par le joueur) ;
+   - poste → _roleOf, affiché sur les fiches. PLAYER_ROLES n'est JAMAIS modifié :
+     _assignPositions s'en sert pour placer les joueurs.
+   Copie en localStorage (profiles_v1) : le premier rendu a déjà les photos. */
+var _PROFILES;
+var _PROF_POSTES = ['Gardien', 'Défenseur', 'Milieu', 'Attaquant', 'Partout'];
+function _profiles() {
+  if (_PROFILES === undefined) {
+    try { _PROFILES = JSON.parse(localStorage.getItem('profiles_v1') || '{}') || {}; } catch(e) { _PROFILES = {}; }
+  }
+  return _PROFILES;
+}
+function _prof(n) { return (n && _profiles()[n]) || null; }
+function _profPhotoUrl(n) {
+  var p = _prof(n);
+  return (p && p.photo && SB_URL) ? SB_URL + '/storage/v1/object/public/profils/' + encodeURIComponent(p.photo) : null;
+}
+function _roleOf(n) {
+  var p = _prof(n);
+  return (p && p.poste) || (typeof PLAYER_ROLES !== 'undefined' && PLAYER_ROLES[n]) || null;
+}
+function _profEsc(t) { return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+/* Peut-on modifier ce profil depuis ce téléphone : le sien, ou tous pour l'admin. */
+function _canEditProfile(n) { return !!(n && _myToken() && (_isMe(n) || _IS_ADMIN) && n !== 'Invité'); }
+
+function _setProfiles(rows) {
+  var m = {};
+  (rows || []).forEach(function(r) {
+    if (r && r.name) m[r.name] = {bio: r.bio || null, club: (r.club == null ? null : r.club), poste: r.poste || null, photo: r.photo || null};
+  });
+  var changed = JSON.stringify(m) !== JSON.stringify(_profiles());
+  _PROFILES = m;
+  try { localStorage.setItem('profiles_v1', JSON.stringify(m)); } catch(e) {}
+  if (changed) _profilesChanged();
+}
+function _loadProfiles() {
+  return fetch(SB_URL + '/rest/v1/site_profiles?select=name,bio,club,poste,photo', {headers: sbHeaders(true)})
+    .then(function(r) { if (!r.ok) throw new Error('site_profiles ' + r.status); return r.json(); })
+    .then(_setProfiles)
+    .catch(function() { /* table absente ou réseau : on garde la copie locale */ });
+}
+/* Photo du profil sur une carte du terrain (avant _addClubBadge). */
+function _applyProfilePhoto(d, name) {
+  var url = _profPhotoUrl(name), ph = d && d.querySelector('.cphoto');
+  if (!url || !ph) return;
+  var img = ph.querySelector('img');
+  if (!img) {
+    Array.prototype.slice.call(ph.children).forEach(function(c) {
+      if (!c.classList.contains('crole') && !c.classList.contains('card-club')) c.remove();
+    });
+    img = document.createElement('img');
+    img.alt = name;
+    ph.appendChild(img);
+  }
+  if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+}
+/* Les profils ont changé (lecture en base ou enregistrement) : cartes déjà peintes et vue Joueurs. */
+function _profilesChanged() {
+  document.querySelectorAll('#players .player').forEach(function(d) {
+    var n = d.dataset && d.dataset.name;
+    if (!n) return;
+    _applyProfilePhoto(d, n);
+    var b = d.querySelector('.card-club');
+    if (b) b.remove();
+    if (typeof _addClubBadge === 'function') _addClubBadge(d, n);
+  });
+  var v = document.getElementById('view-joueurs');
+  if (v && v.style.display === 'block' && typeof renderJoueurs === 'function') renderJoueurs();
+}
+_loadProfiles();
+
+/* ── Formulaire d'édition ── */
+var _PF = null;   /* {name, photo (dataURL | null = retirer | undefined = inchangée), busy, err} */
+function _openMyProfile() {
+  var me = _myLinked();
+  if (!me) return;
+  if (typeof showJoueurs === 'function') showJoueurs();
+  openProfileEdit(me);
+}
+function openProfileEdit(n) {
+  if (!_canEditProfile(n)) return;
+  if (typeof _closeFut === 'function') _closeFut();
+  _PF = {name: n, photo: undefined, busy: false, err: ''};
+  var o = document.getElementById('prof-overlay');
+  if (!o) {
+    o = document.createElement('div');
+    o.id = 'prof-overlay'; o.className = 'cf-overlay';
+    o.onclick = function(e) { if (e.target === o) closeProfileEdit(); };
+    o.innerHTML = '<div class="cf-box prof-box" id="prof-box" role="dialog" aria-modal="true" aria-label="Mon profil"></div>';
+    document.body.appendChild(o);
+  }
+  o.style.display = 'flex';
+  _renderProfileEdit();
+}
+function closeProfileEdit() {
+  var o = document.getElementById('prof-overlay');
+  if (o) o.style.display = 'none';
+  _PF = null;
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && _PF && !_PF.busy) closeProfileEdit();
+});
+function _renderProfileEdit() {
+  var box = document.getElementById('prof-box');
+  if (!box || !_PF) return;
+  var n = _PF.name, p = _prof(n) || {}, mine = _isMe(n);
+  var pic = _PF.photo !== undefined ? _PF.photo : (_getPhotoSrc(n) || null);
+  var hasOwn = _PF.photo !== undefined ? !!_PF.photo : !!p.photo;
+  var club = (p.club != null) ? p.club : (PLAYER_CLUBS[n] || '');
+  var poste = p.poste || '';
+  var h = '<button class="push-x" onclick="closeProfileEdit()" aria-label="Fermer">✕</button>'
+    + '<div class="cf-title" style="text-align:center">' + (mine ? '✏️ Mon profil' : '✏️ Profil de ' + _profEsc(n)) + '</div>';
+  h += '<div class="prof-ph"><div class="pic">' + (pic ? '<img src="' + pic + '" alt="">' : _profEsc(n.slice(0, 2).toUpperCase())) + '</div>'
+    + '<div class="acts"><label>📸 ' + (pic ? 'Changer' : 'Ajouter une photo')
+    + '<input type="file" accept="image/*" style="display:none" onchange="_profPickPhoto(this)"></label>'
+    + (hasOwn ? '<button type="button" onclick="_PF.photo=null;_renderProfileEdit()">Retirer</button>' : '')
+    + '</div></div>';
+  h += '<div class="push-p push-small" style="margin:.2rem 0 0">Recadrée et allégée sur ton téléphone avant l\'envoi.</div>';
+  var bio = p.bio || '';
+  h += '<label class="prof-f">Un mot sur ' + (mine ? 'toi' : _profEsc(n)) + ' <span class="prof-cnt" id="prof-cnt">' + [...bio].length + ' / 140</span>'
+    + '<textarea id="prof-bio" maxlength="140" placeholder="Pied gauche, retour de blessure, fan de Ciney…" oninput="_profCount()">' + _profEsc(bio) + '</textarea></label>';
+  var keys = Object.keys(CLUBS).sort(function(a, b) { return CLUBS[a].nom.localeCompare(CLUBS[b].nom, 'fr'); });
+  h += '<label class="prof-f">Équipe de cœur<select id="prof-club"><option value="">— Aucune —</option>';
+  keys.forEach(function(k) { h += '<option value="' + k + '"' + (k === club ? ' selected' : '') + '>' + _profEsc(CLUBS[k].nom) + '</option>'; });
+  h += '</select></label>';
+  h += '<label class="prof-f">Poste préféré<select id="prof-poste"><option value="">— Pas de préférence —</option>';
+  _PROF_POSTES.forEach(function(x) { h += '<option' + (x === poste ? ' selected' : '') + '>' + x + '</option>'; });
+  h += '</select></label>';
+  h += '<p class="push-p push-small" style="margin-top:.9rem">👀 Visible par tous les visiteurs du site, sur ta fiche et sur le terrain. '
+    + 'Les notes et l\'équilibrage des équipes ne changent pas.</p>';
+  if (_PF.err) h += '<div class="push-err">' + _profEsc(_PF.err) + '</div>';
+  h += '<button class="push-main" id="prof-save" onclick="_profSave()"' + (_PF.busy ? ' disabled' : '') + '>'
+    + (_PF.busy ? 'Enregistrement…' : 'Enregistrer') + '</button>';
+  if (_IS_ADMIN && !mine && _prof(n)) h += '<button class="push-link" onclick="_profSave(true)">Effacer tout le profil de ' + _profEsc(n) + '</button>';
+  h += '<button class="push-link" onclick="closeProfileEdit()">Annuler</button>';
+  /* Garder ce qui a été tapé quand on repeint (choix de photo) */
+  var keep = {};
+  ['prof-bio', 'prof-club', 'prof-poste'].forEach(function(id) { var e = document.getElementById(id); if (e) keep[id] = e.value; });
+  box.innerHTML = h;
+  Object.keys(keep).forEach(function(id) { var e = document.getElementById(id); if (e) e.value = keep[id]; });
+  _profCount();
+}
+function _profCount() {
+  var t = document.getElementById('prof-bio'), c = document.getElementById('prof-cnt');
+  if (!t || !c) return;
+  var len = [...t.value].length;
+  c.textContent = len + ' / 140';
+  c.classList.toggle('over', len > 140);
+}
+/* Recadrage 12:13 (le format des cartes), ~240 px de large, JPEG 0,82 : la règle des
+   photos du site. Jamais d'agrandissement. Le recadrage remonte un peu vers le haut,
+   là où sont les visages. */
+var _PROF_W = 240, _PROF_H = 260;
+function _profPickPhoto(input) {
+  var f = input.files && input.files[0];
+  input.value = '';
+  if (!f || !_PF) return;
+  if (!/^image\//.test(f.type || 'image/')) { _PF.err = 'Choisis une image.'; _renderProfileEdit(); return; }
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function() {
+    try {
+      var sw = img.naturalWidth, sh = img.naturalHeight, r = _PROF_W / _PROF_H;
+      var cw = sw, ch = sw / r;
+      if (ch > sh) { ch = sh; cw = sh * r; }
+      var sx = (sw - cw) / 2, sy = (sh - ch) * 0.3;
+      var k = Math.min(1, _PROF_W / cw);
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(cw * k)); c.height = Math.max(1, Math.round(ch * k));
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);   /* PNG transparent → fond blanc */
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(img, sx, sy, cw, ch, 0, 0, c.width, c.height);
+      _PF.photo = c.toDataURL('image/jpeg', 0.82);
+      _PF.err = '';
+    } catch(e) { _PF.err = 'Photo illisible, essaie une autre.'; }
+    URL.revokeObjectURL(url);
+    _renderProfileEdit();
+  };
+  img.onerror = function() { URL.revokeObjectURL(url); if (_PF) { _PF.err = 'Photo illisible, essaie une autre (JPEG ou PNG).'; _renderProfileEdit(); } };
+  img.src = url;
+}
+function _profSave(reset) {
+  if (!_PF || _PF.busy) return;
+  var n = _PF.name, body = {name: n};
+  if (reset) {
+    if (!confirm('Effacer la photo, le texte, le club et le poste de ' + n + ' ?')) return;
+    body.reset = true;
+  } else {
+    var bio = (document.getElementById('prof-bio') || {}).value || '';
+    if ([...bio.trim()].length > 140) { _PF.err = '140 caractères maximum.'; _renderProfileEdit(); return; }
+    body.bio = bio.trim() || null;
+    body.club = (document.getElementById('prof-club') || {}).value || '';
+    body.poste = (document.getElementById('prof-poste') || {}).value || null;
+    if (_PF.photo !== undefined) body.photo = _PF.photo ? _PF.photo.replace(/^data:image\/jpeg;base64,/, '') : null;
+  }
+  _PF.busy = true; _PF.err = '';
+  _renderProfileEdit();
+  /* En-têtes explicites : le préflight de profile-save autorise ceux-là. */
+  var hd = {'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', 'x-player-token': _myToken()};
+  fetch(SB_URL + '/functions/v1/profile-save', {method: 'POST', headers: hd, body: JSON.stringify(body)})
+    .then(function(r) {
+      return r.text().then(function(t) { if (!r.ok) throw new Error(t || ('Erreur ' + r.status)); return JSON.parse(t); });
+    })
+    .then(function(row) {
+      var m = JSON.parse(JSON.stringify(_profiles()));
+      if (reset) delete m[n];
+      else m[n] = {bio: row.bio || null, club: (row.club == null ? null : row.club), poste: row.poste || null, photo: row.photo || null};
+      _PF = null;
+      closeProfileEdit();
+      _setProfiles(Object.keys(m).map(function(k) { return Object.assign({name: k}, m[k]); }));
+      _linkToast(reset ? 'Profil de ' + _profEsc(n) + ' effacé.' : '✅ Profil enregistré, visible par tout le monde.');
+    })
+    .catch(function(e) {
+      if (!_PF) return;
+      _PF.busy = false;
+      _PF.err = (e && e.message && !/Failed to fetch|NetworkError|Load failed/.test(e.message)) ? e.message : 'Erreur réseau, réessaie.';
+      _renderProfileEdit();
+    });
+}
+
 /* Ouverture d'un lien perso : le jeton est retiré de l'adresse aussitôt (il ne doit
    pas finir dans une capture d'écran ou un lien recopié), puis vérifié en base. */
 /* Active un jeton de lien perso sur ce téléphone. Sert à l'ouverture du lien, et au
@@ -5020,6 +5290,7 @@ function applyAutoTeams(s, playing10) {
     d.style.left = p.x + '%';
     d.style.top = p.y + '%';
     d.innerHTML = p.html;
+    _applyProfilePhoto(d, p.name);
     _addClubBadge(d, p.name);
     layer.appendChild(d);
     addHexOverlays(d, p.name, p.teamA);
@@ -5696,6 +5967,8 @@ function updatePitchPresence(presences) {
 }
 
 function _getPhotoSrc(name) {
+  var own = (typeof _profPhotoUrl === 'function') ? _profPhotoUrl(name) : null;   /* photo du profil d'abord */
+  if (own) return own;
   var html = PLAYER_PHOTOS && PLAYER_PHOTOS[name];
   if (!html) return null;
   var m = html.match(/src="([^"]+)"/);
