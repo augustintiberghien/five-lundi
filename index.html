@@ -1668,6 +1668,15 @@ header{padding-top:.7rem}
 .presence-row{gap:.55rem;padding:.2rem .3rem}
 .presence-photo,.presence-photo-init{width:30px;height:30px}
 .presence-name{font-size:.72rem}
+/* Boutons et étiquettes sur une ligne : à 320 px, « 🟢 Rempl. » faisait passer « ✅ Joue »
+   sur deux lignes. Le prénom cède en premier (points de suspension). */
+.presence-row .pbtn,.presence-row .presence-name+span{white-space:nowrap}
+.presence-row .presence-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.presence-btns{flex-shrink:0}
+.pn-wrap{display:flex;align-items:center;flex:1;min-width:0}
+.pn-wrap .presence-name{flex:0 1 auto;margin-right:auto}
+@media(max-width:360px){.pn-wrap{flex-direction:column;align-items:flex-start;justify-content:center}
+  .pn-wrap .presence-name+span{margin:.05rem 0 0!important;line-height:1}}
 /* Ligne du joueur connecté, remontée en tête : plus grande, pour le doigt. */
 .presence-row.you-top{padding:.5rem .55rem;margin-bottom:.55rem;gap:.7rem}
 .presence-row.you-top .presence-photo,.presence-row.you-top .presence-photo-init{width:46px;height:46px;opacity:1!important}
@@ -5725,8 +5734,8 @@ function presenceRowHtml(sid, name, status, isMe, faded, tag) {
   var tagHtml = tag ? '<span style="font-family:Saira Condensed,sans-serif;font-size:.55rem;font-weight:700;color:' + tagColor + ';text-transform:uppercase;letter-spacing:.06em;margin-right:.3rem">' + tag + '</span>' : '';
   var html = '<div class="presence-row' + (isMe ? ' is-me' : '') + (_isMe(name) ? ' is-you' : '') + '" id="prow-' + safeName(name) + '" style="' + (faded ? 'opacity:.55;' : '') + '">';
   html += photoHtml;
-  html += '<span class="presence-name">' + name + _youTag(name) + ((typeof _PUSH !== 'undefined' && _PUSH.reach.sub_in[name]) ? '<span class="push-dot" title="Prévenu par notification s\'il passe titulaire">🔔</span>' : '') + '</span>';
-  html += tagHtml;
+  html += '<div class="pn-wrap"><span class="presence-name">' + name + _youTag(name) + ((typeof _PUSH !== 'undefined' && _PUSH.reach.sub_in[name]) ? '<span class="push-dot" title="Prévenu par notification s\'il passe titulaire">🔔</span>' : '') + '</span>';
+  html += tagHtml + '</div>';
   html += '<div class="presence-btns">';
   if (status === 'absent') {
     html += '<button class="pbtn pbtn-playing" onclick="setPresence(\'' + sid + '\',\'' + name + '\',\'playing\')">✅ Joue</button>';
