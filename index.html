@@ -6029,7 +6029,9 @@ function renderPresence(s) {
     if (_youRow && _youRow.parentNode === grid) {
       _youRow.classList.add('you-top');
       _youRow.style.opacity = '';
-      grid.insertBefore(_youRow, grid.firstChild);
+      /* Déjà déclaré absent : plus rien à faire, la ligne reste à sa place (section
+         Absents), en grand pour pouvoir revenir. */
+      if (!_youRow.querySelector('.pbtn-absent.active')) grid.insertBefore(_youRow, grid.firstChild);
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
