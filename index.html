@@ -1733,7 +1733,10 @@ header{padding-top:.7rem}
 .presence-row.you-top .pbtn-playing.active{background:#4ade80;border-color:#4ade80;color:#04140a;box-shadow:0 6px 18px -8px rgba(74,222,128,.8)}
 .presence-row.you-top .pbtn-maybe.active{background:#FFE49B;border-color:#FFE49B;color:#000}
 .presence-row.you-top .pbtn-absent.active{background:#ef4444;border-color:#ef4444;color:#fff;opacity:1!important}
-.presence-row.you-top > .pbtn{flex:1 0 100%;margin:0!important}   /* banc : un seul bouton, « Se désister » */
+/* Il vient de confirmer : sa ligne rejoint la liste, avec un éclat vert qui s'éteint. */
+@keyframes youJoin{0%{box-shadow:inset 0 0 0 1.5px #4ade80,0 0 0 4px rgba(74,222,128,.25);background:rgba(74,222,128,.18)}100%{box-shadow:inset 0 0 0 1px rgba(255,228,155,.32),0 0 0 0 rgba(74,222,128,0);background:rgba(255,228,155,.06)}}
+.presence-row.you-joined{animation:youJoin 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.presence-row.you-joined{animation:none}}
 @media(max-width:360px){
   .presence-row.you-top{padding:.65rem .6rem .7rem}
   .presence-row.you-top .presence-btns{gap:.35rem}
@@ -6355,26 +6358,31 @@ function renderPresence(s) {
       return;
     }
     grid.innerHTML = html;
-    /* Joueur connecté (lien perso) : sa ligne en tête de la feuille, sous le bouton de
-       relance (13 décembre 2026), en carte — c'est la seule qu'il a à toucher (décembre 2026). Même
-       ligne, mêmes boutons, même setPresence : elle est seulement déplacée. */
+    /* Joueur connecté (lien perso), 13 décembre 2026 : tant qu'il a une réponse à donner
+       (un des dix, sans « Je joue »), sa ligne devient une carte en tête de la feuille, sous
+       la relance. Dès qu'il a confirmé, elle rejoint la liste avec les autres — c'est le
+       geste « je suis sur la feuille » —, surlignée comme partout (.is-you), avec un éclat
+       au moment où elle y entre. Au banc ou déclaré absent : ligne normale, à sa place.
+       Même ligne, mêmes boutons, même setPresence : elle est seulement déplacée. */
     var _youRow = _me() && document.getElementById('prow-' + safeName(_me()));
     if (_youRow && _youRow.parentNode === grid) {
-      _youRow.classList.add('you-top');
-      _youRow.style.opacity = '';
-      /* Seuls les dix (titulaires et remplaçants appelés) remontent. Déclaré absent, plus
-         rien à faire : la ligne reste dans les Absents. Au banc, elle reste à son rang :
-         l'ordre de passage se lit dans la liste. Dans les deux cas, en grand. */
-      if (_youRow.querySelector('.pbtn-playing') && !_youRow.querySelector('.pbtn-absent.active'))
+      var _youPending = _youRow.querySelector('.presence-btns .pbtn-playing')
+        && !_youRow.querySelector('.pbtn-playing.active')
+        && !_youRow.querySelector('.pbtn-absent.active');
+      if (_youPending) {
+        _youRow.classList.add('you-top');
+        _youRow.style.opacity = '';
         grid.insertBefore(_youRow, grid.firstChild);
-      /* Libellés en toutes lettres : la carte a la place, et « ❓ » seul ne se lit pas. */
-      var _lab = _youRow.querySelector('.pbtn-absent.active')
-        ? {playing:'✅ Je joue finalement', absent:'❌ Absent'}
-        : {playing:'✅ Je joue', maybe:'❓ Pas sûr', absent:'❌ Absent'};
-      Object.keys(_lab).forEach(function(st){
-        var b = _youRow.querySelector('.presence-btns .pbtn-' + st);
-        if (b) b.textContent = _lab[st];
-      });
+        /* Libellés en toutes lettres : la carte a la place, et « ❓ » seul ne se lit pas. */
+        var _lab = {playing:'✅ Je joue', maybe:'❓ Pas sûr', absent:'❌ Absent'};
+        Object.keys(_lab).forEach(function(st){
+          var b = _youRow.querySelector('.presence-btns .pbtn-' + st);
+          if (b) b.textContent = _lab[st];
+        });
+      } else if (window._youWasTop === s.id && _youRow.querySelector('.pbtn-playing.active')) {
+        _youRow.classList.add('you-joined');
+      }
+      window._youWasTop = _youPending ? s.id : null;
     }
     /* Relance : ceux des dix qui n'ont pas répondu (titulaires et remplaçants appelés). */
     var _unanswered = noReply.concat(calledNoReply);
