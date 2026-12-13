@@ -1202,6 +1202,39 @@ des duos).
   débordement (les 326 px mesurés à 320 px existent aussi sans lien : police de repli, Google Fonts coupé
   dans le test).
 
+## Profils des joueurs (13 décembre 2026)
+
+Demande de Samba : « où déposer ma photo ». Un joueur relié à son **lien perso** remplit lui-même, depuis
+**sa fiche de l'onglet Joueurs** (pas d'onglet à part, décision du 13 décembre) : **photo**, **un mot sur
+lui** (140 caractères), **équipe de cœur**, **poste préféré**. **Publication directe**, visible de tous.
+
+- **Accès** : bouton doré « 📸 Ta photo, un mot sur toi » sur sa fiche tant qu'elle est vide, puis « ✏️ Mon
+  profil » ; le badge `🔒 Prénom` de l'en-tête ouvre aussi le formulaire (`_openMyProfile`). L'**admin** modifie
+  ou efface n'importe quel profil depuis la carte ouverte en grand (bouton sous la carte, `_openFut`) ; pas de
+  bouton par fiche dans la liste, pour ne pas la charger. `Invité` n'a jamais de profil.
+- **Lecture** : table `site_profiles` (clé anon, `select` seulement), copie dans `localStorage`
+  `profiles_v1` pour que le premier rendu ait déjà les photos. **Écriture** : uniquement l'Edge Function
+  **`profile-save`** (service_role), qui vérifie le jeton par `player_whoami()` ; la table et l'espace photo
+  `profils` refusent la clé anon. Migration `20261216_site_profiles.sql` (appliquée via `push-setup.yml`,
+  champ `migration_file`). La table s'appelle `site_profiles` : `player_profiles` est réservé aux migrations de
+  l'appli mobile.
+- **Photo** : recadrée en 12:13 et réduite à **240 × 260, JPEG 0,82** dans le navigateur (canvas), jamais
+  agrandie — la règle des photos du site. ~7 à 20 Ko. Nom de fichier `prenom-<horodatage>.jpg`, nouveau à chaque
+  envoi (pas de cache à invalider), l'ancien est supprimé. URL publique
+  `…/storage/v1/object/public/profils/<fichier>`.
+- **Ce que le profil remplace, à l'affichage seulement** : `_getPhotoSrc` (photo du profil d'abord, donc
+  fiches, presse, « À la une »…), les cartes du terrain (`_applyProfilePhoto`, appelée avant `_addClubBadge`
+  dans les deux chemins de rendu), `_clubOf` (`''` = « aucun club » choisi), `_roleOf` pour le poste des
+  fiches. ⚠️ **`PLAYER_ROLES`, `PLAYER_PHOTOS`, `PLAYER_CLUBS` ne sont jamais modifiés** : `_assignPositions`
+  lit `PLAYER_ROLES` pour placer les joueurs, et les notes ou l'équilibrage ne dépendent en rien du profil.
+  L'étiquette de rôle imprimée sur les cartes du terrain (`crole`) reste celle du fichier.
+- Le mot sur soi est échappé à l'affichage (`_profEsc`), nettoyé côté serveur (caractères de contrôle, espaces).
+- Testé : fonction rejouée sous Node contre un faux Supabase (sans lien, jeton inconnu, profil d'un autre,
+  bio 141, poste et club invalides, PNG refusé, envoi complet, nouvelle photo → ancienne supprimée, retrait,
+  admin sur un autre prénom, effacement) ; migration sur un Postgres 16 local (anon : lecture oui, écriture
+  non) ; site dans Chromium à 320 et 390 px (terrain, liste, carte, formulaire, enregistrement), sans erreur
+  ni débordement.
+
 ## Notifications push (décembre 2026)
 
 Phase 1 en place : **« tu passes titulaire » / « tu repasses au banc »**. Remplace le code de mai 2026, qui
