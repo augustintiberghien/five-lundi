@@ -1153,6 +1153,7 @@ montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien
 (« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
 le titre est la question elle-même.
 
+- **Largeur** : `#me-card` et `.mc` suivent le gabarit de `.tabs` (`width:100%; max-width:560px`) — à 420 px fixes, la carte était plus étroite que le calendrier sur ordinateur.
 - **Où** : sur **tout créneau ouvert** qu'on affiche (on clique sur « Lun 21 » → « Tu joues lundi 21 ? »,
   « Tu joues en bleu », « Remplaçant n°4 »…), et l'atterrissage (`_landingSession`) ouvre déjà sur le prochain
   lundi. Un **match joué** ne la porte que s'il est la session d'arrivée (score, puis vote) : rien sur les
@@ -1188,7 +1189,7 @@ des duos).
   ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
   c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
 - **Terrain** : ta carte cerclée d'or (`.is-you-player`).
-- **Feuille de match** : ta ligne surlignée, **remontée en tête** (au-dessus de « Relancer ») et **agrandie** (photo 46 px, boutons de 44 px de haut, `.you-top`) — seulement parmi les dix (titulaire ou remplaçant appelé). **Au banc**, elle reste dans la section Banc **à son rang** (l'ordre de passage doit se lire) ; **déclaré absent**, dans les Absents. Dans les deux cas, toujours en grand. C'est la même ligne déplacée après rendu dans `renderPresence`, pas une copie : mêmes boutons, même `setPresence`. Sous 360 px, l'étiquette « Banc / Rempl. » de cette ligne est masquée pour garder le prénom. Pour toutes les lignes, sous 360 px, l'étiquette « 🟢 Rempl. » / « Banc » passe **sous le prénom** (`.pn-wrap` en colonne) : à 320 px elle faisait passer « ✅ Joue » sur deux lignes. Boutons en `nowrap`, prénom en points de suspension en dernier recours. **Vote clos** : ta barre surlignée, puis « 3 voix reçues ·
+- **Feuille de match** : ta ligne surlignée, **remontée en tête** (au-dessus de « Relancer ») en **carte « ta réponse »** (`.you-top`, revue le 13 décembre 2026 : l'ancienne version agrandie — photo 46 px, boutons 44 px — a été jugée grossière) : liseré doré avec trait à gauche, photo cerclée d'or, et les trois choix dans un **sélecteur segmenté** (seul le choix actif est plein, 36 px de haut) — seulement parmi les dix (titulaire ou remplaçant appelé). **Au banc**, elle reste dans la section Banc **à son rang** (l'ordre de passage doit se lire) ; **déclaré absent**, dans les Absents. Dans les deux cas, toujours en grand. C'est la même ligne déplacée après rendu dans `renderPresence`, pas une copie : mêmes boutons, même `setPresence`. Sous 360 px, l'étiquette « Banc / Rempl. » de cette ligne est masquée pour garder le prénom. Pour toutes les lignes, sous 360 px, l'étiquette « 🟢 Rempl. » / « Banc » passe **sous le prénom** (`.pn-wrap` en colonne) : à 320 px elle faisait passer « ✅ Joue » sur deux lignes. Boutons en `nowrap`, prénom en points de suspension en dernier recours. **Vote clos** : ta barre surlignée, puis « 3 voix reçues ·
   ton vote : Samba » et les commentaires reçus si tu n'as pas gagné (`.mvp-you`).
 - **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Ton classement : 7ᵉ sur 16 · 56 % · Voir › »
   (ou « 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
