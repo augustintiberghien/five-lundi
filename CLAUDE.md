@@ -1121,6 +1121,7 @@ vote, inscription, désinscription et présence sous ce prénom sans le bon jeto
   pour un autre (le téléphone reste le sien). Nommer un autre admin : `update player_tokens set is_admin = true
   where name = '…'` dans l'éditeur SQL — impossible depuis le site. `player_whoami` sert aussi à oublier un
   lien révoqué (jeton inconnu → `player_token` effacé).
+- **Échec d'écriture d'une présence qui n'est pas une protection** (13 décembre 2026) : `sbUpsertPresence` / `sbDeletePresence` lèvent `HTTP <code> <réponse>` et `setPresence` affiche « ⚠️ Réponse non enregistrée » avec ce détail. Avant, le bouton s'allumait puis s'éteignait sans un mot (signalé par Gugu : « je clique sur Je joue, ça bouge pas » ; aucune ligne en base). Demander le texte du message pour diagnostiquer.
 - **Refus de la base sans avertissement préalable** (liste `_PROTECTED` pas encore chargée, page ouverte avant
   l'activation) : `sbRegister`, `sbUnregister`, `sbUpsertPresence` et `sbDeletePresence` lèvent `protected`, et
   `_protectedRefused` affiche le même message 🔒 que `_guardName`. Une inscription refusée ne laisse ni
