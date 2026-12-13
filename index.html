@@ -2455,7 +2455,7 @@ function _buildFormingBannerHtml(s, regs, matchRegs, byStatus){
       +av(r.name)+'<span class="fm-nm">'+esc(r.name)+'</span></button>';
   }
   var joinable=open && !(me && regNames.indexOf(me)!==-1);
-  var free='<button type="button" class="fm-p fm-free"'+(joinable?' onclick="showInscriptions(\''+s.id+'\')"':' disabled')+'>'
+  var free='<button type="button" class="fm-p fm-free"'+(joinable?' onclick="_fmJoin(\''+s.id+'\',this)"':' disabled')+'>'
     +'<span class="fm-av">+</span><span class="fm-nm">Libre</span></button>';
   var cells='';
   for(var i=0;i<10;i++) cells+=avail[i]?cell(avail[i]):free;
@@ -2490,7 +2490,7 @@ function _buildFormingBannerHtml(s, regs, matchRegs, byStatus){
   var meCardJoin=me && regNames.indexOf(me)===-1 && !_meLS('me_skip_'+s.id);
   var pn=localStorage.getItem('presence_name')||'';
   if(open && !meCardJoin && !(pn && regNames.indexOf(pn)!==-1) && !(me && regNames.indexOf(me)!==-1))
-    h+='<div class="mc-btns"><button type="button" class="mc-btn" onclick="showInscriptions(\''+s.id+'\')">Je m\'inscris</button></div>';
+    h+='<div class="mc-btns"><button type="button" class="mc-btn" onclick="_fmJoin(\''+s.id+'\',this)">Je m\'inscris</button></div>';
 
   if(matchRegs&&matchRegs.length>0){
     var matchLabel=s.matchEvent&&s.matchEvent.label?s.matchEvent.label:'Match';
@@ -2500,6 +2500,21 @@ function _buildFormingBannerHtml(s, regs, matchRegs, byStatus){
     }).join('')+'</div>';
   }
   return h+'</div>\n';
+}
+
+/* « + Libre » et « Je m'inscris » de la feuille : un joueur reconnu par son lien perso
+   s'inscrit sur place (même chemin que la carte d'action : doRegister puis relecture) ;
+   sans lien, il faut choisir son prénom, donc direction l'onglet Inscriptions. */
+function _fmJoin(sid, btn){
+  var me=_myLinked();
+  if(!me){ showInscriptions(sid); return; }
+  var box=document.getElementById('forming-banner');
+  var all=box?box.querySelectorAll('.fm-free,.fm .mc-btn'):[];
+  Array.prototype.forEach.call(all,function(b){ b.disabled=true; });
+  if(btn&&btn.classList.contains('mc-btn')) btn.textContent='Inscription…';
+  Promise.resolve(doRegister(sid, me)).then(function(){ return _meReloadSlot(sid); })
+    .catch(function(e){ console.error(e); })
+    .then(function(){ Array.prototype.forEach.call(all,function(b){ b.disabled=false; }); });
 }
 
 function renderInFormation(s){
