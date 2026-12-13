@@ -1570,6 +1570,43 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .ins-indoor b{color:#FFE49B;font-family:Saira Condensed,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .ins-indoor-ico{font-size:1.4rem;line-height:1}
 .forming-banner{text-align:center;padding:2rem 1rem;color:rgba(255,255,255,.5)}
+/* Feuille « la compo se monte » : même famille que les cartes d'action .mc */
+#forming-banner{width:min(560px,calc(100vw - 2rem));margin:0 auto}
+.fm{box-sizing:border-box;width:100%;margin:.2rem auto 1rem;border-radius:16px;padding:.95rem 1rem 1.05rem;background:radial-gradient(120% 80% at 100% 0%,rgba(255,228,155,.11),rgba(255,228,155,.02) 55%),#0a150e;border:1px solid rgba(255,228,155,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px -20px rgba(255,228,155,.35);font-family:'Saira',sans-serif;color:#fff;text-align:left}
+.fm-top{display:flex;align-items:flex-end;gap:.8rem}
+.fm-tl{min-width:0;flex:1}
+.fm-date{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.fm-h{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:1.45rem;line-height:1.05;letter-spacing:.015em;margin-top:.2rem}
+.fm-n{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:2.3rem;line-height:.9;color:#FFE49B;white-space:nowrap}
+.fm-n span{font-size:1rem;color:rgba(255,255,255,.35);margin-left:.1rem}
+.fm-meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:.75rem 0 .1rem}
+.fm-meter i{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
+.fm-meter i.on{background:#FFE49B;box-shadow:0 0 6px rgba(255,228,155,.3)}
+.fm-sub{font-size:.88rem;line-height:1.45;color:rgba(255,255,255,.66);margin-top:.5rem}
+.fm-sub b{color:#fff;font-weight:600}
+.fm-dim{color:rgba(255,255,255,.42)}
+.fm-grid{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.75rem;margin-top:.95rem}
+.fm-grid.sm{margin-top:.6rem}
+.fm-p{display:flex;flex-direction:column;align-items:center;gap:.34rem;min-width:0;background:none;border:0;padding:0;font-family:'Saira',sans-serif;font-size:.78rem;color:rgba(255,255,255,.8);cursor:pointer}
+.fm-p:disabled{cursor:default}
+.fm-nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-av{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 20%;flex:none;box-shadow:0 0 0 2px #0a150e,0 0 0 3.5px rgba(255,228,155,.55);display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.85rem;color:rgba(255,255,255,.75)}
+.fm-grid.sm .fm-av{width:36px;height:36px;font-size:.72rem}
+.fm-p.you .fm-av{box-shadow:0 0 0 2px #0a150e,0 0 0 3.5px #FFE49B,0 0 14px rgba(255,228,155,.45)}
+.fm-p.you .fm-nm{color:#FFE49B;font-weight:600}
+.fm-free .fm-av{background:transparent;box-shadow:none;border:1.5px dashed rgba(255,255,255,.2);color:rgba(255,255,255,.3);font-family:'Saira',sans-serif;font-weight:400;font-size:1.3rem;box-sizing:border-box}
+.fm-free .fm-nm{color:rgba(255,255,255,.25);font-family:'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;font-size:.66rem}
+.fm-free:not(:disabled):hover .fm-av,.fm-free:not(:disabled):focus-visible .fm-av{border-color:#4ade80;color:#4ade80}
+.fm-p.out{opacity:.45}
+.fm-p.out .fm-av{filter:grayscale(1);box-shadow:0 0 0 2px #0a150e,0 0 0 3px rgba(239,68,68,.5)}
+.fm-p.out .fm-nm{text-decoration:line-through}
+.fm-sep{display:flex;align-items:center;gap:.5rem;margin-top:1.05rem;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.fm-sep::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.fm-sep.off{color:rgba(240,139,139,.7)}.fm-sep.off::after{background:rgba(239,68,68,.18)}
+.fm-sep.tv{color:rgba(120,170,255,.75)}
+.fm-tv{display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin-top:.5rem;font-size:.8rem;color:rgba(255,255,255,.7)}
+.fm .mc-btns{margin-top:1.05rem}
+@media (max-width:359px){.fm{padding:.85rem .8rem .95rem}.fm-h{font-size:1.25rem}.fm-n{font-size:2rem}.fm-av{width:40px;height:40px}.fm-p{font-size:.72rem}.fm-grid{column-gap:.2rem}}
 .forming-count{font-family:Saira Condensed,sans-serif;font-size:2.5rem;font-weight:700;color:#FFE49B;line-height:1}
 .forming-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin-top:.3rem;color:rgba(255,255,255,.35)}
 .loading-banner{display:flex;flex-direction:column;align-items:center;gap:1.1rem;padding:2.8rem 1rem;width:min(340px,92vw);box-sizing:border-box}
@@ -2207,18 +2244,23 @@ async function _submitScore(sessionId) {
 /* Ligne de date au-dessus des équipes : dit sur quel match on atterrit (décembre 2026).
    Heure affichée seulement tant que le match n'a pas de score. */
 var _JOURS_FR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
-function _renderSessDate(s){
-  var el=document.getElementById('sess-date'); if(!el) return;
+/* « Lundi 28 décembre · 21h30 » (l'heure disparaît une fois le score rentré).
+   Partagée par l'en-tête de session et la feuille « la compo se monte ». */
+function _sessDateText(s){
   var src=(s&&(s.label||s.date||s.shortDate))||'';
   var d=_matchDayFromLabel(src);
-  if(!d){ el.textContent=''; el.style.display='none'; return; }
+  if(!d) return '';
   var t='';
   if(!s.scoreWinner){
     var m=/(\d{1,2})h(\d{2})?/.exec(src);
     t=' · '+(m?m[1]+'h'+(m[2]||'00'):'21h30');
   }
-  el.textContent=_JOURS_FR[d.getDay()]+' '+d.getDate()+(d.getDate()===1?'ᵉʳ':'')+' '+_MOIS_FR[d.getMonth()]+t;
-  el.style.display='';
+  return _JOURS_FR[d.getDay()]+' '+d.getDate()+(d.getDate()===1?'ᵉʳ':'')+' '+_MOIS_FR[d.getMonth()]+t;
+}
+function _renderSessDate(s){
+  var el=document.getElementById('sess-date'); if(!el) return;
+  var t=_sessDateText(s);
+  el.textContent=t; el.style.display=t?'':'none';
 }
 
 function renderScore(s){
@@ -2388,54 +2430,76 @@ function drawDuoLinks(players, container) {
    créneau à 18 inscrits dont 9 se sont désistés affichait « 18/10 », c'est-à-dire un
    effectif au complet, le jour où il manquait un joueur. */
 function _buildFormingBannerHtml(s, regs, matchRegs, byStatus){
+  /* Feuille « la compo se monte » (moins de 10 disponibles). Même famille que les
+     cartes d'action (.mc) : carte verte nuit, titre Saira Condensed, jauge à cases,
+     joueurs en médaillons ronds comme le vote. */
   var slot=INSCRIPTION_SLOTS.find(function(sl){return sl.id===s.id;});
   byStatus=byStatus||{};
-  var myName=localStorage.getItem('presence_name')||'';
+  var open=!!(slot&&slot.open&&!slot.tournament&&!_slotLocked(slot));
   var regNames=regs.map(function(r){return r.player_name;});
-  var isRegistered=myName&&regNames.indexOf(myName)!==-1;
+  var me=_me();
   var avail=[], out=[];
   regs.forEach(function(r,i){
     (byStatus[r.player_name]==='absent'?out:avail).push({name:r.player_name, rank:i+1});
   });
-  var n=avail.length;
-
-  function _slotHtml(r){
-    var src=_getPhotoSrc(r.name);
-    var av='<span class="fs-av">'+(src?'<img src="'+src+'" alt="">':r.name.charAt(0).toUpperCase())+'</span>';
-    var tap=slot&&slot.open?' data-confirm-slot="'+s.id+'" data-confirm-name="'+r.name+'" style="cursor:pointer"':'';
-    return '<div class="forming-slot fs-on'+(_isMe(r.name)?' fs-you':'')+'"'+tap+'>'+av+'<span class="fs-name">'+r.name+'</span><span class="fs-rk">'+r.rank+'</span></div>';
+  var n=avail.length, miss=Math.max(0,10-n);
+  function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function av(name){
+    var src=name==='Invité'?null:_getPhotoSrc(name);
+    return src?'<img class="fm-av" src="'+esc(src)+'" alt="">'
+              :'<span class="fm-av">'+(name==='Invité'?'?':esc(name.slice(0,2).toUpperCase()))+'</span>';
   }
+  function cell(r, cls){
+    var tap=slot&&slot.open?' data-confirm-slot="'+esc(s.id)+'" data-confirm-name="'+esc(r.name)+'"':'';
+    return '<button type="button" class="fm-p'+(cls?' '+cls:'')+(_isMe(r.name)?' you':'')+'"'+tap+'>'
+      +av(r.name)+'<span class="fm-nm">'+esc(r.name)+'</span></button>';
+  }
+  var joinable=open && !(me && regNames.indexOf(me)!==-1);
+  var free='<button type="button" class="fm-p fm-free"'+(joinable?' onclick="showInscriptions(\''+s.id+'\')"':' disabled')+'>'
+    +'<span class="fm-av">+</span><span class="fm-nm">Libre</span></button>';
   var cells='';
-  for(var i=0;i<10;i++){
-    cells+=avail[i]?_slotHtml(avail[i]):'<div class="forming-slot fs-off">Libre</div>';
-  }
-  var rows='<div class="forming-grid">'+cells+'</div>';
-  if(avail.length>10){
-    rows+='<div class="forming-bench-sep">Banc</div><div class="forming-grid" style="margin-top:.4rem">'+avail.slice(10).map(_slotHtml).join('')+'</div>';
-  }
-  if(out.length){
-    rows+='<div class="forming-players" style="margin-top:.6rem"><div class="forming-sep">❌ '+out.length+' désistement'+(out.length>1?'s':'')+'</div>';
-    rows+=out.map(function(r){
-      return '<div class="forming-player-row forming-out"><span class="forming-rank">'+r.rank+'</span><span>'+r.name+'</span></div>';
-    }).join('')+'</div>';
-  }
+  for(var i=0;i<10;i++) cells+=avail[i]?cell(avail[i]):free;
 
-  var matchSection='';
-  if(matchRegs&&matchRegs.length>0){
-    var matchLabel=s.matchEvent&&s.matchEvent.label?s.matchEvent.label:'Match';
-    var matchRows=matchRegs.map(function(r){
-      var alsoFive=regs.some(function(f){return f.player_name===r.player_name;});
-      return '<div class="forming-player-row">'+(alsoFive?'<span style="font-size:.75rem;margin-right:.3rem">⚽</span>':'<span style="font-size:.75rem;margin-right:.3rem;opacity:.4">👁️</span>')+'<span>'+r.player_name+'</span></div>';
-    }).join('');
-    matchSection='<div style="font-family:Saira Condensed,sans-serif;font-size:.6rem;color:rgba(100,150,255,.7);letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .4rem;text-align:center">📺 '+matchLabel+'</div><div class="forming-players">'+matchRows+'</div>';
-  }
-
-  var countLabel=out.length?'joueurs disponibles':'joueurs inscrits';
   var meter='';
   for(var k=0;k<10;k++) meter+='<i'+(k<n?' class="on"':'')+'></i>';
-  var miss=Math.max(0,10-n);
-  var missTxt=miss>0?'Plus que <b>'+miss+'</b> pour lancer la compo':'Compo en route';
-  return '<div class="forming-banner"><div class="forming-count">'+n+'<span style="font-size:1.2rem;color:rgba(255,255,255,.3)">/10</span></div><div class="forming-label">'+countLabel+'</div><div class="forming-meter">'+meter+'</div><div class="forming-missing">'+missTxt+'</div>'+_insCtaHtml(s,regs)+rows+matchSection+'</div>'+"\n";
+
+  var sub=miss>0
+    ? 'Plus que <b>'+miss+' joueur'+(miss>1?'s':'')+'</b> pour lancer la compo.'
+    : '<b>Compo en route.</b>';
+  if(out.length) sub+=' <span class="fm-dim">'+out.length+' désistement'+(out.length>1?'s':'')+'.</span>';
+
+  /* La carte d'action du joueur connecté porte déjà la jauge juste au-dessus :
+     on ne la répète pas ici. */
+  var meCardShown=me && !(regNames.indexOf(me)===-1 && _meLS('me_skip_'+s.id)) && open;
+  var h='<div class="fm">'
+    +'<div class="fm-top"><div class="fm-tl">'
+      +'<div class="fm-date">'+esc(_sessDateText(s))+'</div>'
+      +'<div class="fm-h">La compo se monte</div></div>'
+      +'<div class="fm-n">'+n+'<span>/10</span></div></div>'
+    +(meCardShown?'':'<div class="fm-meter">'+meter+'</div>')
+    +'<div class="fm-sub">'+sub+'</div>'
+    +'<div class="fm-grid">'+cells+'</div>';
+
+  if(avail.length>10)
+    h+='<div class="fm-sep">Banc</div><div class="fm-grid sm">'+avail.slice(10).map(function(r){return cell(r);}).join('')+'</div>';
+  if(out.length)
+    h+='<div class="fm-sep off">Désistements</div><div class="fm-grid sm">'+out.map(function(r){return cell(r,'out');}).join('')+'</div>';
+
+  /* Bouton d'inscription : pas quand la carte d'action du joueur connecté le porte
+     déjà juste au-dessus (« Tu joues lundi 28 ? »), ni pour un navigateur déjà inscrit. */
+  var meCardJoin=me && regNames.indexOf(me)===-1 && !_meLS('me_skip_'+s.id);
+  var pn=localStorage.getItem('presence_name')||'';
+  if(open && !meCardJoin && !(pn && regNames.indexOf(pn)!==-1) && !(me && regNames.indexOf(me)!==-1))
+    h+='<div class="mc-btns"><button type="button" class="mc-btn" onclick="showInscriptions(\''+s.id+'\')">Je m\'inscris</button></div>';
+
+  if(matchRegs&&matchRegs.length>0){
+    var matchLabel=s.matchEvent&&s.matchEvent.label?s.matchEvent.label:'Match';
+    h+='<div class="fm-sep tv">📺 '+esc(matchLabel)+'</div><div class="fm-tv">'+matchRegs.map(function(r){
+      var alsoFive=regNames.indexOf(r.player_name)!==-1;
+      return '<span>'+(alsoFive?'⚽':'👁️')+' '+esc(r.player_name)+'</span>';
+    }).join('')+'</div>';
+  }
+  return h+'</div>\n';
 }
 
 function renderInFormation(s){
