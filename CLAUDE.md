@@ -1188,7 +1188,7 @@ des duos).
   ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
   c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
 - **Terrain** : ta carte cerclée d'or (`.is-you-player`).
-- **Feuille de match** : ta ligne surlignée. **Vote clos** : ta barre surlignée, puis « 3 voix reçues ·
+- **Feuille de match** : ta ligne surlignée, **remontée en tête** (au-dessus de « Relancer ») et **agrandie** (photo 46 px, boutons de 44 px de haut, `.you-top`) — titulaire, banc ou absent. C'est la même ligne déplacée après rendu dans `renderPresence`, pas une copie : mêmes boutons, même `setPresence`. Sous 360 px, l'étiquette « Banc / Rempl. » de cette ligne est masquée pour garder le prénom. **Vote clos** : ta barre surlignée, puis « 3 voix reçues ·
   ton vote : Samba » et les commentaires reçus si tu n'as pas gagné (`.mvp-you`).
 - **Stats** : ta ligne de classement surlignée (`#rk-me`) et un rappel « Ton classement : 7ᵉ sur 16 · 56 % · Voir › »
   (ou « 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en

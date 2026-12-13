@@ -1668,6 +1668,19 @@ header{padding-top:.7rem}
 .presence-row{gap:.55rem;padding:.2rem .3rem}
 .presence-photo,.presence-photo-init{width:30px;height:30px}
 .presence-name{font-size:.72rem}
+/* Ligne du joueur connecté, remontée en tête : plus grande, pour le doigt. */
+.presence-row.you-top{padding:.5rem .55rem;margin-bottom:.55rem;gap:.7rem}
+.presence-row.you-top .presence-photo,.presence-row.you-top .presence-photo-init{width:46px;height:46px;opacity:1!important}
+.presence-row.you-top .presence-name{font-size:1rem;color:#fff!important}
+.presence-row.you-top .presence-btns{gap:.4rem}
+.presence-row.you-top .pbtn{font-size:.82rem;min-height:44px;min-width:44px;padding:.35rem .75rem;white-space:nowrap}
+@media(max-width:360px){
+  .presence-row.you-top{gap:.5rem;padding:.45rem .4rem}
+  .presence-row.you-top .presence-photo,.presence-row.you-top .presence-photo-init{width:40px;height:40px}
+  .presence-row.you-top .presence-name{font-size:.9rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .presence-row.you-top .pbtn{font-size:.74rem;padding:.3rem .5rem}
+  .presence-row.you-top .presence-name+span{display:none}  /* « Banc » / « Rempl. » : le prénom passe avant */
+}
 .month-row.is-scroll{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
 .month-row.is-scroll.at-end{-webkit-mask-image:none;mask-image:none}
 @media (max-width:360px){.team-pill{font-size:.7rem}}
@@ -5698,7 +5711,7 @@ function presenceStandbyRowHtml(sid, name, order) {
     : '<div class="presence-photo-init" style="opacity:.5">' + name.slice(0,2).toUpperCase() + '</div>';
   var tagHtml = '<span style="font-family:Saira Condensed,sans-serif;font-size:.6rem;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.04em;margin-left:auto">' + order + '</span>';
   var btnHtml = '<button class="pbtn pbtn-absent" onclick="setPresence(\'' + sid + '\',\'' + name + '\',\'absent\')" style="margin-left:.5rem">❌ Se désister</button>';
-  return '<div class="presence-row" style="opacity:.65">' + photoHtml + '<span class="presence-name" style="color:rgba(255,255,255,.55)">' + name + '</span>' + tagHtml + btnHtml + '</div>';
+  return '<div class="presence-row' + (_isMe(name) ? ' is-you' : '') + '" id="prow-' + safeName(name) + '" style="opacity:.65">' + photoHtml + '<span class="presence-name" style="color:rgba(255,255,255,.55)">' + name + '</span>' + tagHtml + btnHtml + '</div>';
 }
 
 function presenceRowHtml(sid, name, status, isMe, faded, tag) {
@@ -6008,6 +6021,15 @@ function renderPresence(s) {
       grid.insertAdjacentHTML('afterbegin',
         '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 ' + _nudgeLabel(_unanswered) + '</button>'
         + _pushNudgeNote(s.id, _unanswered));
+    }
+    /* Joueur connecté (lien perso) : sa ligne en tête de la feuille, au-dessus de la
+       relance, en plus grand — c'est la seule qu'il a à toucher (décembre 2026). Même
+       ligne, mêmes boutons, même setPresence : elle est seulement déplacée. */
+    var _youRow = _me() && document.getElementById('prow-' + safeName(_me()));
+    if (_youRow && _youRow.parentNode === grid) {
+      _youRow.classList.add('you-top');
+      _youRow.style.opacity = '';
+      grid.insertBefore(_youRow, grid.firstChild);
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
     if(_matchEvent){
