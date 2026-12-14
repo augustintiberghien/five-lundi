@@ -6206,6 +6206,9 @@ function presenceRowHtml(sid, name, status, isMe, faded, tag) {
 function _insCtaHtml(s, regs){
   var slot = INSCRIPTION_SLOTS.find(function(sl){ return sl.id === s.id; });
   if (!slot || !slot.open || slot.tournament || _slotLocked(slot)) return '';
+  /* Lien perso : la carte du haut inscrit (et dit « Sur le banc » quand c'est complet).
+     L'admin garde le bouton : il inscrit parfois quelqu'un d'autre. */
+  if (_myLinked() && !_IS_ADMIN) return '';
   regs = regs || s.regs || [];
   var myName = localStorage.getItem('presence_name') || '';
   if (myName && regs.some(function(r){ return r.player_name === myName; })) return '';
@@ -6472,7 +6475,10 @@ function renderPresence(s) {
        au moment où elle y entre. Au banc ou déclaré absent : ligne normale, à sa place.
        Même ligne, mêmes boutons, même setPresence : elle est seulement déplacée. */
     var _youRow = _me() && document.getElementById('prow-' + safeName(_me()));
-    if (_youRow && _youRow.parentNode === grid) {
+    /* Depuis le 15 décembre, la carte du haut (#me-card) pose la question sur tout créneau
+       ouvert : la ligne reste à sa place, surlignée, sans second jeu de gros boutons. */
+    var _meCardHere = typeof _meSession === 'function' && _meSession() && _meSession().id === s.id;
+    if (_youRow && _youRow.parentNode === grid && !_meCardHere) {
       var _youPending = _youRow.querySelector('.presence-btns .pbtn-playing')
         && !_youRow.querySelector('.pbtn-playing.active')
         && !_youRow.querySelector('.pbtn-absent.active');
@@ -7429,6 +7435,12 @@ function _renderMvpInner(s, votes) {
   if (isOpen && !alreadyVotedLocal) {
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _myN = _myLinked(), _meIn = _myN && players.indexOf(_myN) !== -1;
+  }
+  if (isOpen && !alreadyVotedLocal && _myN && !_meIn && !_IS_ADMIN) {
+    /* Lien perso d'un joueur qui n'a pas joué : rien à choisir dans « Je suis » (les autres
+       prénoms protégés seraient refusés). On montre où en est le vote, sans formulaire. */
+    html += '<div class="mvp-info" style="text-align:center">Vote réservé aux dix joueurs du match.</div>';
+  } else if (isOpen && !alreadyVotedLocal) {
     if (_proxy) html += '<div class="mvp-proxy-h"><span>Admin · vote reçu d\'un autre joueur</span><button type="button" onclick="_mvpProxyOff(\'' + s.id + '\')">Fermer ✕</button></div>';
     html += '<div id="mvp-form-' + s.id + '">';
 
@@ -7442,6 +7454,10 @@ function _renderMvpInner(s, votes) {
       html += '<option value="' + p + '"' + (alreadyVoted || lock ? ' disabled' : '') + (_meIn && !_proxy && p === _myN ? ' selected' : '') + '>' + p + (alreadyVoted ? ' ✓' : lock ? ' 🔒' : '') + '</option>';
     });
     html += '</select></div>';
+    /* Navigateur sans lien perso : les prénoms reliés sont grisés 🔒. Le 14 décembre, Michael,
+       non reconnu sur ce navigateur, n'avait plus que « Alex » de choisissable. Le dire. */
+    if (!_myN && players.some(function(p){ return _lockedOut(p); }))
+      html += '<div class="mvp-info" style="text-align:center;margin:-.2rem 0 .4rem">🔒 Ton prénom est grisé ? Ouvre ton <b>lien perso</b> sur ce téléphone pour voter.<br>Ne vote jamais sous le prénom d\'un autre.</div>';
 
     // Cartes joueurs cliquables
     html += '<div style="text-align:center;font-family:Saira Condensed,sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.45);margin:.6rem 0 .4rem">👇 Sélectionne l&#39;homme du match</div>';
@@ -9835,24 +9851,20 @@ function _meSlotHtml(s, me){
   /* Pas inscrit */
   if(regs.indexOf(me) === -1){
     if(_meLS('me_skip_' + s.id)) return '';
-    var full = avail >= 10, cells = '';
-    for(var i = 0; i < 10; i++) cells += i < avail ? '<i class="on"></i>' : (i === avail ? '<i class="me"></i>' : '<i></i>');
-    var left = 10 - avail;
+    /* Pas de jauge ni de décompte : la bannière « en formation » (ou la compo et la feuille
+       de match) les affiche juste en dessous. La carte dit seulement ce que ça change pour toi. */
+    var full = avail >= 10;
     var sub = full
       ? '<b>Complet</b> · tu serais remplaçant n°' + (avail - 9) + '.'
-      : '<b>' + avail + ' inscrit' + (avail > 1 ? 's' : '') + ' sur 10</b> · il reste ' + left + ' place' + (left > 1 ? 's' : '') + '.';
+      : 'Ta place est libre : la compo se lance à 10.';
     return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu joues ' + _meEsc(_meDay(s, true)) + ' ?</div>'
-      + '<div class="mc-p">' + sub + '</div><div class="mc-slots">' + cells + '</div>'
+      + '<div class="mc-p">' + sub + '</div>'
       + '<div class="mc-btns">' + _meBtn('join', full ? 'Sur le banc' : 'Je m\'inscris') + _meBtn('skip', 'Pas cette fois', 'no') + '</div></div>';
   }
 
   /* Inscrit, compo pas encore sortie */
   if(!(s.players && s.players.length >= 10)){
-    var cells2 = '';
-    for(var k = 0; k < 10; k++) cells2 += k < avail ? '<i class="on"></i>' : '<i></i>';
-    return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu es inscrit</div>'
-      + '<div class="mc-p"><b>' + avail + ' sur 10</b> · la compo sort dès 10 inscrits.</div><div class="mc-slots">' + cells2 + '</div>'
-      + _meLink('unreg', 'Me désinscrire', 'mc-sec') + '</div>';
+    return _meSlim('✓', '', 'Inscrit ' + _meEsc(_meDay(s, true)), 'La compo sort dès 10 inscrits', 'unreg', 'Me désinscrire');
   }
 
   /* Forfait déclaré */
@@ -9865,7 +9877,7 @@ function _meSlotHtml(s, me){
     var bench = (s.bench || []).filter(function(n){ return by[n] !== 'absent'; });
     var rank = bench.indexOf(me) + 1;
     if(rank < 1) return '';
-    return _meSlim(rank + 'ᵉ', 'bn', 'Remplaçant n°' + rank, 'Si une place se libère, ça s\'affiche ici', 'out', 'Me retirer');
+    return _meSlim('🪑', 'bn', 'Remplaçant n°' + rank, 'Si une place se libère, ça s\'affiche ici', 'out', 'Me retirer');
   }
 
   var mates = s.players.filter(function(p){ return p.teamA === mine.teamA; });
