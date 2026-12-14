@@ -1279,7 +1279,6 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .dq-back{background:none;border:0;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.7rem;cursor:pointer;min-height:40px;padding:.4rem .35rem 0;text-decoration:underline}
 
 /* ── VOTE HOMME DU MATCH ── */
-.mvp-up{text-align:center;font-size:.78rem;color:rgba(255,255,255,.55);padding:.2rem 0 .3rem}.mvp-up a{color:#FFE49B;text-decoration:none;font-weight:600}
 .mvp-other{background:none;border:1px solid rgba(255,228,155,.25);color:rgba(255,228,155,.7);border-radius:999px;padding:.35rem .9rem;font:600 .72rem 'Saira',sans-serif;margin-top:.5rem;cursor:pointer}
 .mvp-section{width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
 .mvp-title{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;margin-bottom:.5rem}
@@ -1854,6 +1853,15 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 .mc-board .tm small{display:block;font-size:.62rem;letter-spacing:.18em;color:#4ade80}
 .mc-board .sc{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;letter-spacing:.04em;white-space:nowrap}
 .mc-board .sc span{opacity:.4}
+.mc-done{display:flex;align-items:center;gap:.8rem;margin-top:.85rem;padding:.7rem .8rem;border-radius:12px;background:rgba(255,228,155,.07);box-shadow:inset 0 0 0 1px rgba(255,228,155,.22)}
+.mc-done .mc-av{width:46px;height:46px;flex:none}
+.mc-done .k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,228,155,.75);font-family:'Saira Condensed',sans-serif;font-weight:700}
+.mc-done .n{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:1.35rem;line-height:1.1;text-transform:uppercase}
+.mc-done q{display:block;font-size:.85rem;color:rgba(255,255,255,.7);font-style:italic;margin-top:.2rem;quotes:'« ' ' »'}
+.mc-cnt{display:flex;align-items:center;gap:.6rem;margin-top:.8rem;font-size:.85rem;color:rgba(255,255,255,.62)}
+.mc-cnt .bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.mc-cnt .bar i{display:block;height:100%;background:#FFE49B;border-radius:3px}
+.mc-board .tbd button{display:block;margin:.3rem auto 0;background:none;border:0;color:#FFE49B;font:600 .8rem 'Saira',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
 .mc-board .tbd{font-family:'Saira Condensed',sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .mc-vg{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.7rem;margin-top:.8rem}
 .mc-vg button{display:flex;flex-direction:column;align-items:center;gap:.32rem;font-family:'Saira',sans-serif;font-size:.8rem;color:rgba(255,255,255,.78);position:relative;background:none;border:0;padding:0;cursor:pointer;min-width:0}
@@ -2134,7 +2142,7 @@ function renderScoreForm(s) {
      pas de second exemplaire ici (le suivi de publication tourne quand même). */
   var owns = _meOwnsMatch(s);
   if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); if (owns) wrap.style.display = 'none'; return; }
-  if (owns && _myToken() && !_meLS('me_skipscore_' + s.id)) { wrap.style.display = 'none'; return; }
+  if (owns && _myToken()) { wrap.style.display = 'none'; return; }
   var expired = _scorePendingExpired(s.id);
 
   /* Saisie réservée aux liens perso (la fonction submit-score refuse sans jeton). */
@@ -7295,6 +7303,16 @@ function _renderMvpInner(s, votes) {
   var isOpen   = mvpIsOpen(s) && !fullVote;
   var isClosed = mvpIsClosed(s) || fullVote;
   var players  = s.players.map(function(p){ return p.name; });
+  /* Lien perso : pendant le vote, score, vote, commentaire et « tu as voté » vivent dans la
+     carte du haut (#me-card). Rien ici, sauf pour l'admin : voter au nom d'un autre. */
+  var _ownN = _myLinked();
+  if (isOpen && _ownN && players.indexOf(_ownN) !== -1 && _meOwnsMatch(s)) {
+    var _wrapM = document.getElementById('mvp-section');
+    if (!_IS_ADMIN || localStorage.getItem('mvp_voted_' + s.id)) {
+      if (_wrapM) _wrapM.style.display = 'none';
+      return;
+    }
+  }
   var html = '';
 
   /* ── Résultats ── (uniquement si vote clôturé) */
@@ -7402,22 +7420,19 @@ function _renderMvpInner(s, votes) {
   var alreadyVotedLocal = !!localStorage.getItem('mvp_voted_' + s.id);
 
   // Pendant le vote ouvert : juste un compteur, pas de résultats
-  if (isOpen && votes.length > 0) {
+  var _cardOwns = isOpen && _ownN && players.indexOf(_ownN) !== -1 && _meOwnsMatch(s);
+  if (isOpen && votes.length > 0 && !_cardOwns) {
     html += '<div style="text-align:center;font-size:.7rem;color:rgba(255,255,255,.3);margin-bottom:.6rem">' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') + ' enregistré' + (votes.length > 1 ? 's' : '') + ' — résultats après clôture</div>';
   }
 
   if (isOpen && !alreadyVotedLocal) {
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _myN = _myLinked(), _meIn = _myN && players.indexOf(_myN) !== -1;
-    /* La carte du haut (#me-card) porte déjà son vote : pas de second formulaire.
-       Même condition que _meMatchHtml (score saisi, envoyé ou repoussé). L'admin garde
-       le formulaire, replié, pour voter au nom d'un autre. */
-    var _dup = _meIn && _meOwnsMatch(s)
-      && !votes.some(function(v){ return v.voter === _myN; })
-      && (s.scoreWinner || _scorePending(s.id) || !_myToken() || _meLS('me_skipscore_' + s.id));
+    /* Seul l'admin arrive ici quand la carte porte le match : formulaire replié, pour voter
+       au nom d'un autre (vote reçu sur WhatsApp). */
+    var _dup = _cardOwns;
     if (_dup) {
-      html += '<div class="mvp-up">Ton vote se fait <a href="#me-card" onclick="var e=document.getElementById(\'me-card\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false">en haut de la page ↑</a></div>';
-      if (_IS_ADMIN) html += '<div style="text-align:center"><button type="button" class="mvp-other" onclick="var f=document.getElementById(\'mvp-form-' + s.id + '\');f.style.display=\'block\';this.style.display=\'none\';var v=document.getElementById(\'mvp-voter-' + s.id + '\');v.value=\'\';mvpRefreshCards(\'' + s.id + '\')">Voter au nom d\'un autre joueur ›</button></div>';
+    if (_IS_ADMIN) html += '<div style="text-align:center"><button type="button" class="mvp-other" onclick="var f=document.getElementById(\'mvp-form-' + s.id + '\');f.style.display=\'block\';this.style.display=\'none\';var v=document.getElementById(\'mvp-voter-' + s.id + '\');v.value=\'\';mvpRefreshCards(\'' + s.id + '\')">Voter au nom d\'un autre joueur ›</button></div>';
     }
     html += '<div id="mvp-form-' + s.id + '"' + (_dup ? ' style="display:none"' : '') + '>';
 
@@ -9729,6 +9744,7 @@ var _meVotes = {};    // votes lus, par session (undefined = pas encore lus)
 var _meOpen = {};     // « Modifier » : carte de présence rouverte, par session
 var _meScore = {};    // compteurs du score, par session
 var _meErr = {};      // dernier message d'erreur, par session
+var _meVotesT = {}, _meVotesBusy = {};   // dernière lecture des votes, lecture en cours
 var _meDone = {};     // vote envoyé : remerciement affiché quelques secondes
 var _meBusy = false;  // une écriture est en cours : boutons désactivés
 var _meHtml = null;
@@ -9874,8 +9890,6 @@ function _meMatchHtml(s, me){
   var d = _matchDayFromLabel(s.date);
   if(!d || Date.now() < _matchDateParis(s.date).getTime()) return '';
   var sid = s.id;
-  if(_meDone[sid] && Date.now() - _meDone[sid].t < 6000)
-    return _meSlim('✓', '', 'Vote envoyé', 'Pour ' + _meEsc(_meDone[sid].motm) + ' · résultats à la clôture', null);
 
   var pend = _scorePending(sid);
   if(!s.scoreWinner && !pend && _myToken() && !_meLS('me_skipscore_' + sid)){
@@ -9893,16 +9907,21 @@ function _meMatchHtml(s, me){
       + _meLink('skipscore', 'Voter d\'abord', 'mc-sec') + '</div>';
   }
 
-  if(!mvpIsOpen(s) || _meLS('mvp_voted_' + sid)) return '';
+  if(!mvpIsOpen(s)) return '';
   var votes = _meVotes[sid];
-  if(votes === undefined){
-    _meVotes[sid] = null;
-    sbGetVotes(sid).then(function(v){ _meVotes[sid] = v || []; _meCardSync(); })
-                   .catch(function(){ _meVotes[sid] = undefined; });
-    return '';
+  /* Relu toutes les minutes (la minuterie de _meCardSync) : le compteur suit les autres votants. */
+  if(votes === undefined || (votes && Date.now() - (_meVotesT[sid] || 0) > 60000 && !_meVotesBusy[sid])){
+    if(votes === undefined) _meVotes[sid] = null;
+    _meVotesBusy[sid] = true;
+    sbGetVotes(sid).then(function(v){ _meVotes[sid] = v || []; _meVotesT[sid] = Date.now(); _meVotesBusy[sid] = false; _meCardSync(); })
+                   .catch(function(){ _meVotesBusy[sid] = false; if(_meVotes[sid] === null) _meVotes[sid] = undefined; });
+    if(votes === undefined) return '';
   }
   if(votes === null) return '';
-  if(mvpIsFullVote(s, votes) || votes.some(function(v){ return v.voter === me; })) return '';
+  /* 10 votes : le scrutin est clos, les résultats s'affichent en bas. */
+  if(mvpIsFullVote(s, votes)) return '';
+  var mine = votes.filter(function(v){ return v.voter === me; })[0];
+  var votedHere = !!_meLS('mvp_voted_' + sid);
 
   /* Tableau d'affichage : le score publié, sinon celui qui vient d'être envoyé. */
   var a = null, b = null, win = s.scoreWinner || '';
@@ -9910,10 +9929,25 @@ function _meMatchHtml(s, me){
   if(m){ a = +m[1]; b = +m[2]; }
   else if(pend){ a = pend.a; b = pend.b; win = a > b ? 'A' : 'B'; }
   var board = a === null
-    ? '<div class="mc-board"><span class="tbd">Score à venir</span></div>'
+    ? '<div class="mc-board"><span class="tbd">Score à venir' + (_myToken() ? _meLink('unskip', 'Rentrer le score ›', 'x') : '') + '</span></div>'
     : '<div class="mc-board"><div class="tm a' + (win === 'B' ? ' l' : '') + '">Blancs' + (win === 'A' ? '<small>Victoire</small>' : '') + '</div>'
       + '<div class="sc">' + a + '<span> – </span>' + b + '</div>'
       + '<div class="tm' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
+  if(mine || votedHere){
+    var n = votes.length + (mine ? 0 : 1), dl = mvpDeadline(s.date, s.id), when = '';
+    if(dl){
+      var dk = function(d){ return d.toLocaleDateString('fr-FR', {timeZone: 'Europe/Paris'}); };
+      when = ' ou à 22h30 ' + (dk(dl) === dk(new Date()) ? 'ce soir' : 'demain');
+    }
+    var who = mine ? mine.motm : '';
+    var cmt = mine && mine.comment && mine.comment.trim();
+    return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu as voté ✓</div>' + board
+      + '<div class="mc-done">' + (who ? _meAv(who) : '') + '<div style="min-width:0"><div class="k">Ton homme du match</div>'
+      + '<div class="n">' + (who ? _meEsc(who) : 'Vote enregistré') + '</div>'
+      + (cmt ? '<q>' + _meEsc(cmt) + '</q>' : '') + '</div></div>'
+      + '<div class="mc-cnt"><span>' + n + ' vote' + (n > 1 ? 's' : '') + ' sur 10</span><span class="bar"><i style="width:' + Math.min(100, n * 10) + '%"></i></span></div>'
+      + '<div class="mc-sec">Résultats à 10 votes' + when + '</div></div>';
+  }
   var sel = _meSel[sid] || '';
   var cell = function(p){
     return '<button type="button" class="' + (p.teamA ? 'w' : 'bl') + (p.name === sel ? ' sel' : '') + '" data-me="pick" data-v="' + _meEsc(p.name) + '" aria-pressed="' + (p.name === sel) + '">'
@@ -10002,6 +10036,7 @@ function _meAct(act, v){
         _meBusy = false;
         if(ok){
           _meDone[sid] = {t: Date.now(), motm: motm};
+          if(_meVotes[sid]) _meVotes[sid] = _meVotes[sid].concat([{voter: me, motm: motm, comment: comment}]);
           _meCm[sid] = ''; _meSel[sid] = '';
           setTimeout(_meCardSync, 6100);
           if(typeof renderMvpSection === 'function' && window._cur && window._cur.id === sid) renderMvpSection(window._cur);
@@ -10030,7 +10065,11 @@ function _meAct(act, v){
     case 'skipscore':
       try { localStorage.setItem('me_skipscore_' + sid, '1'); } catch(e) {}
       _meCardSync();
-      /* Le vote passe en haut : le formulaire du bas se replie, la saisie du score y revient. */
+      return;
+    case 'unskip':
+      try { localStorage.removeItem('me_skipscore_' + sid); } catch(e) {}
+      _meCardSync();
+      /* Retour à la saisie du score, dans la carte. */
       if(window._cur && window._cur.id === sid){ renderScoreForm(window._cur); renderMvpSection(window._cur); }
       return;
   }

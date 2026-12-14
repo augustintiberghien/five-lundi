@@ -1167,12 +1167,12 @@ le titre est la question elle-même.
   dans la compo alors que son rang d'inscription dépasse 10) · confirmé et banc en **une ligne** · absent
   (« Je peux finalement ») · rien de 21h30 à 22h30 · **score** (compteurs −/+, lien perso requis, « Voter
   d'abord » → `me_skipscore_<id>`) · **vote** (tableau d'affichage du score, anneau de la couleur de
-  l'équipe, commentaire, pas de vote pour soi) · disparaît une fois le vote envoyé.
+  l'équipe, commentaire, pas de vote pour soi) · **a voté** (reste jusqu'à la clôture, cf. plus bas).
 - **Aucune règle recopiée** : titulaires = compo publiée, banc = `_rosterOrder`, heures = `_slotLocked`,
   `_matchDateParis`, `mvpIsOpen`. Les écritures passent par les fonctions du site : `doRegister(slot, nom)`
   (2ᵉ argument ajouté, rend sa promesse), `doUnregister`, `setPresence` (donc la fenêtre de désistement +
   WhatsApp), `_mvpCast` (cœur de `submitMvpVote`, extrait) et `_postScore` (cœur de `_submitScore`, extrait).
-- **Pas de doublon en bas** (14 décembre 2026, retour de l'utilisateur après s33 : « score affiché deux fois, vote deux fois, le + zoomait ») : quand la carte porte le match (`_meOwnsMatch`), la saisie du score et « Score bien reçu » (`renderScoreForm`) se masquent, et le formulaire MVP laisse place à « Ton vote se fait en haut ↑ » (l'admin garde « Voter au nom d'un autre joueur › »). « Voter d'abord » rend la saisie du score au bas. Boutons en `touch-action:manipulation` (le double toucher zoomait sur iPhone). La page ne se recharge pas à la publication du score pendant qu'on rédige un vote.
+- **Après-match tout dans la carte** (14-15 décembre 2026, retour de l'utilisateur après s33 : « score affiché deux fois, vote deux fois, le + zoomait », puis « tout dans la carte, c'est plus joli ») : quand la carte porte le match (`_meOwnsMatch`), le bas ne montre plus ni saisie du score ni « Score bien reçu » (`renderScoreForm`), ni rien de la section MVP pendant le vote (`_renderMvpInner` la masque ; l'admin qui n'a pas encore voté garde « Voter au nom d'un autre joueur › »). « Voter d'abord » garde la saisie dans la carte : « Score à venir · Rentrer le score › » (`unskip`). **Après le vote, la carte reste** jusqu'à la clôture : « Tu as voté ✓ », score, ton homme du match et ton commentaire, « N votes sur 10 » (votes relus chaque minute, `_meVotesT`), « Résultats à 10 votes ou à 22h30 ce soir/demain ». À 10 votes ou à la deadline, elle disparaît et les résultats s'affichent en bas. Boutons en `touch-action:manipulation` (le double toucher zoomait sur iPhone). La page ne se recharge pas à la publication du score pendant qu'on rédige un vote.
 - **Rafraîchissement** : `_meCardSync()` est appelée par `setActiveTab`, par `renderPresence` (qui pose
   `window._presFor`) et chaque minute. Elle ne repeint que si le HTML change ; le commentaire du vote n'en
   fait pas partie (sinon la minuterie replierait le clavier en pleine saisie).
