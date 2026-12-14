@@ -1830,6 +1830,8 @@ span.mc-av{display:inline-flex;align-items:center;justify-content:center;backgro
 .mc.call .mc-btn{background:#FFC43C;color:#2a1a00;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 16px -8px rgba(255,196,60,.8)}
 .mc .mc-btn.no{flex:.8;background:transparent;color:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .mc-btn.gold{background:#FFE49B;color:#1d1606;box-shadow:0 6px 16px -8px rgba(255,228,155,.8)}
+/* Réponse déjà donnée : le bouton montre le choix (liseré vert), il n'appelle plus à agir. */
+.mc .mc-btn.on{background:rgba(74,222,128,.08);color:#4ade80;box-shadow:inset 0 0 0 1.5px rgba(74,222,128,.55)}
 .mc-btn:disabled{opacity:.55;cursor:default}
 .mc-slots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:.75rem 0 .1rem}
 .mc-slots i{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}.mc-slots i.on{background:#4ade80}.mc-slots i.me{background:rgba(74,222,128,.35);outline:1px dashed #4ade80;outline-offset:1px}
@@ -9825,7 +9827,7 @@ function _meSlotHtml(s, me){
     + '<div class="mc-mates" style="--r:' + ring + '">' + av + '<em>' + conf + ' sur 5 ont confirmé</em></div>'
     + '<div class="mc-note">La compo peut encore bouger jusqu\'à 21h30.</div>'
     + '<div class="mc-btns">'
-    + (st === 'playing' ? _meBtn('close', 'C\'est bon') : _meBtn('yes', 'Oui, je viens'))
+    + (st === 'playing' ? _meBtn('close', '✓ Je viens', 'on') : _meBtn('yes', 'Oui, je viens'))
     + _meBtn('no', called ? 'Je ne peux pas' : 'Je ne peux plus', 'no') + '</div></div>';
   return h;
 }
