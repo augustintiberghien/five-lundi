@@ -1810,7 +1810,8 @@ header{padding-top:.7rem}
 .mc-who .mc-av{width:26px;height:26px;font-size:.6rem}
 .mc-av{border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,255,255,.55);flex:none}
 span.mc-av{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-weight:700;color:rgba(255,255,255,.75)}
-.mc-tag{margin-left:auto;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#FFC43C;display:flex;align-items:center;gap:.35rem}
+.mc-tag{margin-left:auto;white-space:nowrap;flex:none;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#FFC43C;display:flex;align-items:center;gap:.35rem}
+.mc-tag.ok{color:#4ade80}
 .mc-dot{width:6px;height:6px;border-radius:50%;background:#FFC43C;animation:mcPl 1.6s infinite}
 @keyframes mcPl{0%{box-shadow:0 0 0 0 rgba(255,196,60,.6)}70%{box-shadow:0 0 0 7px rgba(255,196,60,0)}100%{box-shadow:0 0 0 0 rgba(255,196,60,0)}}
 .mc-h{font-family:'Saira Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:1.45rem;line-height:1.05;letter-spacing:.015em;margin:.6rem 0 .3rem}
@@ -9809,16 +9810,22 @@ function _meSlotHtml(s, me){
   var others = mates.filter(function(p){ return p.name !== me; }).map(function(p){ return p.name; });
   var ring = mine.teamA ? 'rgba(243,241,234,.85)' : '#3D9BFF';
   var av = [me].concat(others).map(function(n){ return _meAv(n, by[n] === 'playing' ? '' : 'off'); }).join('');
+  /* Pas encore confirmé : la carte pose une question (tag « Réponse attendue », titre
+     interrogatif). « Tu joues lundi 21 » se lisait comme une confirmation déjà donnée. */
+  var waiting = st !== 'playing';
+  var tag = called ? '<span class="mc-tag"><span class="mc-dot"></span>Remplacement</span>'
+    : waiting ? '<span class="mc-tag"><span class="mc-dot"></span>' + (st === 'maybe' ? 'Pas sûr' : 'À confirmer') + '</span>'
+    : '<span class="mc-tag ok">✓ Confirmé</span>';
   var h = '<div class="mc' + (called ? ' call' : '') + '">'
-    + _meWho(me, s, called ? '<span class="mc-tag"><span class="mc-dot"></span>Remplacement</span>' : '')
-    + '<div class="mc-h">' + (called ? 'Tu es appelé !' : 'Tu joues ' + _meEsc(_meDay(s, true))) + '</div>'
+    + _meWho(me, s, tag)
+    + '<div class="mc-h">' + (called ? 'Tu es appelé !' : waiting ? 'Tu confirmes ' + _meEsc(_meDay(s, true)) + ' ?' : 'Tu joues ' + _meEsc(_meDay(s, true))) + '</div>'
     + '<div class="mc-p">' + (called
         ? 'Un titulaire a déclaré forfait : tu entres dans le cinq ' + _mePill(mine.teamA) + ' avec <b>' + _meEsc(_meNames(others)) + '</b>.'
-        : 'Dans le cinq ' + _mePill(mine.teamA) + ' avec <b>' + _meEsc(_meNames(others)) + '</b>. 21h30.') + '</div>'
+        : (waiting ? 'Tu es titulaire dans le cinq ' : 'Dans le cinq ') + _mePill(mine.teamA) + ' avec <b>' + _meEsc(_meNames(others)) + '</b>. 21h30.') + '</div>'
     + '<div class="mc-mates" style="--r:' + ring + '">' + av + '<em>' + conf + ' sur 5 ont confirmé</em></div>'
     + '<div class="mc-note">La compo peut encore bouger jusqu\'à 21h30.</div>'
     + '<div class="mc-btns">'
-    + (st === 'playing' ? _meBtn('close', 'C\'est bon') : _meBtn('yes', 'Je viens'))
+    + (st === 'playing' ? _meBtn('close', 'C\'est bon') : _meBtn('yes', 'Oui, je viens'))
     + _meBtn('no', called ? 'Je ne peux pas' : 'Je ne peux plus', 'no') + '</div></div>';
   return h;
 }
