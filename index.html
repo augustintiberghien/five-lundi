@@ -1871,7 +1871,8 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 .mc-stp{display:flex;align-items:center;justify-content:center;gap:1rem;margin-top:.7rem}
 .mc-stp .t{display:flex;flex-direction:column;align-items:center;gap:.35rem}
 .mc-stp .st{display:flex;align-items:center;gap:.5rem}
-.mc-stp .st button{width:38px;height:38px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);background:transparent;color:#fff;font-size:1.15rem;cursor:pointer}
+button,.mc,[data-me]{touch-action:manipulation}
+.mc-stp .st button{width:44px;height:44px;-webkit-user-select:none;user-select:none;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);background:transparent;color:#fff;font-size:1.15rem;cursor:pointer}
 .mc-stp .st b{font-family:'Saira Condensed',sans-serif;font-size:2.4rem;min-width:2rem;text-align:center;line-height:1}
 .mc-stp .dash{color:rgba(255,255,255,.3);font-size:1.6rem;margin-top:1.3rem}
 .mc-err{font-size:.82rem;color:#fca5a5;margin-top:.5rem;text-align:center}
@@ -2129,7 +2130,11 @@ function renderScoreForm(s) {
   // Score déjà envoyé mais pas encore publié (workflow GitHub + déploiement Pages ≈ 1-3 min) :
   // on n'affiche PAS le formulaire à nouveau, sinon on croit que rien n'est parti et on renvoie.
   var pend = _scorePending(s.id);
-  if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); return; }
+  /* Lien perso : la carte du haut (#me-card) affiche déjà le score et sa saisie —
+     pas de second exemplaire ici (le suivi de publication tourne quand même). */
+  var owns = _meOwnsMatch(s);
+  if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); if (owns) wrap.style.display = 'none'; return; }
+  if (owns && _myToken() && !_meLS('me_skipscore_' + s.id)) { wrap.style.display = 'none'; return; }
   var expired = _scorePendingExpired(s.id);
 
   /* Saisie réservée aux liens perso (la fonction submit-score refuse sans jeton). */
@@ -2194,6 +2199,10 @@ function _renderScoreWaiting(s, pend, aLabel, bLabel) {
   _scorePollTimer = setInterval(async function() {
     if (!_scorePending(s.id)) { clearInterval(_scorePollTimer); _scorePollTimer = null; renderScoreForm(s); return; }
     if (await _scorePublished(s.id)) {
+      /* Ne pas recharger sous les doigts de quelqu'un qui rédige son vote : on réessaie au tour suivant. */
+      var ae = document.activeElement;
+      if (ae && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName)) return;
+      if ([].some.call(document.querySelectorAll('.mc-cm,.mvp-comment-row textarea'), function(x){ return x.value.trim(); })) return;
       clearInterval(_scorePollTimer); _scorePollTimer = null;
       try { localStorage.removeItem('score_pending_' + s.id); } catch(e) {}
       location.reload();
@@ -7403,8 +7412,7 @@ function _renderMvpInner(s, votes) {
     /* La carte du haut (#me-card) porte déjà son vote : pas de second formulaire.
        Même condition que _meMatchHtml (score saisi, envoyé ou repoussé). L'admin garde
        le formulaire, replié, pour voter au nom d'un autre. */
-    var _mcSess = (typeof _meSession === 'function') ? _meSession() : null;
-    var _dup = _meIn && _mcSess && _mcSess.id === s.id
+    var _dup = _meIn && _meOwnsMatch(s)
       && !votes.some(function(v){ return v.voter === _myN; })
       && (s.scoreWinner || _scorePending(s.id) || !_myToken() || _meLS('me_skipscore_' + s.id));
     if (_dup) {
@@ -9757,6 +9765,17 @@ function _meSlim(ck, ckCls, title, sub, act, label){
   return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div></div>' + (act ? _meLink(act, label) : '') + '</div>';
 }
 
+/* La carte du haut porte-t-elle ce match joué (score puis vote) ? Le bas évite alors les doublons. */
+function _meOwnsMatch(s){
+  var me = (typeof _myLinked === 'function') ? _myLinked() : '';
+  if(!me || !s || s.fromInscription) return false;
+  if(!(s.players || []).some(function(p){ return p.name === me; })) return false;
+  /* Pas _meSession() : renderSession appelle renderScoreForm avant setActiveTab. Un match
+     joué ne porte la carte que s'il est la session d'arrivée — même règle. */
+  var land = (typeof _landingSession === 'function') ? _landingSession() : null;
+  return !!(land && land.id === s.id);
+}
+
 /* La session à l'écran, si c'est elle qui porte la carte. */
 function _meSession(){
   if(typeof _visibleViewTab === 'function' && _visibleViewTab()) return null;
@@ -10011,8 +10030,8 @@ function _meAct(act, v){
     case 'skipscore':
       try { localStorage.setItem('me_skipscore_' + sid, '1'); } catch(e) {}
       _meCardSync();
-      /* Le vote passe en haut : le formulaire du bas se replie (cf. _renderMvpInner). */
-      if(typeof renderMvpSection === 'function' && window._cur && window._cur.id === sid) renderMvpSection(window._cur);
+      /* Le vote passe en haut : le formulaire du bas se replie, la saisie du score y revient. */
+      if(window._cur && window._cur.id === sid){ renderScoreForm(window._cur); renderMvpSection(window._cur); }
       return;
   }
 }
