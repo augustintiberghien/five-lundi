@@ -1279,7 +1279,8 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .dq-back{background:none;border:0;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.7rem;cursor:pointer;min-height:40px;padding:.4rem .35rem 0;text-decoration:underline}
 
 /* ── VOTE HOMME DU MATCH ── */
-.mvp-other{background:none;border:1px solid rgba(255,228,155,.25);color:rgba(255,228,155,.7);border-radius:999px;padding:.35rem .9rem;font:600 .72rem 'Saira',sans-serif;margin-top:.5rem;cursor:pointer}
+.mvp-proxy-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;font-size:.75rem;color:rgba(255,228,155,.8)}
+.mvp-proxy-h button{background:none;border:0;color:rgba(255,255,255,.55);font:600 .75rem 'Saira',sans-serif;cursor:pointer;padding:.3rem 0}
 .mvp-section{width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
 .mvp-title{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;margin-bottom:.5rem}
 .mvp-cards{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.8rem}
@@ -1862,6 +1863,7 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 .mc-cnt .bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
 .mc-cnt .bar i{display:block;height:100%;background:#FFE49B;border-radius:3px}
 .mc-board .tbd button{display:block;margin:.3rem auto 0;background:none;border:0;color:#FFE49B;font:600 .8rem 'Saira',sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+body.mc-match #session-header{display:none!important}
 .mc-board .tbd{font-family:'Saira Condensed',sans-serif;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .mc-vg{display:grid;grid-template-columns:repeat(5,1fr);row-gap:.7rem;margin-top:.8rem}
 .mc-vg button{display:flex;flex-direction:column;align-items:center;gap:.32rem;font-family:'Saira',sans-serif;font-size:.8rem;color:rgba(255,255,255,.78);position:relative;background:none;border:0;padding:0;cursor:pointer;min-width:0}
@@ -7304,14 +7306,14 @@ function _renderMvpInner(s, votes) {
   var isClosed = mvpIsClosed(s) || fullVote;
   var players  = s.players.map(function(p){ return p.name; });
   /* Lien perso : pendant le vote, score, vote, commentaire et « tu as voté » vivent dans la
-     carte du haut (#me-card). Rien ici, sauf pour l'admin : voter au nom d'un autre. */
+     carte du haut (#me-card). Rien ici, sauf quand l'admin a demandé depuis la carte à voter
+     au nom d'un autre (_mvpProxy) : le formulaire s'ouvre alors, sans pré-sélection. */
   var _ownN = _myLinked();
-  if (isOpen && _ownN && players.indexOf(_ownN) !== -1 && _meOwnsMatch(s)) {
+  var _proxy = isOpen && _IS_ADMIN && !!_mvpProxy[s.id];
+  if (isOpen && !_proxy && _ownN && players.indexOf(_ownN) !== -1 && _meOwnsMatch(s)) {
     var _wrapM = document.getElementById('mvp-section');
-    if (!_IS_ADMIN || localStorage.getItem('mvp_voted_' + s.id)) {
-      if (_wrapM) _wrapM.style.display = 'none';
-      return;
-    }
+    if (_wrapM) _wrapM.style.display = 'none';
+    return;
   }
   var html = '';
 
@@ -7417,24 +7419,18 @@ function _renderMvpInner(s, votes) {
   }
 
   /* ── Formulaire de vote ── */
-  var alreadyVotedLocal = !!localStorage.getItem('mvp_voted_' + s.id);
+  var alreadyVotedLocal = !_proxy && !!localStorage.getItem('mvp_voted_' + s.id);
 
   // Pendant le vote ouvert : juste un compteur, pas de résultats
-  var _cardOwns = isOpen && _ownN && players.indexOf(_ownN) !== -1 && _meOwnsMatch(s);
-  if (isOpen && votes.length > 0 && !_cardOwns) {
+  if (isOpen && votes.length > 0 && !_proxy) {
     html += '<div style="text-align:center;font-size:.7rem;color:rgba(255,255,255,.3);margin-bottom:.6rem">' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') + ' enregistré' + (votes.length > 1 ? 's' : '') + ' — résultats après clôture</div>';
   }
 
   if (isOpen && !alreadyVotedLocal) {
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _myN = _myLinked(), _meIn = _myN && players.indexOf(_myN) !== -1;
-    /* Seul l'admin arrive ici quand la carte porte le match : formulaire replié, pour voter
-       au nom d'un autre (vote reçu sur WhatsApp). */
-    var _dup = _cardOwns;
-    if (_dup) {
-    if (_IS_ADMIN) html += '<div style="text-align:center"><button type="button" class="mvp-other" onclick="var f=document.getElementById(\'mvp-form-' + s.id + '\');f.style.display=\'block\';this.style.display=\'none\';var v=document.getElementById(\'mvp-voter-' + s.id + '\');v.value=\'\';mvpRefreshCards(\'' + s.id + '\')">Voter au nom d\'un autre joueur ›</button></div>';
-    }
-    html += '<div id="mvp-form-' + s.id + '"' + (_dup ? ' style="display:none"' : '') + '>';
+    if (_proxy) html += '<div class="mvp-proxy-h"><span>Admin · vote reçu d\'un autre joueur</span><button type="button" onclick="_mvpProxyOff(\'' + s.id + '\')">Fermer ✕</button></div>';
+    html += '<div id="mvp-form-' + s.id + '">';
 
     // Sélection voter
     /* L'admin peut voter pour le compte d'un autre (vote reçu sur WhatsApp) : menu ouvert. */
@@ -7443,7 +7439,7 @@ function _renderMvpInner(s, votes) {
     players.forEach(function(p) {
       var alreadyVoted = votes.some(function(v){ return v.voter === p; });
       var lock = _lockedOut(p);
-      html += '<option value="' + p + '"' + (alreadyVoted || lock ? ' disabled' : '') + (_meIn && p === _myN ? ' selected' : '') + '>' + p + (alreadyVoted ? ' ✓' : lock ? ' 🔒' : '') + '</option>';
+      html += '<option value="' + p + '"' + (alreadyVoted || lock ? ' disabled' : '') + (_meIn && !_proxy && p === _myN ? ' selected' : '') + '>' + p + (alreadyVoted ? ' ✓' : lock ? ' 🔒' : '') + '</option>';
     });
     html += '</select></div>';
 
@@ -7511,9 +7507,11 @@ async function _mvpCast(sid, voter, motm, comment) {
   if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return false; }
   if (!_guardName(voter, 'voter')) return false;
 
-  // Vérifier localStorage
+  // Vérifier localStorage — sauf l'admin qui vote au nom d'un autre : ce navigateur reste le sien.
   var lsKey = 'mvp_voted_' + sid;
-  if (localStorage.getItem(lsKey)) {
+  var proxyVote = _IS_ADMIN && voter !== _myLinked();
+  if (proxyVote) lsKey = 'mvp_proxy_' + sid + '_' + voter;
+  if (localStorage.getItem(lsKey) && !proxyVote) {
     alert('Tu as déjà voté pour cette session !');
     return false;
   }
@@ -7537,6 +7535,22 @@ async function _mvpCast(sid, voter, motm, comment) {
   }
 }
 
+/* Admin : voter au nom d'un autre joueur, depuis la carte du haut. */
+var _mvpProxy = {};
+function _mvpProxyOn(sid) {
+  _mvpProxy[sid] = true;
+  var s = SESSIONS.find(function(x){ return x.id === sid; });
+  if (!s) return;
+  renderMvpSection(s);
+  setTimeout(function(){ var w = document.getElementById('mvp-section'); if (w) w.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 50);
+}
+function _mvpProxyOff(sid) {
+  _mvpProxy[sid] = false;
+  var s = SESSIONS.find(function(x){ return x.id === sid; });
+  if (s) renderMvpSection(s);
+  var c = document.getElementById('me-card'); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
 async function submitMvpVote(sid) {
   var voterEl   = document.getElementById('mvp-voter-' + sid);
   var commentEl = document.getElementById('mvp-comment-' + sid);
@@ -7553,9 +7567,10 @@ async function submitMvpVote(sid) {
   var s = SESSIONS.find(function(x){ return x.id === sid; });
   if (s) {
     var votes = await sbGetVotes(sid);
+    if (typeof _meVotes !== 'undefined') { _meVotes[sid] = votes; _meVotesT[sid] = Date.now(); _meCardSync(); }
     var inner = document.getElementById('mvp-inner');
     if (inner) {
-      inner.innerHTML = '<div class="mvp-voted-ok">✅ Vote enregistré — merci ' + voter + ' !</div>';
+      inner.innerHTML = '<div class="mvp-voted-ok">✅ ' + (_IS_ADMIN && voter !== _myLinked() ? 'Vote de ' + voter + ' enregistré' : 'Vote enregistré — merci ' + voter + ' !') + '</div>';
       setTimeout(function(){
         _renderMvpInner(s, votes);
         if (document.getElementById('view-stats').style.display !== 'none') buildStatsView();
@@ -9946,7 +9961,7 @@ function _meMatchHtml(s, me){
       + '<div class="n">' + (who ? _meEsc(who) : 'Vote enregistré') + '</div>'
       + (cmt ? '<q>' + _meEsc(cmt) + '</q>' : '') + '</div></div>'
       + '<div class="mc-cnt"><span>' + n + ' vote' + (n > 1 ? 's' : '') + ' sur 10</span><span class="bar"><i style="width:' + Math.min(100, n * 10) + '%"></i></span></div>'
-      + '<div class="mc-sec">Résultats à 10 votes' + when + '</div></div>';
+      + '<div class="mc-sec">Résultats à 10 votes' + when + '</div>' + _meProxyLink(sid) + '</div>';
   }
   var sel = _meSel[sid] || '';
   var cell = function(p){
@@ -9959,7 +9974,13 @@ function _meMatchHtml(s, me){
     + '<div class="mc-vg">' + whites.map(cell).join('') + '<div class="mc-vg-sep"></div>' + blues.map(cell).join('') + '</div>'
     + '<textarea class="mc-cm" id="mc-cm-' + sid + '" rows="2" placeholder="Pourquoi lui ? (facultatif)" maxlength="500"></textarea>'
     + (sel ? '<div class="mc-btns">' + _meBtn('vote', 'Voter pour ' + _meEsc(sel), 'gold') + '</div><div class="mc-sec">Ton vote part au nom de ' + _meEsc(me) + '</div>' : '')
-    + '</div>';
+    + _meProxyLink(sid) + '</div>';
+}
+
+/* Admin : lien discret vers le formulaire du bas, ouvert pour voter au nom d'un autre. */
+function _meProxyLink(sid){
+  if(!_IS_ADMIN) return '';
+  return '<button type="button" class="mc-sec" style="margin-top:.35rem;font-size:.78rem;color:rgba(255,228,155,.6);text-decoration:none" onclick="_mvpProxyOn(\'' + sid + '\')">Admin · voter au nom d\'un autre ›</button>';
 }
 
 function _meCardSync(){
@@ -9974,6 +9995,9 @@ function _meCardSync(){
   /* Le commentaire n'entre pas dans le HTML comparé : taper ne provoque aucun repeint
      (le clavier resterait sinon replié à chaque passage de la minuterie). Il est remis
      dans le champ après un repeint voulu (choix d'un autre joueur). */
+  /* La carte porte le match joué (score, vote, « tu as voté ») : l'en-tête du match
+     (date, équipes, score) ferait doublon avec son tableau d'affichage. Il revient à la clôture. */
+  document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html));
   if(html === _meHtml) return;
   _meHtml = html;
   el.innerHTML = html;
