@@ -1279,6 +1279,8 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .dq-back{background:none;border:0;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.7rem;cursor:pointer;min-height:40px;padding:.4rem .35rem 0;text-decoration:underline}
 
 /* ── VOTE HOMME DU MATCH ── */
+.mvp-up{text-align:center;font-size:.78rem;color:rgba(255,255,255,.55);padding:.2rem 0 .3rem}.mvp-up a{color:#FFE49B;text-decoration:none;font-weight:600}
+.mvp-other{background:none;border:1px solid rgba(255,228,155,.25);color:rgba(255,228,155,.7);border-radius:999px;padding:.35rem .9rem;font:600 .72rem 'Saira',sans-serif;margin-top:.5rem;cursor:pointer}
 .mvp-section{width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
 .mvp-title{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;margin-bottom:.5rem}
 .mvp-cards{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.8rem}
@@ -7396,11 +7398,22 @@ function _renderMvpInner(s, votes) {
   }
 
   if (isOpen && !alreadyVotedLocal) {
-    html += '<div id="mvp-form-' + s.id + '">';
-
-    // Sélection voter
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _myN = _myLinked(), _meIn = _myN && players.indexOf(_myN) !== -1;
+    /* La carte du haut (#me-card) porte déjà son vote : pas de second formulaire.
+       Même condition que _meMatchHtml (score saisi, envoyé ou repoussé). L'admin garde
+       le formulaire, replié, pour voter au nom d'un autre. */
+    var _mcSess = (typeof _meSession === 'function') ? _meSession() : null;
+    var _dup = _meIn && _mcSess && _mcSess.id === s.id
+      && !votes.some(function(v){ return v.voter === _myN; })
+      && (s.scoreWinner || _scorePending(s.id) || !_myToken() || _meLS('me_skipscore_' + s.id));
+    if (_dup) {
+      html += '<div class="mvp-up">Ton vote se fait <a href="#me-card" onclick="var e=document.getElementById(\'me-card\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false">en haut de la page ↑</a></div>';
+      if (_IS_ADMIN) html += '<div style="text-align:center"><button type="button" class="mvp-other" onclick="var f=document.getElementById(\'mvp-form-' + s.id + '\');f.style.display=\'block\';this.style.display=\'none\';var v=document.getElementById(\'mvp-voter-' + s.id + '\');v.value=\'\';mvpRefreshCards(\'' + s.id + '\')">Voter au nom d\'un autre joueur ›</button></div>';
+    }
+    html += '<div id="mvp-form-' + s.id + '"' + (_dup ? ' style="display:none"' : '') + '>';
+
+    // Sélection voter
     /* L'admin peut voter pour le compte d'un autre (vote reçu sur WhatsApp) : menu ouvert. */
     html += '<div class="mvp-voter-row"><label>Je suis</label><select id="mvp-voter-' + s.id + '"' + (_meIn && !_IS_ADMIN ? ' disabled' : '') + ' onchange="mvpRefreshCards(\'' + s.id + '\')">';
     html += '<option value="">— choisis ton nom</option>';
@@ -9991,13 +10004,16 @@ function _meAct(act, v){
       _postScore(sid, sc2.a, sc2.b).then(function(err){
         _meBusy = false;
         _meErr[sid] = err || '';
-        if(!err && window._cur && window._cur.id === sid) renderScoreForm(window._cur);
+        if(!err && window._cur && window._cur.id === sid){ renderScoreForm(window._cur); if(typeof renderMvpSection === 'function') renderMvpSection(window._cur); }
         _meCardSync();
       });
       return;
     case 'skipscore':
       try { localStorage.setItem('me_skipscore_' + sid, '1'); } catch(e) {}
-      return _meCardSync();
+      _meCardSync();
+      /* Le vote passe en haut : le formulaire du bas se replie (cf. _renderMvpInner). */
+      if(typeof renderMvpSection === 'function' && window._cur && window._cur.id === sid) renderMvpSection(window._cur);
+      return;
   }
 }
 
