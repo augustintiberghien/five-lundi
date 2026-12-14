@@ -1172,6 +1172,7 @@ le titre est la question elle-même.
   `_matchDateParis`, `mvpIsOpen`. Les écritures passent par les fonctions du site : `doRegister(slot, nom)`
   (2ᵉ argument ajouté, rend sa promesse), `doUnregister`, `setPresence` (donc la fenêtre de désistement +
   WhatsApp), `_mvpCast` (cœur de `submitMvpVote`, extrait) et `_postScore` (cœur de `_submitScore`, extrait).
+- **Pas de doublon en bas** (14 décembre 2026, retour de l'utilisateur après s33 : « score affiché deux fois, vote deux fois, le + zoomait ») : quand la carte porte le match (`_meOwnsMatch`), la saisie du score et « Score bien reçu » (`renderScoreForm`) se masquent, et le formulaire MVP laisse place à « Ton vote se fait en haut ↑ » (l'admin garde « Voter au nom d'un autre joueur › »). « Voter d'abord » rend la saisie du score au bas. Boutons en `touch-action:manipulation` (le double toucher zoomait sur iPhone). La page ne se recharge pas à la publication du score pendant qu'on rédige un vote.
 - **Rafraîchissement** : `_meCardSync()` est appelée par `setActiveTab`, par `renderPresence` (qui pose
   `window._presFor`) et chaque minute. Elle ne repeint que si le HTML change ; le commentaire du vote n'en
   fait pas partie (sinon la minuterie replierait le clavier en pleine saisie).
