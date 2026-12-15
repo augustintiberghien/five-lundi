@@ -442,6 +442,26 @@ prénom en capitales, « 5 voix sur 10 ». Puis « Le décompte » (barres plate
 matchs : même carte, sans portrait ; ⭐ et 👑 retirés. L'animation de première visite est gardée (portrait qui
 glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux » à côté de la nouvelle DA.
 
+### Alignement sur la direction « À la une » (15 décembre 2026)
+
+Revue design demandée par l'utilisateur (« ce qui fait outdated depuis les liens perso ») :
+- **Onglet Inscriptions** : en-tête de rubrique `.une-h`, une carte `.fm` par créneau (même famille que
+  « la compo se monte ») : titre d'état (« Complet · 2 au banc » / « La compo se monte »), décompte, jauge,
+  dix médaillons (toucher = se désinscrire, `insConfirm`), cases « Libre » (`_insFree` : inscription directe
+  pour un lien perso, sinon focus sur le choix du prénom), banc numéroté par ordre d'entrée (`.ins-rk`),
+  📺 sur le médaillon d'un inscrit au match TV. Menu + bouton au gabarit `.mc-btn` (« Au banc » en doré
+  quand c'est complet). Les identifiants `ins-input-` / `ins-list-` / `ins-count-` sont gardés (doRegister).
+- **Feuille de match** : look gardé (choix de l'utilisateur), deux retouches seulement — jauge « confirmés
+  sur 10 » sous les compteurs (`.ps-meter`), boutons de relance WhatsApp au gabarit commun `.wa-btn`
+  (feuille de match et vote).
+- **Presse** : cartes des comptes rendus façon « À la une » — pastille « Compte rendu », `N°33 · date`, titre
+  en capitales, chapô sur 3 lignes, pastille du score à la couleur du vainqueur, portrait duotone de l'homme
+  du match (`_prLoadMotm` lit les votes une fois et pose les portraits sans reconstruire la liste ; égalité =
+  plusieurs portraits).
+- **En-tête du match** : tableau d'affichage (carte vert nuit, score en deux cases, perdant atténué). Toujours
+  sans pastille de couleur (refusée). Sous 380 px, les noms d'équipe passent sur deux lignes.
+- Stats / Joueurs : laissés tels quels (choix de l'utilisateur).
+
 ### Relancer les votants (15 décembre 2026)
 
 Bouton WhatsApp vert « 📲 Relancer les 4 qui n'ont pas voté » (« Relancer Samba » / « Relancer Flo et Samba »)
