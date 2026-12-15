@@ -438,7 +438,7 @@ par `renderMvpSection` à chaque rendu). Le dernier match à gagnant unique s'af
 fond vert nuit, portrait en duotone vert/or (mêmes règles `.uc-ph`, `lo` posé au chargement pour les petites
 photos), pastille or « Homme du match », ligne « Cinq blanc · victoire 10-7 · 14 décembre » (segments insécables),
 prénom en capitales, « 5 voix sur 10 ». Puis « Le décompte » (barres plates, gagnant en dégradé or, `.is-win`) et
-« Ce qu'ils en disent » (citations à guillemet typographique, sans les guillemets droits). Égalités et anciens
+« Ce qu'ils en disent » (citations à guillemet typographique, sans les guillemets droits). Le rappel perso (lien perso) vient **en pied de carte** : « 2 voix reçues · ton vote : Ibrahima » et les commentaires reçus ; **« Aucune voix » n'est jamais écrit** (0 voix → « Ton vote : Alex » seul, rien si pas voté). Égalités et anciens
 matchs : même carte, sans portrait ; ⭐ et 👑 retirés. L'animation de première visite est gardée (portrait qui
 glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux » à côté de la nouvelle DA.
 

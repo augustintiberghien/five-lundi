@@ -1382,9 +1382,10 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .mvp-done .mvp-bar-wrap{height:8px;border-radius:0;background:rgba(255,255,255,.07)}
 .mvp-done .mvp-bar-fill{border-radius:0;background:rgba(255,228,155,.4)}
 .mvp-done .mvp-bar-count{min-width:18px;font:900 1rem 'Saira Condensed',sans-serif;color:rgba(255,255,255,.5)}
+.mvp-done .mvp-bar-row.is-you{padding:.25rem .45rem;margin:0 -.45rem}
 .mvp-done .mvp-bar-row.is-win .mvp-bar-fill{background:linear-gradient(90deg,#b98b2e,#FFE49B)}
 .mvp-done .mvp-bar-row.is-win .mvp-bar-name,.mvp-done .mvp-bar-row.is-win .mvp-bar-count{color:#FFE49B}
-.mvp-done .mvp-you{margin:0 0 .95rem;text-align:left;background:rgba(255,228,155,.06);border-color:rgba(255,228,155,.3);border-radius:8px}
+.mvp-done .mvp-you{margin:.85rem 0 0;text-align:left;background:rgba(255,228,155,.06);border-color:rgba(255,228,155,.3);border-radius:8px}
 .mvp-done .mvp-comments-list{border-top:0;padding-top:0;margin-top:0;gap:.55rem}
 .mvp-done .mvp-comment-item{position:relative;text-align:left;background:rgba(255,255,255,.035);border-left:3px solid #FFE49B;border-radius:0 8px 8px 0;padding:.6rem .8rem .55rem 2.05rem}
 .mvp-done .mvp-comment-item::before{content:"\201C";position:absolute;left:.5rem;top:.15rem;font:900 2.4rem/1 'Playfair Display',Georgia,serif;color:rgba(255,228,155,.6)}
@@ -7492,19 +7493,22 @@ function _renderMvpInner(s, votes) {
 
     /* Lien perso : ce que le joueur cherche en premier — ses voix, son propre vote, ce qu'on a dit de lui
        (les commentaires des gagnants sont déjà listés plus bas). */
-    var _meV = _me();
+    var _youHtml = '', _meV = _me();
     if (_meV && (players.indexOf(_meV) !== -1 || votes.some(function(v){ return v.voter === _meV; }))) {
       var _myBal = votes.filter(function(v){ return v.voter === _meV; })[0];
       var _got = counts[_meV] || 0;
+      /* En pied de carte, en complément (demande du 15 décembre) ; « Aucune voix » ne se dit pas. */
       var _yl = '<div class="mvp-you">';
-      if (players.indexOf(_meV) !== -1) _yl += '<b>' + (_got ? _got + ' voix' : 'Aucune voix') + '</b> reçue' + (_got > 1 ? 's' : '');
-      if (_myBal) _yl += (players.indexOf(_meV) !== -1 ? ' · ' : '') + 'ton vote : <b>' + _myBal.motm + '</b>';
+      var _yp = [];
+      if (players.indexOf(_meV) !== -1 && _got) _yp.push('<b>' + _got + ' voix</b> reçue' + (_got > 1 ? 's' : ''));
+      if (_myBal) _yp.push((_yp.length ? 'ton' : 'Ton') + ' vote : <b>' + _myBal.motm + '</b>');
+      _yl += _yp.join(' · ');
       if (winners.indexOf(_meV) === -1) {
         votes.filter(function(v){ return v.motm === _meV && v.comment && v.comment.trim(); }).forEach(function(v){
           _yl += '<div class="mvp-comment-item" style="margin-top:.35rem"><div class="mvp-comment-text">' + v.comment.trim() + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
         });
       }
-      html += _yl + '</div>';
+      _youHtml = _yp.length ? _yl + '</div>' : '';
     }
 
     // Commentaires pour chaque gagnant (les deux si égalité)
@@ -7520,6 +7524,7 @@ function _renderMvpInner(s, votes) {
         html += '</div>';
       }
     });
+    if (_youHtml) html += _youHtml;
     if (big) html += '</div></div>';
   } else if (isClosed) {
     html += '<div class="mvp-closed">Aucun vote enregistré pour cette session.</div>';
