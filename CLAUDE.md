@@ -414,6 +414,13 @@ curl -s -i -X OPTIONS "$SB_URL/functions/v1/submit-score" \
 
 ⚠️ **`deploy-functions.yml` déploie toutes les fonctions d'un bloc** : si une seule échoue au bundling, aucune n'est déployée. Le 27 juillet, `send-push` n'a pas pu résoudre `https://esm.sh/@supabase/supabase-js@2` (522, panne CDN) et a bloqué le déploiement de `submit-score`, qui n'a pourtant aucune dépendance externe. Symptôme : `failed to create the graph`. Remède : relancer le workflow une fois le CDN rétabli.
 
+**Les autres téléphones suivent seuls (15 décembre 2026).** Avant, seul le téléphone qui avait envoyé le score
+guettait sa publication : les autres gardaient le formulaire vide jusqu'à un rechargement manuel — et l'appli de
+l'écran d'accueil ne se recharge pas quand on la rouvre. `_scoreWatch()` : tant qu'une session commencée depuis
+moins de 2 jours n'a pas de score, chaque page ouverte relit `index.html` sur le serveur (`_scorePublished`, cache
+contourné) toutes les 30 s, au retour au premier plan (`visibilitychange`, `pageshow`) et recharge dès que le score
+y est — jamais pendant une saisie (`_reloadSafe`). Délai réel : ~1 min après l'envoi (workflow + Pages).
+
 **Test à blanc sans rien casser** : renvoyer le score **déjà enregistré** d'une session passée (ex. `{"session_id":"s16","score_a":14,"score_b":8}`). `set_score.py` refuse de modifier une session qui a déjà un `scoreWinner` et sort en succès, donc toute la chaîne est exercée sans écrire de score. Repli si Supabase est en cause : déclencher `set-score.yml` directement en `workflow_dispatch`.
 
 **`update_stats.py` recalcule tout depuis zéro** — `SESSIONS` **et** les tournois de `INSCRIPTION_SLOTS`. Ne jamais retirer la prise en compte des tournois : sans elle, le recalcul efface les 60 apparitions du 22 juin. Les joueurs vus uniquement en tournoi, ainsi que le nom générique `Invité`, sont volontairement écartés des stats, mais leurs matchs restent comptés pour leurs coéquipiers.
