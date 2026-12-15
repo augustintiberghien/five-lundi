@@ -665,8 +665,10 @@ empilés (calendrier, sections, carte perso, en-tête, terrain) ramenés à troi
 - **La carte perso d'une ligne devient le pied de l'en-tête du match**, en CSS seulement
   (`#session-header:not([style*="none"]) + #me-card > .mc.slim`, `:has()` pour l'en-tête) : « ✓ TU JOUES ·
   4 sur 5 confirmés · Modifier ». La version courte (`.mc-hd`, 7ᵉ et 8ᵉ arguments de `_meSlim`) retire la date
-  et la pastille de couleur, que l'en-tête affiche déjà. Ton équipe y est **soulignée en crème** (`.team-pill.me`,
-  posée par `_meCardSync`). Les cartes à boutons (« Tu joues lundi 28 ? »), le créneau en formation (en-tête
+  et la date, que l'en-tête affiche déjà ; l'équipe est dite dans la ligne, **« TU JOUES EN BLEU »** / « CE SOIR
+  EN BLANC », le mot à la couleur de l'équipe (`_meTeamWord`). Le soulignement de l'équipe dans l'en-tête et le
+  retour de la pastille ont été écartés (« pas super clair », trop de formes colorées). Stats, Joueurs et Presse
+  sont en blanc presque plein, sans cadre : Inscriptions reste le seul entouré, mais les autres donnent envie. Les cartes à boutons (« Tu joues lundi 28 ? »), le créneau en formation (en-tête
   masqué), le score et le vote gardent leur carte à part.
 
 ### Barre des sections : Inscriptions mise à part (décembre 2026)

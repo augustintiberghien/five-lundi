@@ -772,6 +772,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .cal-block .nav-row{border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;
   margin:.5rem -.55rem 0;padding:.3rem 0 0;flex-wrap:nowrap;gap:.1rem}
 .cal-block .nav-sep{display:none}
+/* Stats, Joueurs, Presse : lumineux sans cadre (Inscriptions garde le sien). */
+.cal-block .nav-row .tab:not(.tab-ins):not(.active){color:rgba(255,255,255,.82)}
 .nav-sep{width:1px;align-self:stretch;margin:.18rem .06rem;background:rgba(255,255,255,.14)}
 
 /* Ecusson du club sur la carte de compo */
@@ -1893,7 +1895,11 @@ header{padding-top:.7rem}
 #me-card{width:100%;max-width:480px}
 #me-card:empty{display:none}
 /* Carte d'une ligne + en-tête du match affiché : elle en devient le pied (16 décembre 2026). */
-.session-header .team-pill.me{text-decoration:underline;text-decoration-color:#FFE49B;text-decoration-thickness:2px;text-underline-offset:6px}
+.mc-tw.b{color:#63B0FF}.mc-tw.w{color:#F3F1EA}
+.mc-narrow{display:none}@media (max-width:360px){.mc-hd .mc-wide{display:none}.mc-hd .mc-narrow{display:inline}
+  #session-header:not([style*="none"]) + #me-card > .mc.slim{padding-left:.65rem;padding-right:.7rem;gap:.45rem}
+  #session-header:not([style*="none"]) + #me-card > .mc.slim .mc-ck{width:22px;height:22px;font-size:.72rem}
+  #session-header:not([style*="none"]) + #me-card > .mc.slim .mc-x{font-size:.74rem}}
 .mc-hd{display:none}
 #session-header:not([style*="none"]):has(+ #me-card > .mc.slim){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;
   background:radial-gradient(120% 90% at 0% 100%,rgba(74,222,128,.13),rgba(74,222,128,0) 55%),linear-gradient(135deg,#10301f,#07140d)}
@@ -10257,6 +10263,8 @@ function _meLink(act, label, cls){
 }
 /* hdT / hdS : la même chose en une ligne, sans la date ni la couleur, pour le pied de
    l'en-tête du match (qui les affiche déjà). Sans eux, titre et sous-titre servent. */
+/* « bleu » / « blanc » à la couleur de l'équipe, pour le pied de l'en-tête. */
+function _meTeamWord(teamA){ return '<span class="mc-tw ' + (teamA ? 'w' : 'b') + '">' + (teamA ? 'blanc' : 'bleu') + '</span>'; }
 function _meSlim(ck, ckCls, title, sub, act, label, hdT, hdS){
   var hd = '<div class="mc-hd"><b>' + (hdT || title) + '</b>' + (hdS || sub ? ' · ' + (hdS || sub) : '') + '</div>';
   return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div>' + hd + '</div>' + (act ? _meLink(act, label) : '') + '</div>';
@@ -10269,7 +10277,7 @@ function _meTonight(s, me){
   if(pn.getHours() * 60 + pn.getMinutes() >= 22 * 60 + 30) return '';
   var mine = (s.players || []).find(function(p){ return p.name === me; });
   if(!mine) return '';
-  return _meSlim('⚽', '', 'Ce soir · cinq ' + _mePill(mine.teamA), 'Coup d\'envoi 21h30 · le score se rentre ici à 22h30', '', '', 'Ce soir', 'score à rentrer ici à 22h30');
+  return _meSlim('⚽', '', 'Ce soir · cinq ' + _mePill(mine.teamA), 'Coup d\'envoi 21h30 · le score se rentre ici à 22h30', '', '', 'Ce soir en ' + _meTeamWord(mine.teamA), 'score à rentrer ici à 22h30');
 }
 /* « ou à 22h30 ce soir / demain » : la clôture du vote, dite en clair. */
 function _meVoteWhen(s){
@@ -10362,7 +10370,7 @@ function _meSlotHtml(s, me){
   var conf = mates.filter(function(p){ return by[p.name] === 'playing'; }).length;
   /* Confirmé : une ligne */
   if(st === 'playing' && !_meOpen[s.id])
-    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier', 'Tu joues', conf + ' sur 5 confirmés');
+    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier', 'Tu joues en ' + _meTeamWord(mine.teamA), '<span class="mc-wide">' + conf + ' sur 5 confirmés</span><span class="mc-narrow">' + conf + '/5 ✓</span>');
 
   /* Titulaire à confirmer — ou appelé du banc : son rang d'inscription le place au-delà des dix premiers */
   var called = st !== 'playing' && _rosterOrder(slot, s.regs || []).indexOf(me) >= 10;
@@ -10487,11 +10495,6 @@ function _meCardSync(){
   /* La carte porte le match joué (score, vote, « tu as voté ») : l'en-tête du match
      (date, équipes, score) ferait doublon avec son tableau d'affichage. Il revient à la clôture. */
   document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html && html.indexOf('mc slim') === -1));
-  /* Ton équipe soulignée dans l'en-tête (lien perso seulement). */
-  var _myP = s && (s.players || []).find(function(p){ return p.name === me; });
-  var na = document.getElementById('name-a'), nb = document.getElementById('name-b');
-  if(na) na.classList.toggle('me', !!(_myP && _myP.teamA));
-  if(nb) nb.classList.toggle('me', !!(_myP && !_myP.teamA));
   if(html === _meHtml) return;
   _meHtml = html;
   el.innerHTML = html;
