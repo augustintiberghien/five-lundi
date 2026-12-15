@@ -1052,42 +1052,39 @@ Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[
 ### Fiche du match (décembre 2026)
 `_jrFiche(s)` / `_jrFacts(s)` ajoutent en tête de chaque article les deux cinq, le score et 2-3 « chiffres du soir » calculés sur `SESSIONS` jusqu'à ce match inclus (stables dans le temps). Rien à écrire à la main.
 
-## Articles façon journal (depuis septembre 2026)
+## Articles : le « long format » (depuis le 16 décembre 2026)
 
-Tous les articles (page de session **et** onglet Presse) s'affichent comme une page de
-journal : papier crème, encre noire, un seul accent rouge, bandeau « VESTIAIRE · L'hebdo
-du five du lundi », ligne `N°21 · Lundi 21 septembre 2026 · Prix : une Ciney`, signature
-« Par Claude, envoyé spécial à l'Urban », lettrine, carré ■ de fin, score en pied.
+Avant : une page de journal sur papier crème (septembre → décembre 2026), jugée trop
+éblouissante sur le fond sombre. Désormais, page de session **et** onglet Presse :
+
+- **Ouverture `_jrHero(s)`** : un SVG calculé — le terrain vu de côté, le cinq blanc à gauche,
+  la compo du soir (positions `x`/`y` de `s.players`), et **chaque moitié porte son score en
+  chiffres géants, pleins et atténués** (choix de l'utilisateur, préféré aux chiffres
+  détourés). Gagnants cerclés d'or, ✓ doré sous le cinq vainqueur. Pas de photo : celle de
+  l'homme du match est déjà dans la carte du vote (répétition refusée).
+- Puis « Compte rendu » en or, titre Playfair en blanc, chapô, « Par Claude », et le corps
+  **posé sur le fond** (Source Serif 4, crème doux, lettrine et intertitres dorés, citation à
+  grand guillemet doré, ■ de fin). **La fiche du match passe en pied.**
+- **Plus de bilan par couleur** dans la fiche (`_jrFacts`) : les cinq changent chaque semaine,
+  « 14 victoires pour le cinq blanc » ne décrit aucune équipe (remarque de l'utilisateur).
+  Restent écart record, match le plus prolifique / fermé, décidé à un but.
+- Le bandeau « VESTIAIRE · L'hebdo » ne reste que dans la modale des **focus**, qui garde une
+  carte vert nuit (`.fm-in .jr-paper`). `_jrMast` et `_jrScore` ont été supprimées.
 
 **Rien de nouveau à écrire chaque semaine** : tout est déduit d'`ARTICLES` (titre,
-chapô, blocs `p` / `h3` / `footer`) et de `SESSIONS` (numéro, date, score, noms
-d'équipe). Un seul champ **optionnel** : `quote: { text, by, ctx }` — une citation mise
-en exergue avec la photo de `by`, placée avant le 2ᵉ intertitre. À ne mettre que s'il y
-a une vraie bonne phrase ; sans elle l'article est complet.
+chapô, blocs `p` / `h3` / `footer`) et de `SESSIONS`. Un seul champ **optionnel** :
+`quote: { text, by, ctx }` — une citation mise en exergue avec la photo de `by`, placée
+avant le 2ᵉ intertitre. À ne mettre que s'il y a une vraie bonne phrase.
 
 Le corps est construit par `_jrBody` (partagé par `renderArticle` et la Presse — ne pas
 en refaire une copie), la typographie par `_frTypo` : espaces insécables dans les
 guillemets et avant `: ; ? !`, trait d'union insécable dans les scores (`9‑10`). Ne
 **pas** taper d'espaces insécables à la main dans les textes : `_frTypo` s'en charge.
+Le champ `kicker` d'`ARTICLES` n'est pas affiché mais reste lu par la recherche de la
+Presse : le garder.
 
-Polices : Playfair Display (titres) et Source Serif 4 (texte), ajoutées au lien Google
-Fonts existant — ~220 Ko téléchargés **seulement** à l'affichage d'un article, puis en
-cache. Le bandeau est un `<div>`, pas un `<header>` : le style global `header{}` du site
-lui ajoutait 2,4 rem de marge. `.article-section.journal` fixe sa largeur à
-`min(100vw - 2rem, 520px)` (600 px sur ordinateur) : la règle mobile existante
-(`100vw - 1rem`) décalait la zone de 8 px vers la droite, invisible sur fond
-transparent, flagrant sur une feuille de papier.
-
-**Coin corné en bas à droite** (`.jr-paper::after`, CSS pur) : le pli laisse voir le
-fond du site, `#060D09` en dur — à changer avec lui si le fond bouge. Le papier garde
-2,5 rem de marge basse pour que le pli ne recouvre jamais la ligne de score. Le carré
-de fin est un **caractère** ■ précédé d'une espace insécable, pas un `inline-block` :
-un navigateur peut couper juste avant un `inline-block`, et le carré partait seul à la ligne.
-
-Vérifié dans Chromium avec les vraies polices, à 320, 360, 390 et 1280 px : les 22
-articles, page de session et Presse, sans débordement ni guillemet orphelin, recherche
-Presse toujours surlignée. Le champ `kicker` d'`ARTICLES` n'est plus affiché (la
-rubrique est « Compte rendu ») mais reste lu par la recherche de la Presse : le garder.
+Vérifié dans Chromium à 320, 390 et 1280 px : les 33 articles ont leur visuel (10 joueurs
+chacun), page de session, Presse et focus, sans erreur ni débordement.
 
 ### ⚠️ Langage des articles : le vocabulaire du sport, jamais « la Blanche / la Bleue » (octobre 2026)
 

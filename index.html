@@ -1152,14 +1152,14 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .fm-hero .uc-ph{width:48%}
 .fm-hero-t{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;height:100%;padding:1rem 1.2rem;max-width:58%}
 .fm-hero-n{font:900 2.2rem/.95 'Saira Condensed',sans-serif;text-transform:uppercase;text-shadow:0 2px 14px rgba(0,0,0,.6);overflow-wrap:anywhere}
-.fm-stats{margin:.2rem 0 1.1rem;padding:.7rem .75rem;border:1px solid rgba(26,22,18,.35);border-left:4px solid #a3241b;background:rgba(26,22,18,.04)}
+.fm-stats{margin:.2rem 0 1.3rem;padding:.7rem .75rem;border:1px solid rgba(255,228,155,.16);border-left:3px solid #FFE49B;border-radius:10px;background:rgba(0,0,0,.2)}
 .fm-chips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:.6rem}
 .fm-c{width:21px;height:21px;display:inline-flex;align-items:center;justify-content:center;font:800 .62rem 'Saira Condensed',sans-serif;color:#fff;border-radius:3px}
-.fm-c.v{background:#1e8f4e}.fm-c.d{background:#b3261e}.fm-c.x{background:transparent;color:#9a9082;border:1px dashed #b8ae9c}
+.fm-c.v{background:#1e8f4e}.fm-c.d{background:#b3261e}.fm-c.x{background:transparent;color:rgba(255,255,255,.4);border:1px dashed rgba(255,255,255,.25)}
 .fm-tiles{display:flex;gap:1.1rem;flex-wrap:wrap}
-.fm-tiles b{display:block;font:900 1.5rem/1 'Playfair Display',Georgia,serif;color:#1a1612}
-.fm-tiles span{font:600 .6rem 'Saira Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6b6155}
-.fm-note{margin-top:.55rem;font:italic .72rem 'Source Serif 4',Georgia,serif;color:#6b6155}
+.fm-tiles b{display:block;font:900 1.5rem/1 'Playfair Display',Georgia,serif;color:#fff}
+.fm-tiles span{font:600 .6rem 'Saira Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.fm-note{margin-top:.55rem;font:italic .72rem 'Source Serif 4',Georgia,serif;color:rgba(255,255,255,.45)}
 /* Presse : deux sections (comptes rendus / focus), une barre collante commune */
 .pr-sec-h{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;padding:.3rem .2rem;
   font:700 .8rem 'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
@@ -1415,82 +1415,75 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .article-body em{color:rgba(255,228,155,.8);font-style:normal;font-weight:600}
 .article-footer{font-size:.68rem;color:rgba(255,255,255,.25);margin-top:1rem;text-align:right;letter-spacing:.06em;text-transform:uppercase}
 
-/* ── ARTICLE FAÇON JOURNAL ──
-   Papier crème, encre noire, un seul accent rouge. Playfair Display pour les titres,
-   Source Serif 4 pour le texte (police de lecture). Tout est déduit d'ARTICLES :
-   aucun champ nouveau n'est requis, `quote` est optionnel. */
-.article-section.journal{border-top:0;padding:.4rem 0 1.5rem;width:min(calc(100vw - 2rem),520px)}
-.jr-paper{position:relative;box-sizing:border-box;width:100%;padding:1.25rem 1.2rem 1.15rem;color:#1a1612;border-radius:2px;text-align:left;
-  background-color:#f3eee2;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
-    radial-gradient(130% 55% at 50% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 65%),linear-gradient(#f4efe4,#e9e1d0);
-  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 34px rgba(0,0,0,.5)}
-/* Coin corné en bas à droite : le pli laisse voir le fond du site (#060D09). CSS pur. */
-.jr-paper::after{content:'';position:absolute;right:0;bottom:0;width:30px;height:30px;z-index:2;
-  background:linear-gradient(315deg,#060D09 0,#060D09 50%,#d8cdb6 50%,#e9e0cc 72%,#d5c9b1 100%);
-  border-top-left-radius:3px;box-shadow:-2px -3px 5px rgba(0,0,0,.22)}
-.jr-paper{border-bottom-right-radius:0;padding-bottom:2.5rem!important}
+/* ── ARTICLE « LONG FORMAT » (16 décembre 2026) ──
+   Fini le papier crème : le texte est posé sur le fond du site, comme un grand format de
+   presse sportive en mode sombre. En tête, un visuel calculé (_jrHero : la compo du soir sur
+   un terrain, chaque moitié portant son score en géant, chiffres pleins atténués). Playfair
+   Display pour les titres, Source Serif 4 pour le texte, l'or comme seul accent. La fiche du
+   match passe en pied. Tout est déduit d'ARTICLES et de SESSIONS ; `quote` reste optionnel. */
+.article-section.journal{border-top:0;padding:.2rem 0 1.5rem;width:min(calc(100vw - 2rem),480px)}
+.jr-paper{position:relative;box-sizing:border-box;width:100%;padding:0 0 .6rem;color:rgba(243,238,226,.84);text-align:left}
+.jr-hero{margin:0 0 1.3rem;border-radius:14px;overflow:hidden;border:1px solid rgba(255,228,155,.16);background:radial-gradient(120% 90% at 25% 15%,rgba(74,222,128,.1),transparent 60%),linear-gradient(135deg,#10301f,#07140d)}
+.jr-hero svg{display:block;width:100%;height:auto}
+/* Bandeau du journal : ne sert plus qu'au focus (modale), en version sombre. */
 .jr-mast{text-align:center}
-.jr-mast-t{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:1.7rem;letter-spacing:.2em;padding-left:.2em;line-height:1}
-.jr-mast-s{margin-top:.3rem;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:.72rem;color:#5b5247}
-.jr-rule{margin-top:.55rem;border-top:3px solid #1a1612;border-bottom:1px solid #1a1612;height:2px}
-.jr-date{display:flex;justify-content:space-between;gap:.5rem;margin-top:.35rem;padding-bottom:.35rem;border-bottom:1px solid rgba(26,22,18,.35);font-family:'Saira Condensed',sans-serif;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:#4a4238;white-space:nowrap}
-.journal .article-kicker{margin:1.2rem 0 .35rem;font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:.64rem;letter-spacing:.3em;color:#a3241b}
-.journal .article-headline{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:1.55rem;line-height:1.12;letter-spacing:-.01em;color:#1a1612;margin:0 0 .65rem}
-.journal .article-sub{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:.98rem;line-height:1.45;color:#4a4238;margin:0 0 .75rem}
-.jr-byline{font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:#6b6155;margin-bottom:.8rem}
-.jr-byline b{color:#1a1612;font-weight:700}
-.journal .article-divider{width:100%;height:0;border:0;border-top:1px solid rgba(26,22,18,.3);background:none;margin:0 0 1.05rem}
-.journal .article-body{font-family:'Source Serif 4',Georgia,serif;font-size:1rem;line-height:1.62;color:#221d18;hyphens:auto;-webkit-hyphens:auto}
-.journal .article-body p{margin:0 0 .85rem}
-.journal .article-body > p:first-child::first-letter{float:left;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:3.35rem;line-height:.8;padding:.3rem .42rem 0 0;color:#a3241b}
-.journal .article-body strong{color:#1a1612;font-weight:700}
-.journal .article-body em{color:#a3241b;font-style:italic;font-weight:400}
-.journal .article-body h3{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:1.25rem;line-height:1.2;text-transform:none;letter-spacing:0;color:#1a1612;border:0;padding:0;margin:1.45rem 0 .5rem}
-.journal .article-body h3::before{content:'';display:block;width:2.2rem;height:2px;background:#a3241b;margin-bottom:.55rem}
-.jr-end{color:#a3241b;font-size:.72em;margin-left:.08em;vertical-align:.08em}
-.journal .article-footer{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:.92rem;line-height:1.45;color:#4a4238;text-align:left;letter-spacing:0;text-transform:none;margin-top:1rem;padding-top:.75rem;border-top:3px double rgba(26,22,18,.45)}
-.jr-q{position:relative;margin:1.4rem 0 1.3rem;padding:.9rem 0 .9rem 2.1rem;border-top:1px solid rgba(26,22,18,.25);border-bottom:1px solid rgba(26,22,18,.25)}
-.jr-q::before{content:'«';position:absolute;left:0;top:.6rem;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:2.6rem;line-height:1;color:#a3241b}
-.jr-q-t{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.45rem;line-height:1.15;color:#1a1612}
+.jr-mast-t{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:1.7rem;letter-spacing:.2em;padding-left:.2em;line-height:1;color:#FFE49B}
+.jr-mast-s{margin-top:.3rem;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:.72rem;color:rgba(255,255,255,.5)}
+.jr-rule{margin-top:.55rem;border-top:2px solid rgba(255,228,155,.5);border-bottom:1px solid rgba(255,228,155,.3);height:2px}
+.jr-date{display:flex;justify-content:space-between;gap:.5rem;margin-top:.35rem;padding-bottom:.35rem;border-bottom:1px solid rgba(255,228,155,.16);font-family:'Saira Condensed',sans-serif;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5);white-space:nowrap}
+.journal .article-kicker{margin:0 0 .5rem;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:#FFE49B}
+.fm-in .journal .article-kicker,.fm-in .article-kicker{margin-top:1rem}
+.journal .article-headline{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:1.85rem;line-height:1.1;letter-spacing:-.015em;color:#fff;margin:0 0 .8rem;text-wrap:balance}
+.journal .article-sub{font-family:'Source Serif 4',Georgia,serif;font-style:normal;font-size:1.1rem;line-height:1.5;color:rgba(255,255,255,.62);margin:0 0 1rem}
+.jr-byline{font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:1.4rem;padding-bottom:1.1rem;border-bottom:1px solid rgba(255,228,155,.14)}
+.jr-byline b{color:#FFE49B;font-weight:700}
+.journal .article-divider{display:none}
+.journal .article-body{font-family:'Source Serif 4',Georgia,serif;font-size:1.08rem;line-height:1.72;color:rgba(243,238,226,.82);hyphens:auto;-webkit-hyphens:auto}
+.journal .article-body p{margin:0 0 1.15rem}
+.journal .article-body > p:first-child::first-letter{float:left;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:4rem;line-height:.8;padding:.35rem .42rem 0 0;color:#FFE49B}
+.journal .article-body strong{color:#fff;font-weight:700}
+.journal .article-body em{color:#FFE49B;font-style:italic;font-weight:400}
+.journal .article-body h3{font-family:'Saira Condensed',sans-serif;font-style:normal;font-weight:700;font-size:.78rem;line-height:1.2;text-transform:uppercase;letter-spacing:.24em;color:#FFE49B;border:0;padding:0;margin:2rem 0 .7rem}
+.journal .article-body h3::before{content:'';display:block;width:1.6rem;height:1px;background:rgba(255,228,155,.5);margin-bottom:.7rem}
+.jr-end{color:#FFE49B;font-size:.72em;margin-left:.08em;vertical-align:.08em}
+.journal .article-footer{font-family:'Source Serif 4',Georgia,serif;font-style:italic;font-size:.92rem;line-height:1.45;color:rgba(255,255,255,.5);text-align:left;letter-spacing:0;text-transform:none;margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(255,228,155,.14)}
+.jr-q{position:relative;margin:2rem 0;padding:1rem 0}
+.jr-q::before{content:'“';display:block;font-family:'Playfair Display',Georgia,serif;font-size:4.5rem;line-height:.6;color:#FFE49B;margin-bottom:.4rem}
+.jr-q-t{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:1.7rem;line-height:1.2;color:#fff}
 .jr-by{display:flex;align-items:center;gap:.55rem;margin-top:.6rem}
-.jr-av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#cfc7b8}
+.jr-av{width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,228,155,.4)}
 .jr-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.15);display:block}
-.jr-by-t{font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#5b5247;line-height:1.35}
-.jr-by-t b{display:block;color:#1a1612;letter-spacing:.24em}
-.journal .fake-ad-inline{margin:1.35rem 0 1.5rem;padding:.6rem 0 .3rem;border-top:1px solid rgba(26,22,18,.22);border-bottom:1px solid rgba(26,22,18,.22)}
-.journal .fake-ad-inline .fa-fake{color:#8a8175}
+.jr-by-t{font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45);line-height:1.35}
+.jr-by-t b{display:block;color:#FFE49B;letter-spacing:.24em}
+.journal .fake-ad-inline{margin:1.6rem 0 1.7rem;padding:.6rem 0 .3rem;border-top:1px solid rgba(255,228,155,.12);border-bottom:1px solid rgba(255,228,155,.12)}
+.journal .fake-ad-inline .fa-fake{color:rgba(255,255,255,.4)}
 
-/* Fiche du match : chiffres calculés sur SESSIONS, jamais saisis. */
-.jr-fiche{margin:0 0 1.15rem;border:1px solid rgba(26,22,18,.35);border-top:3px solid #1a1612;background:rgba(26,22,18,.035)}
-.jr-fi-h{display:flex;justify-content:space-between;padding:.28rem .6rem;border-bottom:1px solid rgba(26,22,18,.25);font-family:'Saira Condensed',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#a3241b}
-.jr-fi-h span:last-child{color:#6b6155}
-.jr-fi-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.4rem;padding:.55rem .6rem .5rem}
-.jr-fi-t{min-width:0;font-family:'Saira Condensed',sans-serif;font-size:.7rem;line-height:1.35;color:#3a332b}
-.jr-fi-t b{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#1a1612;margin-bottom:.12rem}
+/* Fiche du match, en pied : chiffres calculés sur SESSIONS, jamais saisis. */
+.jr-fiche{margin:1.6rem 0 0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,228,155,.16);background:linear-gradient(135deg,#10301f,#07140d)}
+.jr-fi-h{display:flex;justify-content:space-between;padding:.45rem .8rem;border-bottom:1px solid rgba(255,228,155,.12);font-family:'Saira Condensed',sans-serif;font-size:.56rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#FFE49B}
+.jr-fi-h span:last-child{color:rgba(255,255,255,.4)}
+.jr-fi-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.4rem;padding:.75rem .8rem}
+.jr-fi-t{min-width:0;font-family:'Saira Condensed',sans-serif;font-size:.7rem;line-height:1.35;color:rgba(255,255,255,.7)}
+.jr-fi-t b{display:block;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#fff;margin-bottom:.12rem}
 .jr-fi-t.r{text-align:right}
-.jr-fi-t.win b::after{content:' ✓';color:#a3241b}
-.jr-fi-s{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:1.7rem;line-height:1;color:#1a1612;white-space:nowrap}
-.jr-fi-f{margin:0;padding:.45rem .6rem .5rem 1.5rem;list-style:none;border-top:1px dashed rgba(26,22,18,.3);font-family:'Source Serif 4',Georgia,serif;font-size:.84rem;line-height:1.35;color:#2b251f}
+.jr-fi-t.win b::after{content:' ✓';color:#FFE49B}
+.jr-fi-s{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:2.2rem;line-height:1;color:#fff;white-space:nowrap}
+.jr-fi-f{margin:0;padding:.6rem .8rem .65rem 1.7rem;list-style:none;border-top:1px solid rgba(255,228,155,.1);font-family:'Source Serif 4',Georgia,serif;font-size:.84rem;line-height:1.35;color:rgba(255,255,255,.78)}
 .jr-fi-f li{position:relative;margin:.12rem 0}
-.jr-fi-f li::before{content:'■';position:absolute;left:-.9rem;top:.12em;font-size:.55em;color:#a3241b}
-.jr-fi-f b{font-weight:700;color:#1a1612}
-.jr-score{display:flex;justify-content:space-between;align-items:baseline;margin-top:1rem;padding-top:.5rem;border-top:1px solid rgba(26,22,18,.3);font-family:'Saira Condensed',sans-serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:#5b5247}
-.jr-score b{font-family:'Playfair Display',Georgia,serif;font-size:1.02rem;letter-spacing:.03em;color:#1a1612}
-.pr-body.journal{padding:.6rem .5rem .8rem;border-top:0}
-.pr-body.journal .jr-paper{padding:1rem 1rem .95rem}
-.journal .pr-mk{background:rgba(163,36,27,.16);color:#1a1612}
+.jr-fi-f li::before{content:'■';position:absolute;left:-.9rem;top:.12em;font-size:.55em;color:#FFE49B}
+.jr-fi-f b{font-weight:700;color:#fff}
+.pr-body.journal{padding:.6rem .8rem 1rem;border-top:0}
+.pr-body.journal .jr-paper{padding:0}
+.journal .pr-mk{background:rgba(255,228,155,.22);color:#fff}
+/* Focus (modale) : garde une carte vert nuit, son bandeau et son portrait. */
+.fm-in .jr-paper{padding:1.25rem 1.2rem 1.15rem;border-radius:14px;overflow:hidden;border:1px solid rgba(255,228,155,.16);background:linear-gradient(160deg,#0d2418,#060f0a 70%)}
 @media (min-width:700px){
-  .article-section.journal{width:600px}
-  .jr-paper{padding:1.8rem 2.2rem 1.6rem}
-  .jr-mast-t{font-size:2.3rem}
   .journal .article-headline{font-size:2.1rem}
-  .journal .article-sub{font-size:1.08rem}
-  .journal .article-body{font-size:1.06rem}
-  .jr-mast-s{font-size:.85rem}
-  .jr-date,.jr-byline,.jr-score,.jr-by-t{font-size:.7rem}
-  .journal .article-kicker{font-size:.74rem}
-  .jr-q-t{font-size:1.75rem}
+  .journal .article-body{font-size:1.12rem}
+  .jr-mast-t{font-size:2.3rem}
+  .jr-date,.jr-byline,.jr-by-t{font-size:.7rem}
+  .journal .article-kicker{font-size:.7rem}
+  .jr-q-t{font-size:1.85rem}
 }
 .bench-section{width:min(calc(100vw - 2rem),480px);margin:.6rem auto 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.9rem 1.1rem;font-family:'Saira',sans-serif}
 .bench-title{font-family:'Saira Condensed',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.4);margin-bottom:.7rem}
@@ -8881,19 +8874,42 @@ function _frTypo(t){
     .replace(/ ([:;?!])(?=[\s<]|$)/g, '\u00a0$1')
     .replace(/(\d)-(\d)/g, '$1\u2011$2');
 }
-function _jrMast(s){
+/* Visuel d'ouverture de l'article (16 décembre 2026) : la compo du soir sur un terrain vu
+   de côté, le cinq blanc à gauche, et chaque moitié porte son score en chiffres géants,
+   pleins et atténués. Gagnants cerclés d'or. Calculé sur SESSIONS : rien à dessiner. */
+var _jrHeroN = 0;
+function _jrHero(s){
+  var q = _jrScoreNums(s);
+  if (!q) return '';
+  var wA = s.scoreWinner === 'A', wB = s.scoreWinner === 'B', G = '#FFE49B', id = 'jrh' + (++_jrHeroN);
+  var W = 446, H = 300, L = 14, R = W - 14, T = 46, B = H - 42, M = (L + R) / 2;
+  var X = function(y){ return L + 8 + (y / 100) * (R - L - 16); }, Y = function(x){ return T + 10 + (x / 100) * (B - T - 20); };
+  var f = 'font-family="Saira Condensed" font-weight="700"';
   var n = String(s.id || '').replace(/^s/, '');
-  return '<div class="jr-mast"><div class="jr-mast-t">VESTIAIRE</div>'
-    + '<div class="jr-mast-s">L’hebdo du five du lundi</div><div class="jr-rule"></div>'
-    + '<div class="jr-date"><span>N°' + n + '</span><span>Lundi ' + s.date + '</span><span>Prix : une Ciney</span></div></div>';
+  var d = String(s.date || '').replace(/\s+\d{4}$/, '').toUpperCase();
+  var g = '<defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" rx="8"/></clipPath>'
+    + '<linearGradient id="' + id + 'f" x1="0" x2="1"><stop offset="0" stop-color="#F3F1EA" stop-opacity=".07"/><stop offset="1" stop-color="#F3F1EA" stop-opacity="0"/></linearGradient></defs>'
+    + '<rect x="' + L + '" y="' + T + '" width="' + ((R - L) / 2) + '" height="' + (B - T) + '" fill="url(#' + id + 'f)" clip-path="url(#' + id + ')"/>';
+  var fs = (B - T) * 1.18, base = B - ((B - T) - fs * 0.72) / 2;
+  var num = function(t, cx, col, win){ return '<text x="' + cx + '" y="' + base + '" text-anchor="middle" font-family="Saira Condensed" font-weight="800" font-size="' + fs.toFixed(0) + '" fill="' + col + '" fill-opacity="' + (win ? .16 : .09) + '" letter-spacing="-6">' + t + '</text>'; };
+  g += '<g clip-path="url(#' + id + ')">' + num(q[0], (L + M) / 2, wA ? G : '#F3F1EA', wA) + num(q[1], (M + R) / 2, '#63B0FF', wB) + '</g>';
+  g += '<g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.1"><rect x="' + L + '" y="' + T + '" width="' + (R - L) + '" height="' + (B - T) + '" rx="8"/>'
+    + '<line x1="' + M + '" y1="' + T + '" x2="' + M + '" y2="' + B + '"/><circle cx="' + M + '" cy="' + ((T + B) / 2) + '" r="24"/>'
+    + '<rect x="' + L + '" y="' + ((T + B) / 2 - 36) + '" width="28" height="72"/><rect x="' + (R - 28) + '" y="' + ((T + B) / 2 - 36) + '" width="28" height="72"/></g>';
+  (s.players || []).forEach(function(p){
+    if (typeof p.x !== 'number' || typeof p.y !== 'number') return;
+    var cx = X(p.y).toFixed(1), cy = Y(p.x).toFixed(1), win = p.teamA ? wA : wB;
+    g += '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="' + (p.teamA ? '#F3F1EA' : '#63B0FF') + '"' + (win ? ' stroke="' + G + '" stroke-width="2"' : ' fill-opacity=".85"') + '/>'
+      + '<text x="' + cx + '" y="' + (+cy + 20) + '" text-anchor="middle" ' + f + ' font-size="10.5" letter-spacing="1" fill="' + (win ? '#fff' : 'rgba(255,255,255,.62)') + '" paint-order="stroke" stroke="#0a1f14" stroke-width="3">' + String(p.name).toUpperCase() + '</text>';
+  });
+  var side = function(x, label, win){ return '<text x="' + x + '" y="' + (H - 17) + '" text-anchor="middle" ' + f + ' font-size="11.5" letter-spacing="2" fill="' + (win ? '#fff' : 'rgba(255,255,255,.5)') + '">' + label + (win ? ' <tspan fill="' + G + '">✓</tspan>' : '') + '</text>'; };
+  g += '<text x="' + (L + 2) + '" y="28" ' + f + ' font-size="11" letter-spacing="2" fill="' + G + '">VESTIAIRE · N°' + n + '</text>'
+    + '<text x="' + (R - 2) + '" y="28" text-anchor="end" ' + f + ' font-size="11" letter-spacing="2" fill="rgba(255,255,255,.6)">LUNDI ' + d + '</text>'
+    + side((L + M) / 2, 'CINQ BLANC', wA) + side((M + R) / 2, 'CINQ BLEU', wB);
+  var lab = 'Cinq blanc ' + q[0] + ', cinq bleu ' + q[1];
+  return '<div class="jr-hero"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + lab + '">' + g + '</svg></div>';
 }
 function _jrByline(){ return '<div class="jr-byline">Par <b>Claude</b>, envoyé spécial à l’Urban</div>'; }
-function _jrScore(s){
-  var sc = (s.score || '').replace(/\s*\([AB]\)\s*$/, '');
-  if (!sc) return '';
-  var nA = (s.nameA || 'Blanche').split(' ')[0], nB = (s.nameB || 'Bleue').split(' ')[0];
-  return '<div class="jr-score"><span>Score final</span><span>' + nA + ' <b>' + sc + '</b> ' + nB + '</span></div>';
-}
 /* Corps de l'article, partagé par la page de session et l'onglet Presse. `fmt` reçoit
    chaque texte déjà typographié (la Presse s'en sert pour surligner la recherche). */
 function _jrBody(art, sid, fmt){
@@ -8946,7 +8962,6 @@ function _jrFacts(s){
   var gap = Math.abs(me[0] - me[1]), tot = me[0] + me[1];
   var gaps = upto.map(function(x){ var q = _jrScoreNums(x); return Math.abs(q[0] - q[1]); });
   var tots = upto.map(function(x){ var q = _jrScoreNums(x); return q[0] + q[1]; });
-  var prev = upto.slice(0, -1);
   if (n >= 4) {
     var maxG = Math.max.apply(null, gaps), minG = Math.min.apply(null, gaps), maxT = Math.max.apply(null, tots), minT = Math.min.apply(null, tots);
     var others = function(arr, v){ return arr.slice(0, -1).indexOf(v) === -1; };
@@ -8959,18 +8974,8 @@ function _jrFacts(s){
     if (run >= 2) F.push('<b>' + run + (run === 2 ? 'ᵉ' : 'ᵉ') + ' soir d’affilée</b> décidé à un seul but.');
     else F.push('Décidé à <b>un seul but</b> : ' + me[0] + '‑' + me[1] + '.');
   } else if (gap >= 5 && !F.length) F.push('<b>' + gap + ' buts d’écart</b> : ça ne se joue pas à la pièce.');
-  var wins = upto.filter(function(x){ return x.scoreWinner === 'A'; }).length, wb = upto.filter(function(x){ return x.scoreWinner === 'B'; }).length;
-  var sideTxt = 'En ' + n + ' journées cette saison : <b>' + wins + ' victoires pour le cinq blanc</b>, ' + wb + ' pour le cinq bleu.';
-  if (n >= 3) F.push(sideTxt);
-  var w = s.scoreWinner;
-  if (w && n >= 3) {
-    var r = 0; for (var k = upto.length - 1; k >= 0 && upto[k].scoreWinner === w; k--) r++;
-    if (r >= 3) F.push('<b>' + r + 'ᵉ victoire de suite</b> pour le cinq ' + (w === 'A' ? 'blanc' : 'bleu') + '.');
-    else if (r === 1 && prev.length >= 3) {
-      var r2 = 0; for (var j = prev.length - 1; j >= 0 && prev[j].scoreWinner !== w; j--) r2++;
-      if (r2 >= 3) F.push('Le cinq ' + (w === 'A' ? 'blanc' : 'bleu') + ' <b>met fin à ' + r2 + ' défaites de rang</b>.');
-    }
-  }
+  /* Pas de bilan par couleur (16 décembre 2026) : les cinq changent chaque semaine, une
+     série « du cinq blanc » ne décrit aucune équipe réelle. */
   var avg = tots.reduce(function(a,b){return a+b;},0) / n;
   if (n >= 4 && F.length < 3 && Math.abs(tot - avg) >= 3) F.push('<b>' + tot + ' buts</b> au total, contre ' + (Math.round(avg * 10) / 10).toString().replace('.', ',') + ' en moyenne cette saison.');
   return F.slice(0, 3);
@@ -8998,15 +9003,13 @@ function renderArticle(s) {
   wrap.style.display = 'block';
   wrap.classList.add('journal');
 
-  var html = '<article class="jr-paper">' + _jrMast(s);
+  var html = '<article class="jr-paper">' + _jrHero(s);
   html += '<div class="article-kicker">Compte rendu</div>';
   html += '<div class="article-headline">' + _frTypo(art.headline) + '</div>';
   html += '<div class="article-sub">' + _frTypo(art.sub) + '</div>';
   html += _jrByline();
-  html += '<hr class="article-divider">';
-  html += _jrFiche(s);
   html += _jrBody(art, s.id);
-  html += _jrScore(s) + '</article>';
+  html += _jrFiche(s) + '</article>';
   wrap.innerHTML = html;
   _fillAdSlots(wrap);
 }
@@ -9736,9 +9739,9 @@ function _prRenderList(){
     h += '</div>';
 
     if(open){
-      var body = '<div class="jr-paper">' + _jrByline() + _jrFiche(s)
+      var body = '<div class="jr-paper">' + _jrHero(s) + _jrByline()
         + _jrBody(art, it.id, function(t){ return _prMark(t, re); })
-        + _jrScore(s) + '</div>';
+        + _jrFiche(s) + '</div>';
       h += '<div class="pr-body journal">' + body + '</div>';
     }
     h += '</article>';
