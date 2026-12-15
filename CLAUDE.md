@@ -654,6 +654,21 @@ Lignes de 40 px minimum pour le doigt ; vérifié à 320 et 390 px, sans débord
 le joueur et fait défiler jusqu'à `#duo-sec`. Pas de paramètre de saison à passer : Joueurs et
 Stats partagent déjà `_statsSeason`. Bouton masqué pour un joueur sans match sur le périmètre.
 
+### Haut de page en trois blocs : « 2B » (16 décembre 2026)
+
+Demande de l'utilisateur (« cet enchaînement de couleurs, designs, rectangles me chagrine ») : cinq cadres
+empilés (calendrier, sections, carte perso, en-tête, terrain) ramenés à trois, tous dans la direction vert nuit.
+- **Calendrier + sections dans un seul bloc** (`.cal-block`, fond vert nuit, liseré doré léger) : `buildTabs`
+  ajoute la `.nav-row` dans `cal`, sous un filet, sans cadre propre ; le filet `.nav-sep` y est masqué.
+- **Inscriptions en crème** (l'accent unique du site) : texte crème, fond et liseré crème légers, plein une fois
+  actif. Le vert « go » a été retiré : il faisait une quatrième couleur.
+- **La carte perso d'une ligne devient le pied de l'en-tête du match**, en CSS seulement
+  (`#session-header:not([style*="none"]) + #me-card > .mc.slim`, `:has()` pour l'en-tête) : « ✓ TU JOUES ·
+  4 sur 5 confirmés · Modifier ». La version courte (`.mc-hd`, 7ᵉ et 8ᵉ arguments de `_meSlim`) retire la date
+  et la pastille de couleur, que l'en-tête affiche déjà. Ton équipe y est **soulignée en crème** (`.team-pill.me`,
+  posée par `_meCardSync`). Les cartes à boutons (« Tu joues lundi 28 ? »), le créneau en formation (en-tête
+  masqué), le score et le vote gardent leur carte à part.
+
 ### Barre des sections : Inscriptions mise à part (décembre 2026)
 
 Inscriptions est la seule action du site, les trois autres onglets se lisent. Elle passe donc **en tête**,
@@ -1199,7 +1214,7 @@ verrou est jugé « hors de portée », chercher la version la plus simple qui l
 
 ## Carte du joueur connecté (décembre 2026)
 
-Pour un téléphone relié à un **lien perso** (`_myLinked()`), une carte **sous le menu** (`#me-card`, entre `#tabs` et l'en-tête du match ; elle était au-dessus du calendrier jusqu'au 13 décembre 2026, mais elle suit la date choisie et changeait donc quand on touchait plus bas)
+Pour un téléphone relié à un **lien perso** (`_myLinked()`), une carte **sous l'en-tête du match** (`#me-card`, juste après `#session-header` depuis le 16 décembre 2026 ; avant : entre `#tabs` et l'en-tête, et au-dessus du calendrier jusqu'au 13 décembre)
 montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien. Pas de titre générique
 (« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
 le titre est la question elle-même.
