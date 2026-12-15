@@ -1353,6 +1353,48 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .mvp-comment-author{font-style:normal;font-weight:700;color:rgba(255,228,155,.8);font-size:.65rem;margin-top:.3rem;text-transform:uppercase;letter-spacing:.06em}
 .mvp-closed{font-size:.72rem;color:rgba(255,255,255,.3);font-style:italic;text-align:center;padding:.3rem 0}
 .mvp-voted-ok{font-size:.75rem;color:#4ade80;text-align:center;padding:.4rem 0;font-weight:600}
+/* ── Résultat du vote, direction « À la une » (15 décembre 2026) : carte vert nuit, portrait en duotone
+   vert/or (mêmes règles que .uc-ph), pastille or, prénom en capitales, citations façon presse.
+   .mvp-done est posé sur #mvp-section par _renderMvpInner dès que le vote est clos. ── */
+.mvp-section.mvp-done{background:linear-gradient(135deg,#10301f,#07140d);border-color:rgba(255,228,155,.16);padding:1rem 1rem .75rem;overflow:hidden;box-shadow:0 10px 28px -16px rgba(0,0,0,.6)}
+.mvp-done #mvp-inner{text-align:left!important}
+.mvp-done .mvp-title{display:flex;align-items:center;gap:.7rem;font:800 .78rem 'Saira Condensed',sans-serif;letter-spacing:.24em;margin-bottom:.8rem}
+.mvp-done .mvp-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,228,155,.55),transparent)}
+.mvp-done.has-hero .mvp-title{display:none}
+.mvp-big.mvp-hero{--k:#FFE49B;--kt:#0b1f15;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+  text-align:left;gap:0;min-height:214px;margin:-1rem -1rem .95rem;padding:1rem 1rem 1.05rem;border-radius:0;background:linear-gradient(135deg,#10301f,#07140d);border-bottom:1px solid rgba(255,228,155,.16)}
+.mvp-hero .uc-ph{width:50%}
+.mvp-hero .mh-body{position:relative;z-index:3;max-width:64%;display:flex;flex-direction:column;align-items:flex-start}
+.mvp-hero .mh-kk{margin-top:.55rem;font:700 .64rem 'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.mvp-hero .mvp-winner-name{margin-top:.25rem;font:900 clamp(2.05rem,10.5vw,2.75rem)/.92 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:-.005em;color:#FFE49B;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.mvp-hero .mvp-winner-sub{margin-top:.45rem;font:600 .82rem 'Saira',sans-serif;color:rgba(255,255,255,.8)}
+.mvp-hero .mvp-winner-sub b{font:900 1.25rem 'Saira Condensed',sans-serif;color:#FFE49B;margin-right:.15rem}
+.mvp-hero.mvp-big::before{z-index:2}
+.mvp-hero .mvp-conf{z-index:4}
+.mvp-play .mvp-hero .uc-ph{animation:mvpPh 1.1s .1s cubic-bezier(.2,.8,.3,1) both}
+.mvp-play .mvp-hero .uc-k,.mvp-play .mvp-hero .mh-kk{animation:mvpRise .6s .5s both}
+@keyframes mvpPh{0%{opacity:0;transform:translateX(24px) scale(1.06)}100%{opacity:1;transform:none}}
+.mvp-lbl{display:flex;align-items:center;gap:.6rem;margin:.1rem 0 .55rem;font:700 .64rem 'Saira Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.mvp-lbl::after{content:"";flex:1;height:1px;background:rgba(255,228,155,.14)}
+.mvp-done .mvp-bars{gap:.5rem;margin:0 0 .95rem}
+.mvp-done .mvp-bar-row{gap:.6rem;font:700 .8rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.05rem .1rem}
+.mvp-done .mvp-bar-name{min-width:76px;color:rgba(255,255,255,.72);font-weight:700}
+.mvp-done .mvp-bar-wrap{height:8px;border-radius:0;background:rgba(255,255,255,.07)}
+.mvp-done .mvp-bar-fill{border-radius:0;background:rgba(255,228,155,.4)}
+.mvp-done .mvp-bar-count{min-width:18px;font:900 1rem 'Saira Condensed',sans-serif;color:rgba(255,255,255,.5)}
+.mvp-done .mvp-bar-row.is-win .mvp-bar-fill{background:linear-gradient(90deg,#b98b2e,#FFE49B)}
+.mvp-done .mvp-bar-row.is-win .mvp-bar-name,.mvp-done .mvp-bar-row.is-win .mvp-bar-count{color:#FFE49B}
+.mvp-done .mvp-you{margin:0 0 .95rem;text-align:left;background:rgba(255,228,155,.06);border-color:rgba(255,228,155,.3);border-radius:8px}
+.mvp-done .mvp-comments-list{border-top:0;padding-top:0;margin-top:0;gap:.55rem}
+.mvp-done .mvp-comment-item{position:relative;text-align:left;background:rgba(255,255,255,.035);border-left:3px solid #FFE49B;border-radius:0 8px 8px 0;padding:.6rem .8rem .55rem 2.05rem}
+.mvp-done .mvp-comment-item::before{content:"\201C";position:absolute;left:.5rem;top:.15rem;font:900 2.4rem/1 'Playfair Display',Georgia,serif;color:rgba(255,228,155,.6)}
+.mvp-done .mvp-comment-text{font:500 .86rem/1.4 'Saira',sans-serif;font-style:normal;color:#fff}
+.mvp-done .mvp-comment-author{margin-top:.35rem;font:800 .64rem 'Saira Condensed',sans-serif;letter-spacing:.16em;color:#FFE49B}
+.mvp-done .mvp-you .mvp-comment-item{margin-top:.5rem!important}
+.mvp-done .mvp-winner-block:not(.mvp-hero) .mvp-winner-name,.mvp-done .mvp-tie-card .mvp-winner-name{font:900 1.5rem/.95 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.mvp-done .mvp-winner-block:not(.mvp-hero) .mvp-winner-photo{width:54px;height:54px}
+.mvp-done .mvp-tie-label{color:#FFE49B}
+.mvp-done .mvp-closed{margin-top:.75rem;font:700 .6rem 'Saira Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;font-style:normal;color:rgba(255,255,255,.35)}
 
 /* ── ARTICLE L'ÉQUIPE ── */
 .article-section{width:min(calc(100vw - 2rem),480px);margin:1.4rem auto 0;font-family:'Saira',sans-serif;border-top:1px solid rgba(255,255,255,.1);padding:1.2rem 0 1.5rem}
@@ -7339,6 +7381,7 @@ function renderMvpSection(s) {
   if (!wrap) return;
   if (!mvpIsOpen(s) && !mvpIsClosed(s)) { wrap.style.display = 'none'; return; }
   wrap.style.display = 'block';
+  wrap.classList.remove('mvp-done', 'has-hero');
   wrap.innerHTML = '<div class="mvp-title">🏅 Homme du match</div><div id="mvp-inner" style="text-align:center;color:rgba(255,255,255,.3);font-size:.72rem;padding:.5rem 0">Chargement…</div>';
   sbGetVotes(s.id).then(function(votes) {
     _renderMvpInner(s, votes);
@@ -7398,12 +7441,12 @@ function _renderMvpInner(s, votes) {
         // les noms restent alignés sur la même ligne que ceux des autres ex æquo.
         html += wp ? '<img class="mvp-winner-photo" src="' + wp + '" alt="' + w + '">'
                    : '<span class="mvp-photo-none" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.6"/><path d="M2.5 24c0-5.6 4.2-9.4 9.5-9.4s9.5 3.8 9.5 9.4z"/></svg></span>';
-        html += '<div class="mvp-winner-name">⭐ ' + w + '</div></div>';
+        html += '<div class="mvp-winner-name">' + w + '</div></div>';
       });
       html += '</div></div>';
     } else {
       var winnerPhoto = mvpGetPhoto(winner, s.players);
-      html += '<div class="mvp-winner-block' + (big ? ' mvp-big' : '') + '">';
+      html += '<div class="mvp-winner-block' + (big ? ' mvp-big mvp-hero' : '') + '">';
       if (big && play) {
         var _cf = '';
         var _cols = ['#FFE49B','#ffffff','#4ade80','#3D9BFF','#ef4444'];
@@ -7415,20 +7458,33 @@ function _renderMvpInner(s, votes) {
         html += '<div class="mvp-conf" aria-hidden="true">' + _cf + '</div>';
         html += '<button class="mvp-skip-btn" onclick="document.getElementById(\'mvp-stage-' + s.id + '\').classList.add(\'mvp-skip\')">Passer</button>';
       }
-      if (big) html += '<div class="mvp-crown">👑</div>';
-      if (winnerPhoto) html += '<img class="mvp-winner-photo" src="' + winnerPhoto + '" alt="' + winner + '">';
-      html += '<div><div class="mvp-winner-name">⭐ ' + winner + '</div>';
-      html += '<div class="mvp-winner-sub">' + counts[winner] + ' vote' + (counts[winner]>1?'s':'') + ' sur ' + total + '</div></div>';
+      if (big) {
+        /* Carte « À la une » : portrait duotone à droite (règles .uc-ph), le reste à gauche. */
+        var _wp = s.players.filter(function(p){ return p.name === winner; })[0];
+        var _won = _wp && ((_wp.teamA && s.scoreWinner === 'A') || (!_wp.teamA && s.scoreWinner === 'B'));
+        var _sc = String(s.score || '').replace(/\s*\(.\)/, '').replace(/\s*–\s*/, '-');
+        /* Segments insécables : la ligne ne se coupe qu'entre deux « · » (à 320 px, « 14 / décembre » se séparait). */
+        var _kk = [_wp ? (_wp.teamA ? 'Cinq blanc' : 'Cinq bleu') : '', s.scoreWinner && _wp ? (_won ? 'victoire ' : 'défaite ') + _sc : '', String(s.date || '').replace(/\s*\d{4}$/, '')]
+          .filter(Boolean).map(function(x){ return '<span style="white-space:nowrap">' + x + '</span>'; }).join(' · ');
+        if (winnerPhoto) html += '<div class="uc-ph" aria-hidden="true"><img src="' + winnerPhoto + '" alt="" onload="if(this.naturalWidth&&this.naturalWidth<160)this.classList.add(\'lo\')"></div>';
+        html += '<div class="mh-body"><span class="uc-k">Homme du match</span><div class="mh-kk">' + _kk + '</div>';
+        html += '<div class="mvp-winner-name">' + winner + '</div>';
+        html += '<div class="mvp-winner-sub"><b>' + counts[winner] + '</b> voix sur ' + total + '</div></div>';
+      } else {
+        if (winnerPhoto) html += '<img class="mvp-winner-photo" src="' + winnerPhoto + '" alt="' + winner + '">';
+        html += '<div><div class="mvp-winner-name">' + winner + '</div>';
+        html += '<div class="mvp-winner-sub">' + counts[winner] + ' vote' + (counts[winner]>1?'s':'') + ' sur ' + total + '</div></div>';
+      }
       html += '</div>';
     }
 
     if (big) html += '<div class="mvp-after">';
     // Barres
-    html += '<div class="mvp-bars">';
+    html += '<div class="mvp-lbl">Le décompte · ' + total + ' votant' + (total > 1 ? 's' : '') + '</div><div class="mvp-bars">';
     sorted.forEach(function(name) {
       if (!counts[name] && isClosed) return;
       var pct = total > 0 ? Math.round(counts[name]/total*100) : 0;
-      html += '<div class="mvp-bar-row' + (_isMe(name) ? ' is-you' : '') + '"><div class="mvp-bar-name">' + name + '</div>';
+      html += '<div class="mvp-bar-row' + (_isMe(name) ? ' is-you' : '') + (winners.indexOf(name) !== -1 ? ' is-win' : '') + '"><div class="mvp-bar-name">' + name + '</div>';
       html += '<div class="mvp-bar-wrap"><div class="mvp-bar-fill" style="width:' + pct + '%"></div></div>';
       html += '<div class="mvp-bar-count">' + counts[name] + '</div></div>';
     });
@@ -7445,7 +7501,7 @@ function _renderMvpInner(s, votes) {
       if (_myBal) _yl += (players.indexOf(_meV) !== -1 ? ' · ' : '') + 'ton vote : <b>' + _myBal.motm + '</b>';
       if (winners.indexOf(_meV) === -1) {
         votes.filter(function(v){ return v.motm === _meV && v.comment && v.comment.trim(); }).forEach(function(v){
-          _yl += '<div class="mvp-comment-item" style="margin-top:.35rem"><div class="mvp-comment-text">"' + v.comment.trim() + '"</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
+          _yl += '<div class="mvp-comment-item" style="margin-top:.35rem"><div class="mvp-comment-text">' + v.comment.trim() + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
         });
       }
       html += _yl + '</div>';
@@ -7455,10 +7511,11 @@ function _renderMvpInner(s, votes) {
     winners.forEach(function(w) {
       var wComments = votes.filter(function(v){ return v.motm === w && v.comment && v.comment.trim(); });
       if (wComments.length) {
-        if (winners.length > 1) html += '<div style="font-size:.62rem;color:rgba(255,228,155,.5);margin-top:.5rem;font-family:Saira Condensed,sans-serif;text-transform:uppercase;letter-spacing:.05em">Pour ' + w + '</div>';
+        if (winners.length > 1) html += '<div class="mvp-lbl" style="margin-top:.4rem">Pour ' + w + '</div>';
+        if (winners.length === 1) html += '<div class="mvp-lbl">Ce qu\'ils en disent</div>';
         html += '<div class="mvp-comments-list">';
         wComments.forEach(function(v) {
-          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">"' + v.comment.trim() + '"</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
+          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">' + v.comment.trim() + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
         });
         html += '</div>';
       }
@@ -7551,10 +7608,15 @@ function _renderMvpInner(s, votes) {
     var dl2 = mvpDeadline(s.date, s.id);
     if (dl2) { var d2=dl2-new Date(),h2=Math.floor(d2/3600000),m2=Math.floor((d2%3600000)/60000); html+='<div class="mvp-info" style="text-align:center">Résultats définitifs dans ~'+h2+'h'+String(m2).padStart(2,'0')+'min</div>'; }
   } else if (isClosed && votes.length > 0) {
-    html += '<div class="mvp-closed">Vote clôturé.</div>';
+    html += '<div class="mvp-closed">Vote clôturé · ' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') + '</div>';
   }
 
   inner.innerHTML = html;
+  var _mw = document.getElementById('mvp-section');
+  if (_mw) {
+    _mw.classList.toggle('mvp-done', !!(isClosed && votes.length));
+    _mw.classList.toggle('has-hero', !!inner.querySelector('.mvp-hero'));
+  }
 
   // Afficher les commentaires des votants si vote clôturé
   if (isClosed && votes.length > 0) {

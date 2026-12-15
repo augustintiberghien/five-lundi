@@ -431,6 +431,17 @@ y est — jamais pendant une saisie (`_reloadSafe`). Délai réel : ~1 min aprè
 - Timezone : toujours via `toLocaleString('en-US', {timeZone:'Europe/Paris'})`
 - **Résumé MVP** : le code d'appel direct à l'API Anthropic a été supprimé (juin 2026 — il partait sans clé et ne marchait pas). Le résumé/article est rédigé par Claude **au débrief après chaque match** et poussé manuellement dans le HTML (`ARTICLES`). À la clôture du vote, le site affiche les commentaires bruts des votants.
 
+### Résultat du vote : direction « À la une » (15 décembre 2026)
+
+Une fois le vote clos, `_renderMvpInner` pose `.mvp-done` (et `.has-hero`) sur `#mvp-section` (classes retirées
+par `renderMvpSection` à chaque rendu). Le dernier match à gagnant unique s'affiche en **carte « À la une »** :
+fond vert nuit, portrait en duotone vert/or (mêmes règles `.uc-ph`, `lo` posé au chargement pour les petites
+photos), pastille or « Homme du match », ligne « Cinq blanc · victoire 10-7 · 14 décembre » (segments insécables),
+prénom en capitales, « 5 voix sur 10 ». Puis « Le décompte » (barres plates, gagnant en dégradé or, `.is-win`) et
+« Ce qu'ils en disent » (citations à guillemet typographique, sans les guillemets droits). Égalités et anciens
+matchs : même carte, sans portrait ; ⭐ et 👑 retirés. L'animation de première visite est gardée (portrait qui
+glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux » à côté de la nouvelle DA.
+
 ### Le nom du votant est dans le bouton (septembre 2026)
 
 Le bouton d'envoi affiche **« Voter en tant que Khalid 🏅 »** dès qu'un nom est choisi,
