@@ -922,26 +922,33 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .pr-mine{display:block;margin:.45rem .4rem 0 auto;padding:.22rem .6rem;border-radius:999px;background:transparent;border:1px solid rgba(255,228,155,.35);color:#FFE49B;font-family:'Saira Condensed',sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.06em;cursor:pointer}
 .pr-x{background:transparent;border:none;color:rgba(255,255,255,.35);font-size:.8rem;
   cursor:pointer;padding:.3rem .5rem;line-height:1}
-.pr-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);
-  border-radius:12px;margin-bottom:.5rem;overflow:hidden}
-.pr-card.open{border-color:rgba(255,228,155,.3);background:rgba(255,228,155,.04)}
-.pr-head{padding:.7rem .8rem;cursor:pointer}
-.pr-meta{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.3rem}
-.pr-meta span{font-family:'Saira Condensed',sans-serif;font-size:.6rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.12em;color:#FFE49B}
-.pr-score{margin-left:auto;color:rgba(255,255,255,.45)!important;font-variant-numeric:tabular-nums}
-.pr-title{font-family:'Saira Condensed',sans-serif;font-size:1rem;font-weight:700;color:#fff;
-  line-height:1.2;margin-bottom:.2rem}
-.pr-sub{font-family:'Saira',sans-serif;font-size:.72rem;color:rgba(255,255,255,.45);
-  font-style:italic;line-height:1.45}
+.pr-card{--k:#d7263d;--kt:#fff;position:relative;isolation:isolate;background:linear-gradient(135deg,#10301f,#07140d);
+  border:1px solid rgba(255,228,155,.16);border-radius:10px;margin-bottom:.6rem;overflow:hidden;transition:border-color .25s}
+.pr-card:hover{border-color:rgba(255,228,155,.4)}
+.pr-card.open{border-color:rgba(255,228,155,.45)}
+.pr-head{position:relative;padding:.85rem .9rem .75rem;cursor:pointer}
+.pr-head .uc-ph{width:34%}
+.pr-tx{position:relative;z-index:3}
+.pr-card.has-ph .pr-tx{max-width:70%}
+.pr-card.has-ph .pr-more{position:relative;z-index:3}
+.pr-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem;margin-bottom:.5rem}
+.pr-title{font:800 1.22rem/1.02 'Saira Condensed',sans-serif;text-transform:uppercase;color:#fff;
+  letter-spacing:.005em;text-shadow:0 2px 12px rgba(0,0,0,.5);margin-bottom:.4rem;overflow-wrap:normal}
+.pr-sub{font-family:'Saira',sans-serif;font-size:.8rem;color:rgba(255,255,255,.62);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pr-card.open .pr-sub{display:block}
+.pr-res{margin-top:.55rem}
+.pr-sc{display:inline-block;padding:.18rem .5rem;border-radius:4px;font:700 .68rem 'Saira Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-variant-numeric:tabular-nums}
+.pr-sc.A{background:rgba(255,255,255,.88);color:#0b1f15}
+.pr-sc.B{background:#3b82f6;color:#fff}
 .pr-hit{font-family:'Saira',sans-serif;font-size:.6rem;color:#FFE49B;margin-top:.4rem;
   text-transform:uppercase;letter-spacing:.08em}
-.pr-more{font-family:'Saira Condensed',sans-serif;font-size:.6rem;font-weight:700;
-  text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);margin-top:.5rem}
+.pr-more{font-family:'Saira Condensed',sans-serif;font-size:.66rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.14em;color:#FFE49B;margin-top:.65rem;padding-top:.55rem;border-top:1px solid rgba(255,255,255,.08)}
 .pr-body{padding:0 .8rem 1rem;border-top:1px solid rgba(255,255,255,.06);margin-top:.2rem}
 .pr-mk{background:rgba(255,228,155,.22);color:#fff;border-radius:3px;padding:0 .12em}
-.pr-recap{border-color:rgba(74,222,128,.25);background:rgba(74,222,128,.05);cursor:pointer}
-.pr-recap .pr-meta span{color:#4ade80}
+.pr-recap{--k:#2fbf71;--kt:#06210f;border-color:rgba(74,222,128,.3);cursor:pointer}
 
 /* VUE STATS */
 #view-stats{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem;--st-bar-h:110px}
@@ -1521,6 +1528,11 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 @keyframes presence-pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .presence-locked{font-family:'Saira',sans-serif;font-size:.65rem;color:rgba(255,255,255,.3);font-style:italic;text-align:center;padding:.5rem 0}
 .presence-summary{display:flex;gap:.5rem;align-items:center;margin-bottom:.7rem;flex-wrap:wrap}
+/* Boutons de relance WhatsApp (feuille de match, vote) : gabarit des boutons de la carte .mc */
+.wa-btn{display:block;width:100%;min-height:44px;padding:.5rem .8rem;box-sizing:border-box;background:#25D366;border:none;border-radius:12px;color:#03210f;font-family:'Saira Condensed',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 16px -8px rgba(37,211,102,.75)}
+.ps-meter{flex-basis:100%;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:.1rem}
+.ps-meter i{height:5px;border-radius:3px;background:rgba(255,255,255,.1)}
+.ps-meter i.on{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.35)}
 .psummary-chip{font-family:'Saira Condensed',sans-serif;font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:20px}
 @keyframes presence-pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes confetti-fly{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-90px) rotate(360deg);opacity:0}}
@@ -1573,8 +1585,17 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 
 /* ── INSCRIPTIONS ── */
 #view-inscriptions{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem;margin:0 auto}
-.ins-title{font-family:'Saira Condensed',sans-serif;font-size:2rem;font-weight:700;color:#FFE49B;text-align:center;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem}
-.ins-subtitle{font-family:'Saira',sans-serif;font-size:.65rem;color:rgba(255,255,255,.35);text-align:center;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.4rem}
+.ins-h{margin:.6rem 0 .3rem}
+.ins-subtitle{font-family:'Saira',sans-serif;font-size:.78rem;color:rgba(255,255,255,.45);margin-bottom:.9rem}
+.ins-fm{margin:0 0 1rem}
+.ins-fm .fm-date{font-size:.8rem;color:rgba(255,255,255,.6)}
+.fm-n.full{color:#4ade80}
+.ins-avw{position:relative;display:inline-flex}
+.ins-rk{position:absolute;right:-4px;bottom:-3px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#FFC43C;color:#1d1606;font:800 .62rem/17px 'Saira Condensed',sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #0a150e}
+.ins-tv{position:absolute;left:-5px;top:-4px;font-size:.7rem;font-style:normal}
+.ins-fm .fm-p:not(:disabled):hover .fm-nm{color:#fff}
+.ins-foot{margin:1.2rem .2rem .4rem;font-family:'Saira',sans-serif;font-size:.78rem;line-height:1.5;color:rgba(255,255,255,.45);text-align:center}
+.ins-foot b{color:rgba(255,255,255,.75);font-weight:600}
 .ins-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:1rem 1.1rem;margin-bottom:.9rem;position:relative;overflow:hidden}
 .ins-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
 .ins-card-date{font-family:'Saira Condensed',sans-serif;font-size:.82rem;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.08em}
@@ -1591,9 +1612,12 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .ins-name{flex:1}
 .ins-sep{border:none;border-top:1px solid rgba(255,255,255,.07);margin:.5rem 0}
 .ins-empty{font-family:'Saira',sans-serif;font-size:.68rem;color:rgba(255,255,255,.2);font-style:italic;padding:.2rem 0 .3rem}
-.ins-register{display:flex;gap:.5rem;margin-top:.6rem}
-.ins-select{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:.42rem .7rem;font-family:'Saira',sans-serif;font-size:.8rem;color:#fff;outline:none;appearance:none;-webkit-appearance:none}
-.ins-btn{background:#FFE49B;color:#000;border:none;border-radius:8px;padding:.42rem .9rem;font-family:'Saira Condensed',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.06em;cursor:pointer;flex-shrink:0}
+.ins-register{display:flex;gap:.55rem;margin-top:1.05rem}
+.ins-select{flex:1;min-width:0;min-height:46px;box-sizing:border-box;background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FFE49B' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right .9rem center;border:1px solid rgba(255,228,155,.25);border-radius:12px;padding:0 2.2rem 0 .9rem;font-family:'Saira',sans-serif;font-size:.9rem;color:#fff;outline:none;appearance:none;-webkit-appearance:none}
+.ins-select:focus{border-color:#FFE49B}
+.ins-select option{background:#0a150e;color:#fff}
+.ins-btn{min-height:46px;background:#4ade80;color:#04210f;border:none;border-radius:12px;padding:0 1.1rem;font-family:'Saira Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;flex-shrink:0;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15),0 6px 16px -8px rgba(74,222,128,.8);touch-action:manipulation}
+.ins-btn.bench{background:#FFE49B;color:#1d1606;box-shadow:0 6px 16px -8px rgba(255,228,155,.8)}
 .ins-btn:disabled{opacity:.45;cursor:default}
 .ins-locked-overlay{position:absolute;inset:0;background:rgba(0,0,0,.52);display:flex;align-items:center;justify-content:center;border-radius:14px;backdrop-filter:blur(2px)}
 .ins-locked-label{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.38);letter-spacing:.12em;text-transform:uppercase;text-align:center}
@@ -1744,6 +1768,23 @@ header{padding-top:.7rem}
 .day-row{margin-top:.4rem;padding-top:.45rem}
 .session-header{margin-top:.5rem;margin-bottom:.8rem}
 .session-header{flex-wrap:wrap;row-gap:.35rem}
+/* Tableau d'affichage (15 décembre 2026) : même carte vert nuit que « À la une ». */
+.session-header{width:100%;max-width:560px;box-sizing:border-box;padding:.6rem .9rem .75rem;border-radius:12px;
+  background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.session-header .team-pill{font-size:.9rem;letter-spacing:.06em;transition:opacity .3s}
+.session-header .team-pill.lose{opacity:.45}
+.sb-score{display:inline-flex;align-items:center;gap:.35rem}
+.sb-n{min-width:2.5rem;box-sizing:border-box;padding:.05rem .45rem;text-align:center;border-radius:8px;background:rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.1);font:800 2rem/1.15 'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.sb-n.a{color:rgba(255,255,255,.92)}.sb-n.b{color:#63B0FF}
+.sb-n.lo{opacity:.5}
+.sb-dash{font:700 1.2rem 'Saira Condensed',sans-serif;color:rgba(255,255,255,.35)}
+@media (max-width:379px){
+  .session-header{padding:.55rem .7rem .7rem}
+  .session-header .team-pill{white-space:normal;font-size:.8rem;line-height:1.05;letter-spacing:.04em}
+  .side-b .team-pill{text-align:right}
+  .sb-n{min-width:2.1rem;font-size:1.7rem;padding:.05rem .35rem}
+}
 .sess-date{flex:0 0 100%;text-align:center;font-family:'Saira Condensed',sans-serif;font-size:.72rem;
   font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,230,138,.75)}
 /* Section repliée (créneau complet) : bouton discret en tête de la feuille de match. */
@@ -2380,6 +2421,10 @@ function renderScore(s){
   if(!el) return;
   var cA='rgba(255,255,255,.85)', cB='#63B0FF';
   var vs='font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700';
+  /* Vainqueur mis en avant, perdant atténué (tableau d'affichage, 15 décembre 2026). */
+  var pa=document.getElementById('name-a'), pb=document.getElementById('name-b');
+  if(pa) pa.classList.toggle('lose', s.scoreWinner==='B');
+  if(pb) pb.classList.toggle('lose', s.scoreWinner==='A');
   if(!s.scoreWinner){
     /* Pas encore de score : on affiche l'équilibrage, chaque note à la couleur de
        son équipe, pour qu'on voie d'un coup d'œil qui est qui (décembre 2026). */
@@ -2389,7 +2434,11 @@ function renderScore(s){
     el.innerHTML='<span style="'+vs+'"><span style="color:'+cA+'">V</span><span style="color:'+cB+'">S</span></span>';
   } else {
     var c=s.scoreWinner==='A'?cA:cB;
-    el.innerHTML='<span style="font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.05em;color:'+c+'" id="score-num">'+s.score.replace(/ \([AB]\)$/,'')+'</span>';
+    var g=String(s.score).match(/\d+/g)||[];
+    if(g.length>=2)
+      el.innerHTML='<span class="sb-score" id="score-num"><span class="sb-n a'+(s.scoreWinner==='B'?' lo':'')+'">'+g[0]+'</span><span class="sb-dash">–</span><span class="sb-n b'+(s.scoreWinner==='A'?' lo':'')+'">'+g[1]+'</span></span>';
+    else
+      el.innerHTML='<span style="font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.05em;color:'+c+'" id="score-num">'+s.score.replace(/ \([AB]\)$/,'')+'</span>';
     var num=document.getElementById('score-num');
     if(num){ num.classList.remove('score-animate'); void num.offsetWidth; num.classList.add('score-animate'); }
   }
@@ -5640,6 +5689,12 @@ function refreshPresenceSummary(presences, waiting) {
   if (counts.maybe)   chips += '<span class="psummary-chip" style="background:rgba(234,179,8,.15);color:#eab308">' + counts.maybe + ' ⏳ peut-être</span>';
   if (counts.absent)  chips += '<span class="psummary-chip" style="background:rgba(239,68,68,.15);color:#ef4444">' + counts.absent + (counts.absent > 1 ? ' ❌ absents' : ' ❌ absent') + '</span>';
   if (waiting)        chips += '<span class="psummary-chip" style="background:rgba(255,255,255,.07);color:rgba(255,255,255,.45)">' + waiting + ' en attente</span>';
+  /* Jauge « confirmés sur dix », même dessin que la carte « la compo se monte ». */
+  if (_requiredPlaying === 10) {
+    var _m = '';
+    for (var _k = 0; _k < 10; _k++) _m += '<i' + (_k < counts.playing ? ' class="on"' : '') + '></i>';
+    chips += '<div class="ps-meter" title="' + counts.playing + ' sur 10 ont confirmé">' + _m + '</div>';
+  }
   el.innerHTML = chips;
   if (isComplete) el.dataset.complete = '1';
 }
@@ -6589,7 +6644,7 @@ function renderPresence(s) {
     window._nudgeNames = _unanswered;
     if (_unanswered.length) {
       grid.insertAdjacentHTML('afterbegin',
-        '<button class="pbtn" onclick="nudgeUnanswered()" style="width:100%;margin:0 0 .5rem;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-weight:700;letter-spacing:.05em;cursor:pointer">📲 ' + _nudgeLabel(_unanswered) + '</button>'
+        '<button class="pbtn wa-btn" onclick="nudgeUnanswered()" style="margin:0 0 .5rem">📲 ' + _nudgeLabel(_unanswered) + '</button>'
         + _pushNudgeNote(s.id, _unanswered));
     }
     // Section France-Irak (affichée dès que le slot a un matchEvent)
@@ -7129,7 +7184,7 @@ function _voteNudgeBtn(s, votes) {
   if (!names.length || !mvpIsOpen(s) || mvpIsFullVote(s, votes)) return '';
   _voteNudgeFor[s.id] = names;
   var r = names.filter(function(n){ return (_PUSH.reach.vote_rappel || {})[n]; });
-  return '<button type="button" onclick="nudgeVoters(\'' + s.id + '\')" style="width:100%;margin:.6rem 0 0;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.05em;cursor:pointer;touch-action:manipulation">📲 ' + _voteNudgeLabel(names) + '</button>'
+  return '<button type="button" class="wa-btn" onclick="nudgeVoters(\'' + s.id + '\')" style="margin:.6rem 0 0">📲 ' + _voteNudgeLabel(names) + '</button>'
     + '<div style="font-family:Saira,sans-serif;font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-align:center">' + names.join(' · ')
     + (r.length ? '<br><span style="color:rgba(134,239,172,.85)">🔔 ' + r.join(', ') + (r.length > 1 ? ' ont' : ' a') + ' aussi le rappel automatique par notification</span>' : '') + '</div>';
 }
@@ -9645,13 +9700,18 @@ function _prRenderList(){
     var score = (s.score || '').replace(/\s*\([AB]\)\s*$/, '');
     var vain = s.scoreWinner === 'A' ? '⚪' : s.scoreWinner === 'B' ? '🔵' : '';
 
-    h += '<article class="pr-card' + (open ? ' open' : '') + '">';
-    h += '<div class="pr-head" onclick="_prToggle(\'' + it.id + '\')">';
-    h += '<div class="pr-meta"><span>' + _prEsc(s.date) + '</span>';
-    if(score) h += '<span class="pr-score">' + _prEsc(score) + (vain ? ' ' + vain : '') + '</span>';
-    h += '</div>';
+    /* Direction « À la une » (15 décembre 2026) : pastille de rubrique, N°, titre en
+       capitales, portrait de l'homme du match en duotone (posé par _prFillPh). */
+    var _num = (String(it.id).match(/\d+/) || [''])[0];
+    var _side = s.scoreWinner === 'A' ? 'Cinq blanc' : s.scoreWinner === 'B' ? 'Cinq bleu' : '';
+    var _ph = _prMotmPh(it.id);
+    h += '<article class="pr-card' + (open ? ' open' : '') + (_ph ? ' has-ph' : '') + '" data-prid="' + it.id + '">';
+    h += '<div class="pr-head" onclick="_prToggle(\'' + it.id + '\')">' + _ph;
+    h += '<div class="pr-tx"><div class="pr-meta"><span class="uc-k">Compte rendu</span><span class="uc-kk">' + (_num ? 'N°' + _num + ' · ' : '') + _prEsc(s.date) + '</span></div>';
     h += '<div class="pr-title">' + _prMark(art.headline, re) + '</div>';
     h += '<div class="pr-sub">' + _prMark(art.sub, re) + '</div>';
+    if(score) h += '<div class="pr-res">' + (_side ? '<span class="pr-sc ' + s.scoreWinner + '">' + _side + ' · ' + _prEsc(score) + '</span>' : '<span class="pr-sc">' + _prEsc(score) + '</span>') + '</div>';
+    h += '</div>';
 
     if(re){
       var wore = _prWore(s, q);
@@ -9675,7 +9735,7 @@ function _prRenderList(){
   if(!re && (scope === '25-26' || scope === null) && typeof showRecap === 'function'){
     h += '<article class="pr-card pr-recap" onclick="showRecap()">';
     h += '<div class="pr-head">';
-    h += '<div class="pr-meta"><span>Juillet 2026</span><span class="pr-score">Bilan</span></div>';
+    h += '<div class="pr-meta"><span class="uc-k">Bilan</span><span class="uc-kk">Juillet 2026</span></div>';
     h += '<div class="pr-title">🏁 Récap 25-26 — la saison en entier</div>';
     h += '<div class="pr-sub">Chiffres clés, palmarès, soirées marquantes et best-of des commentaires.</div>';
     h += '<div class="pr-more">Ouvrir le récap ▸</div>';
@@ -9685,6 +9745,41 @@ function _prRenderList(){
   box.innerHTML = h;
   _fillAdSlots(box);
   _prJumpCounts(rows.length, _prRenderFocus(scope, re, q));
+  _prLoadMotm();
+}
+
+/* Homme du match de chaque compte rendu (portrait des cartes). Les votes sont lus une
+   fois par visite ; égalité = plusieurs portraits, comme « À la une ». Un article ne
+   s'écrit qu'après la clôture du vote, donc le décompte est définitif. */
+var _prMotm = null, _prMotmBusy = false;
+function _prMotmPh(sid){
+  var names = _prMotm && _prMotm[sid];
+  if(!names || !names.length) return '';
+  var src = names.map(function(n){ return n === 'Invité' ? null : _getPhotoSrc(n); }).filter(Boolean);
+  if(!src.length) return '';
+  return '<span class="uc-ph" aria-hidden="true">' + src.slice(0, 3).map(function(u){
+    return '<img src="' + _prEsc(u) + '" alt="" loading="lazy" onload="if(this.naturalWidth&&this.naturalWidth<160)this.classList.add(\'lo\')">';
+  }).join('') + '</span>';
+}
+function _prLoadMotm(){
+  if(_prMotm || _prMotmBusy || typeof sbGetAllVotes !== 'function') return;
+  _prMotmBusy = true;
+  sbGetAllVotes().then(function(votes){
+    var by = {};
+    (votes || []).forEach(function(v){ (by[v.session_id] = by[v.session_id] || {})[v.motm] = ((by[v.session_id] || {})[v.motm] || 0) + 1; });
+    _prMotm = {};
+    Object.keys(by).forEach(function(sid){
+      var c = by[sid], top = Math.max.apply(null, Object.keys(c).map(function(k){ return c[k]; }));
+      _prMotm[sid] = Object.keys(c).filter(function(k){ return c[k] === top; }).sort();
+    });
+    /* Pose les portraits sans reconstruire la liste (ni l'article ouvert, ni le défilement). */
+    Array.prototype.forEach.call(document.querySelectorAll('#pr-list .pr-card[data-prid]'), function(card){
+      var ph = _prMotmPh(card.getAttribute('data-prid')), head = card.querySelector('.pr-head');
+      if(!ph || !head || head.querySelector('.uc-ph')) return;
+      head.insertAdjacentHTML('afterbegin', ph);
+      card.classList.add('has-ph');
+    });
+  }).catch(function(){}).then(function(){ _prMotmBusy = false; });
 }
 
 function renderPresseView(){
@@ -9791,15 +9886,18 @@ function renderInscriptions(){
   var myName=localStorage.getItem('presence_name')||'';
   var knownPlayers=Object.keys(PLAYER_NOTES).sort();
 
-  var html='<div class="ins-title">📅 Inscriptions</div>';
-  html+='<div class="ins-subtitle">Saison 26-27 · Lundis soirs · Urban Five</div>';
+  /* Direction « À la une » (15 décembre 2026) : en-tête de rubrique, une carte .fm par
+     créneau (même famille que « la compo se monte »), joueurs en médaillons. */
+  var html='<div class="une-h ins-h">Inscriptions</div>';
+  html+='<div class="ins-subtitle">Lundis 21h30 · Urban Five · touche ton nom pour te désinscrire</div>';
   html+='<div class="ins-indoor"><span class="ins-indoor-ico">🏠</span><div><b>Matchs en intérieur</b><br>Les prochains matchs se jouent en intérieur, pour protéger les corps de chacun.</div></div>';
 
   INSCRIPTION_SLOTS.filter(function(slot){ return slot.open; }).forEach(function(slot){
-    html+='<div class="ins-card" id="ins-card-'+slot.id+'">';
-    html+='<div class="ins-card-header">';
-    html+='<div class="ins-card-date">'+slot.label+(slot.seasonEnd?' <span style="font-size:.55rem;background:rgba(255,228,155,.15);color:#FFE49B;border:1px solid rgba(255,228,155,.35);border-radius:999px;padding:.05rem .4rem;vertical-align:middle;font-family:Saira Condensed,sans-serif;letter-spacing:.05em;white-space:nowrap">🏁 Fin de saison</span>':'')+'</div>';
-    html+='<div class="ins-card-count" id="ins-count-'+slot.id+'">— / 10</div>';
+    html+='<div class="fm ins-fm" id="ins-card-'+slot.id+'">';
+    html+='<div class="fm-top"><div class="fm-tl">';
+    html+='<div class="fm-date">'+slot.label+(slot.seasonEnd?' <span style="font-size:.55rem;background:rgba(255,228,155,.15);color:#FFE49B;border:1px solid rgba(255,228,155,.35);border-radius:999px;padding:.05rem .4rem;vertical-align:middle;font-family:Saira Condensed,sans-serif;letter-spacing:.05em;white-space:nowrap">🏁 Fin de saison</span>':'')+'</div>';
+    html+='<div class="fm-h" id="ins-head-'+slot.id+'">&nbsp;</div></div>';
+    html+='<div class="fm-n" id="ins-count-'+slot.id+'">–<span>/10</span></div>';
     html+='</div>';
     html+='<div id="ins-list-'+slot.id+'"><div class="ins-empty">Chargement…</div></div>';
     if(slot.open) html+='<div id="ins-form-'+slot.id+'"></div>';
@@ -9807,7 +9905,7 @@ function renderInscriptions(){
     // Section match TV si applicable
     if(slot.matchEvent){
       html+='<div class="ins-match-section">';
-      html+='<div class="ins-match-header">📺 '+slot.matchEvent.label+'</div>';
+      html+='<div class="fm-sep tv">📺 '+slot.matchEvent.label+'</div>';
       html+='<div id="ins-match-list-'+slot.matchEvent.id+'"><div class="ins-empty">Chargement…</div></div>';
       html+='<div id="ins-match-form-'+slot.matchEvent.id+'"></div>';
       html+='</div>';
@@ -9816,11 +9914,7 @@ function renderInscriptions(){
   });
 
 
-  html+='<div style="text-align:center;background:linear-gradient(135deg,rgba(255,228,155,.09),rgba(255,140,0,.06));border:1px solid rgba(255,228,155,.22);border-radius:14px;padding:1.1rem 1.1rem;margin-top:1.1rem">'
-    +'<div style="font-size:1.7rem;line-height:1">⚽🔥</div>'
-    +'<div style="font-family:Saira Condensed,sans-serif;font-size:1rem;font-weight:700;color:#FFE49B;text-transform:uppercase;letter-spacing:.1em;margin-top:.45rem">Saison 26-27</div>'
-    +'<div style="font-family:Saira,sans-serif;font-size:.72rem;color:rgba(255,255,255,.55);line-height:1.55;margin-top:.45rem">La saison est lancée. Rendez-vous <strong style="color:rgba(255,255,255,.8)">tous les lundis à 21h30</strong> — inscris-toi tant qu’il reste de la place. ⚽</div>'
-    +'</div>';
+  html+='<div class="ins-foot">⚽ Saison 26-27 · <b>tous les lundis à 21h30</b>. Au-delà de dix, on s\'inscrit sur le banc : premier inscrit, premier appelé.</div>';
   wrap.innerHTML=html;
 
   INSCRIPTION_SLOTS.filter(function(slot){ return slot.open; }).forEach(function(slot){
@@ -9844,33 +9938,41 @@ function _updateSlotUI(slot, regs, myName, matchRegs){
   var formEl=document.getElementById('ins-form-'+slot.id);
   if(!listEl) return;
 
+  var n=Math.min(regs.length,10), miss=10-n;
   if(countEl){
-    countEl.textContent=regs.length+' / 10';
-    countEl.className='ins-card-count'+(regs.length>=10?' full':'');
+    countEl.innerHTML=regs.length+'<span>/10</span>';
+    countEl.classList.toggle('full', regs.length>=10);
   }
-
-  var listHtml='';
-  if(regs.length===0){
-    listHtml='<div class="ins-empty">Aucune inscription pour l&#39;instant — sois le premier !</div>';
-  } else {
-    var starters=regs.slice(0,10), bench=regs.slice(10);
-    if(slot.benchPriority){var _bp3=slot.benchPriority;bench.sort(function(a,b){var ai=_bp3.indexOf(a.player_name),bi=_bp3.indexOf(b.player_name);if(ai!==-1&&bi===-1)return -1;if(ai===-1&&bi!==-1)return 1;if(ai!==-1&&bi!==-1)return ai-bi;return 0;});}
-    starters.forEach(function(r,i){
-      var hasMatch=matchNames.indexOf(r.player_name)!==-1;
-      var flagHtml=hasMatch?'<span style="font-size:.85rem;margin-left:.3rem">🇫🇷🇮🇶</span>':'';
-      var nameHtml=slot.open?'<span class="ins-name ins-name-tap" onclick="insConfirm(\''+slot.id+'\',\''+r.player_name+'\')">'+r.player_name+'</span>':'<span class="ins-name">'+r.player_name+'</span>';
-      listHtml+='<div class="ins-item starter'+(_isMe(r.player_name)?' is-you':'')+'"><span class="ins-rank">'+(i+1)+'</span>'+nameHtml+_youTag(r.player_name)+flagHtml+'</div>';
-    });
-    if(bench.length>0){
-      listHtml+='<hr class="ins-sep"><div style="font-family:Saira Condensed,sans-serif;font-size:.6rem;color:rgba(255,165,0,.6);letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .4rem">🟡 Banc</div>';
-      bench.forEach(function(r,i){
-        var hasMatch=matchNames.indexOf(r.player_name)!==-1;
-        var flagHtml=hasMatch?'<span style="font-size:.85rem;margin-left:.3rem">🇫🇷🇮🇶</span>':'';
-        var nameHtml=slot.open?'<span class="ins-name ins-name-tap" onclick="insConfirm(\''+slot.id+'\',\''+r.player_name+'\')">'+r.player_name+'</span>':'<span class="ins-name">'+r.player_name+'</span>';
-        listHtml+='<div class="ins-item bench'+(_isMe(r.player_name)?' is-you':'')+'"><span class="ins-rank">'+(i+11)+'</span>'+nameHtml+_youTag(r.player_name)+flagHtml+(_isMe(r.player_name)?'<span class="ins-you-pos">banc · '+(i+1)+(i===0?'ᵉʳ':'ᵉ')+' remplaçant</span>':'')+'</div>';
-      });
-    }
+  function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function av(name){
+    var src=name==='Invité'?null:_getPhotoSrc(name);
+    return src?'<img class="fm-av" src="'+esc(src)+'" alt="" loading="lazy">'
+              :'<span class="fm-av">'+(name==='Invité'?'?':esc(name.slice(0,2).toUpperCase()))+'</span>';
   }
+  var starters=regs.slice(0,10), bench=regs.slice(10);
+  if(slot.benchPriority){var _bp3=slot.benchPriority;bench.sort(function(a,b){var ai=_bp3.indexOf(a.player_name),bi=_bp3.indexOf(b.player_name);if(ai!==-1&&bi===-1)return -1;if(ai===-1&&bi!==-1)return 1;if(ai!==-1&&bi!==-1)return ai-bi;return 0;});}
+  function cell(r, rk){
+    var nm=r.player_name, tv=matchNames.indexOf(nm)!==-1;
+    var tap=slot.open?' onclick="insConfirm(\''+esc(slot.id)+'\',\''+esc(nm).replace(/&#39;/g,"\\'")+'\')"':' disabled';
+    return '<button type="button" class="fm-p'+(_isMe(nm)?' you':'')+'"'+tap+' title="'+esc(nm)+'">'
+      +'<span class="ins-avw">'+av(nm)+(rk?'<i class="ins-rk">'+rk+'</i>':'')+(tv?'<i class="ins-tv">📺</i>':'')+'</span>'
+      +'<span class="fm-nm">'+esc(nm)+'</span></button>';
+  }
+  var me=_me();
+  var meBench=-1; bench.forEach(function(r,i){ if(r.player_name===me) meBench=i; });
+  var headEl=document.getElementById('ins-head-'+slot.id);
+  if(headEl) headEl.textContent=regs.length>=10?'Complet'+(bench.length?' · '+bench.length+' au banc':''):(regs.length?'La compo se monte':'Les inscriptions sont ouvertes');
+  var meter='';
+  for(var k=0;k<10;k++) meter+='<i'+(k<n?' class="on"':'')+'></i>';
+  var sub=miss>0
+    ? (regs.length?'Plus que <b>'+miss+' joueur'+(miss>1?'s':'')+'</b> pour lancer la compo.':'Personne pour l\'instant : sois le premier.')
+    : '<b>Compo lancée.</b> <span class="fm-dim">Les suivants passent au banc, dans l\'ordre d\'inscription.</span>';
+  if(meBench>=0) sub='Tu es <b>'+(meBench+1)+(meBench===0?'ᵉʳ':'ᵉ')+' remplaçant</b> : tu entres au '+(meBench===0?'premier':(meBench+1)+'ᵉ')+' désistement.';
+  var cells='';
+  for(var c=0;c<10;c++) cells+=starters[c]?cell(starters[c]):
+    '<button type="button" class="fm-p fm-free"'+(slot.open?' onclick="_insFree(\''+slot.id+'\')"':' disabled')+'><span class="fm-av">+</span><span class="fm-nm">Libre</span></button>';
+  var listHtml='<div class="fm-meter">'+meter+'</div><div class="fm-sub">'+sub+'</div><div class="fm-grid">'+cells+'</div>';
+  if(bench.length) listHtml+='<div class="fm-sep">Banc · ordre d\'entrée</div><div class="fm-grid sm">'+bench.map(function(r,i){return cell(r,i+1);}).join('')+'</div>';
   listEl.innerHTML=listHtml;
 
   if(slot.matchEvent){
@@ -9881,7 +9983,18 @@ function _updateSlotUI(slot, regs, myName, matchRegs){
   var regNames=regs.map(function(r){return r.player_name;});
   var _myN=_myLinked();
   var opts=players.map(function(n){var d=regNames.indexOf(n)!==-1,l=!d&&_lockedOut(n);return '<option value="'+n+'"'+(d||l?' disabled':'')+(!d&&n===_myN?' selected':'')+'>'+(d?'✓ ':'')+n+(l?' 🔒':'')+'</option>';}).join('');
-  formEl.innerHTML=`<div class="ins-register"><select class="ins-select" id="ins-input-${slot.id}"><option value="">— Ton prénom —</option>${opts}</select><button class="ins-btn" onclick="doRegister('${slot.id}')">S'inscrire</button></div>`;
+  var _full=regs.length>=10;
+  formEl.innerHTML=`<div class="ins-register"><select class="ins-select" id="ins-input-${slot.id}" aria-label="Ton prénom"><option value="">Ton prénom…</option>${opts}</select><button class="ins-btn${_full?' bench':''}" onclick="doRegister('${slot.id}')">${_full?'Au banc':'S\'inscrire'}</button></div>`;
+}
+
+/* « + Libre » de l'onglet Inscriptions : un lien perso pas encore inscrit s'inscrit
+   d'un geste (doRegister, mêmes règles) ; sinon on amène au choix du prénom. */
+function _insFree(slotId){
+  var me=_myLinked();
+  var regs=(window._slotRegs||{})[slotId]||[];
+  if(me && !regs.some(function(r){return r.player_name===me;})){ doRegister(slotId, me); return; }
+  var sel=document.getElementById('ins-input-'+slotId);
+  if(sel){ sel.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(function(){ try{ sel.focus(); }catch(e){} },250); }
 }
 
 function _updateMatchUI(matchEvent, matchRegs, fiveOpen, fiveRegs){
