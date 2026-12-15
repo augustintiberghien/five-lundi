@@ -1112,7 +1112,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .uc-kr{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .5rem}.uc-kk{font:700 .64rem 'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 .uc-k{background:var(--k);color:var(--kt);padding:.24rem .55rem;font:800 .66rem/1 'Saira Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .uc-big{text-transform:uppercase;margin-top:.6rem;font:900 2.5rem/.95 'Saira Condensed',sans-serif;color:#FFE49B;letter-spacing:-.005em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
-.uc-t{margin:.55rem 0 .45rem;font:800 1.9rem/.98 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);overflow-wrap:anywhere}
+.uc-t{margin:.55rem 0 .45rem;font:800 1.9rem/.98 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);overflow-wrap:normal}
 .uc-t{font-size:clamp(1.5rem,8vw,1.9rem)}.uc-t.m{font-size:clamp(1.3rem,6.6vw,1.55rem)}.uc-t.l{font-size:clamp(1.05rem,5.4vw,1.3rem);line-height:1.02}
 .uc-d{margin:0 0 .5rem;font:400 .8rem/1.4 Saira,system-ui,sans-serif;color:rgba(255,255,255,.78);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .uc-foot{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:auto .9rem 0;padding:.2rem 0 .3rem;border-top:1px solid rgba(255,228,155,.18)}
@@ -1279,6 +1279,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .dq-back{background:none;border:0;color:rgba(255,255,255,.5);font-family:'Saira',sans-serif;font-size:.7rem;cursor:pointer;min-height:40px;padding:.4rem .35rem 0;text-decoration:underline}
 
 /* ── VOTE HOMME DU MATCH ── */
+.mvp-wait{text-align:center;padding:.2rem 0 .3rem}.mvp-wait-me{font-size:.82rem;line-height:1.4;color:#FFE49B;background:rgba(255,228,155,.07);border:1px solid rgba(255,228,155,.3);border-radius:10px;padding:.55rem .7rem;margin:0 0 .6rem}.mvp-wait-k{font:700 .7rem 'Saira Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45)}.mvp-wait-n{font:600 .95rem 'Saira Condensed',sans-serif;color:rgba(255,255,255,.85);margin-top:.2rem;line-height:1.35}
 .mvp-proxy-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem;font-size:.75rem;color:rgba(255,228,155,.8)}
 .mvp-proxy-h button{background:none;border:0;color:rgba(255,255,255,.55);font:600 .75rem 'Saira',sans-serif;cursor:pointer;padding:.3rem 0}
 .mvp-section{width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
@@ -2147,7 +2148,7 @@ function renderScoreForm(s) {
      pas de second exemplaire ici (le suivi de publication tourne quand même). */
   var owns = _meOwnsMatch(s);
   if (pend) { _renderScoreWaiting(s, pend, aLabel, bLabel); if (owns) wrap.style.display = 'none'; return; }
-  if (owns && _myToken()) { wrap.style.display = 'none'; return; }
+  if ((owns || _meOwnsScore(s)) && _myToken()) { wrap.style.display = 'none'; return; }
   var expired = _scorePendingExpired(s.id);
 
   /* Saisie réservée aux liens perso (la fonction submit-score refuse sans jeton). */
@@ -7483,6 +7484,17 @@ function _renderMvpInner(s, votes) {
     /* Lien perso d'un joueur qui n'a pas joué : rien à choisir dans « Je suis » (les autres
        prénoms protégés seraient refusés). On montre où en est le vote, sans formulaire. */
     html += '<div class="mvp-info" style="text-align:center">Vote réservé aux dix joueurs du match.</div>';
+  } else if (isOpen && !alreadyVotedLocal && !_proxy && !_IS_ADMIN && !_myN
+             && !players.some(function(p){ return !_lockedOut(p) && !votes.some(function(v){ return v.voter === p; }); })) {
+    /* Navigateur sans lien perso, et plus aucun prénom choisissable (tous votés ou protégés) :
+       un formulaire dont on ne peut rien faire n'a pas sa place. On dit qui doit encore voter, et comment. */
+    var _left = players.filter(function(p){ return !votes.some(function(v){ return v.voter === p; }); });
+    var _pn = ''; try { _pn = localStorage.getItem('presence_name') || ''; } catch(e) {}
+    html += '<div class="mvp-wait">';
+    if (_pn && _left.indexOf(_pn) !== -1)
+      html += '<div class="mvp-wait-me">🔒 <b>' + _pn + '</b>, ton prénom est protégé : ouvre ton <b>lien perso</b> sur ce téléphone pour voter (sur iPhone, dans Safari).</div>';
+    html += '<div class="mvp-wait-k">Encore ' + _left.length + ' à voter</div><div class="mvp-wait-n">' + _left.join(' · ') + '</div>'
+         + '<div class="mvp-info" style="margin:.35rem 0 0">Chacun vote avec son lien perso.</div></div>';
   } else if (isOpen && !alreadyVotedLocal) {
     if (_proxy) html += '<div class="mvp-proxy-h"><span>Admin · vote reçu d\'un autre joueur</span><button type="button" onclick="_mvpProxyOff(\'' + s.id + '\')">Fermer ✕</button></div>';
     html += '<div id="mvp-form-' + s.id + '">';
@@ -7500,7 +7512,7 @@ function _renderMvpInner(s, votes) {
     /* Navigateur sans lien perso : les prénoms reliés sont grisés 🔒. Le 14 décembre, Michael,
        non reconnu sur ce navigateur, n'avait plus que « Alex » de choisissable. Le dire. */
     if (!_myN && players.some(function(p){ return _lockedOut(p); }))
-      html += '<div class="mvp-info" style="text-align:center;margin:-.2rem 0 .4rem">🔒 Ton prénom est grisé ? Ouvre ton <b>lien perso</b> sur ce téléphone pour voter.<br>Ne vote jamais sous le prénom d\'un autre.</div>';
+      html += '<div class="mvp-info" style="text-align:center;margin:-.2rem 0 .4rem">🔒 Ton prénom est grisé ? Ouvre ton <b>lien perso</b> sur ce téléphone pour voter (sur iPhone, dans Safari).<br>Ne vote jamais sous le prénom d\'un autre.</div>';
 
     // Cartes joueurs cliquables
     html += '<div style="text-align:center;font-family:Saira Condensed,sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.45);margin:.6rem 0 .4rem">👇 Sélectionne l&#39;homme du match</div>';
@@ -9871,6 +9883,29 @@ function _meSlim(ck, ckCls, title, sub, act, label){
   return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div></div>' + (act ? _meLink(act, label) : '') + '</div>';
 }
 
+/* Soir du match, de 21h30 à 22h30 : le match se joue. Une ligne, pour savoir où regarder ensuite. */
+function _meTonight(s, me){
+  var d = _matchDayFromLabel(s.date || s.shortDate), pn = _parisNow();
+  if(!d || pn.getFullYear() !== d.getFullYear() || pn.getMonth() !== d.getMonth() || pn.getDate() !== d.getDate()) return '';
+  if(pn.getHours() * 60 + pn.getMinutes() >= 22 * 60 + 30) return '';
+  var mine = (s.players || []).find(function(p){ return p.name === me; });
+  if(!mine) return '';
+  return _meSlim('⚽', '', 'Ce soir · cinq ' + _mePill(mine.teamA), 'Coup d\'envoi 21h30 · le score se rentre ici à 22h30', '', '');
+}
+/* « ou à 22h30 ce soir / demain » : la clôture du vote, dite en clair. */
+function _meVoteWhen(s){
+  var dl = mvpDeadline(s.date, s.id);
+  if(!dl) return '';
+  var dk = function(d){ return d.toLocaleDateString('fr-FR', {timeZone: 'Europe/Paris'}); };
+  return ' ou à 22h30 ' + (dk(dl) === dk(new Date()) ? 'ce soir' : 'demain');
+}
+/* Lien perso sur la session d'arrivée : la saisie du score est dans la carte, même pour qui n'a pas joué. */
+function _meOwnsScore(s){
+  if(!_myLinked() || !s || s.fromInscription) return false;
+  var land = (typeof _landingSession === 'function') ? _landingSession() : null;
+  return !!(land && land.id === s.id);
+}
+
 /* La carte du haut porte-t-elle ce match joué (score puis vote) ? Le bas évite alors les doublons. */
 function _meOwnsMatch(s){
   var me = (typeof _myLinked === 'function') ? _myLinked() : '';
@@ -9901,7 +9936,12 @@ function _meSession(){
 /* Créneau ouvert : inscription, attente de la compo, présence, remplacement, banc. */
 function _meSlotHtml(s, me){
   var slot = INSCRIPTION_SLOTS.find(function(x){ return x.id === s.id; });
-  if(!slot || !slot.open || slot.tournament || _slotLocked(slot)) return '';
+  if(slot && slot.open && !slot.tournament && _slotLocked(slot)){
+    /* 21h30 passées, le lock n'a pas encore tourné : le match se joue. */
+    var by0 = (window._presFor === s.id && window._presByName) || s.byStatus || {};
+    return by0[me] === 'absent' ? '' : _meTonight(s, me);
+  }
+  if(!slot || !slot.open || slot.tournament) return '';
   var regs = (s.regs || []).map(function(r){ return r.player_name; });
   var by = (window._presFor === s.id && window._presByName) || s.byStatus || {};
   var avail = regs.filter(function(n){ return by[n] !== 'absent'; }).length;
@@ -9972,12 +10012,14 @@ function _meSlotHtml(s, me){
 
 /* Match joué : score à rentrer, puis vote. */
 function _meMatchHtml(s, me){
-  if(!(s.players || []).some(function(p){ return p.name === me; })) return '';
+  var isP = (s.players || []).some(function(p){ return p.name === me; });
   var d = _matchDayFromLabel(s.date);
-  if(!d || Date.now() < _matchDateParis(s.date).getTime()) return '';
+  if(!d) return '';
+  if(Date.now() < _matchDateParis(s.date).getTime()) return _meTonight(s, me);
   var sid = s.id;
 
   var pend = _scorePending(sid);
+  /* Un lien perso qui n'a pas joué peut aussi rentrer le score (souvent le remplaçant venu voir). */
   if(!s.scoreWinner && !pend && _myToken() && !_meLS('me_skipscore_' + sid)){
     var sc = _meScore[sid] || (_meScore[sid] = {a: '', b: ''});
     var ok = _meScoreOk(sc);
@@ -9990,10 +10032,10 @@ function _meMatchHtml(s, me){
       + '</div>'
       + '<div class="mc-btns"><button type="button" class="mc-btn" data-me="send"' + (!ok || _meBusy ? ' disabled' : '') + '>Envoyer le score</button></div>'
       + (_meErr[sid] ? '<div class="mc-err">' + _meEsc(_meErr[sid]) + '</div>' : '')
-      + _meLink('skipscore', 'Voter d\'abord', 'mc-sec') + '</div>';
+      + _meLink('skipscore', isP ? 'Voter d\'abord' : 'Pas au match ? Masquer', 'mc-sec') + '</div>';
   }
 
-  if(!mvpIsOpen(s)) return '';
+  if(!isP || !mvpIsOpen(s)) return '';
   var votes = _meVotes[sid];
   /* Relu toutes les minutes (la minuterie de _meCardSync) : le compteur suit les autres votants. */
   if(votes === undefined || (votes && Date.now() - (_meVotesT[sid] || 0) > 60000 && !_meVotesBusy[sid])){
@@ -10020,11 +10062,7 @@ function _meMatchHtml(s, me){
       + '<div class="sc">' + a + '<span> – </span>' + b + '</div>'
       + '<div class="tm' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
   if(mine || votedHere){
-    var n = votes.length + (mine ? 0 : 1), dl = mvpDeadline(s.date, s.id), when = '';
-    if(dl){
-      var dk = function(d){ return d.toLocaleDateString('fr-FR', {timeZone: 'Europe/Paris'}); };
-      when = ' ou à 22h30 ' + (dk(dl) === dk(new Date()) ? 'ce soir' : 'demain');
-    }
+    var n = votes.length + (mine ? 0 : 1), when = _meVoteWhen(s);
     var who = mine ? mine.motm : '';
     var cmt = mine && mine.comment && mine.comment.trim();
     return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Tu as voté ✓</div>' + board
@@ -10044,7 +10082,8 @@ function _meMatchHtml(s, me){
   return '<div class="mc">' + _meWho(me, s) + '<div class="mc-h">Ton homme du match ?</div>' + board
     + '<div class="mc-vg">' + whites.map(cell).join('') + '<div class="mc-vg-sep"></div>' + blues.map(cell).join('') + '</div>'
     + '<textarea class="mc-cm" id="mc-cm-' + sid + '" rows="2" placeholder="Pourquoi lui ? (facultatif)" maxlength="500"></textarea>'
-    + (sel ? '<div class="mc-btns">' + _meBtn('vote', 'Voter pour ' + _meEsc(sel), 'gold') + '</div><div class="mc-sec">Ton vote part au nom de ' + _meEsc(me) + '</div>' : '')
+    + (sel ? '<div class="mc-btns">' + _meBtn('vote', 'Voter pour ' + _meEsc(sel), 'gold') + '</div><div class="mc-sec">Ton vote part au nom de ' + _meEsc(me) + '</div>'
+           : '<div class="mc-sec">' + (votes.length ? votes.length + ' vote' + (votes.length > 1 ? 's' : '') + ' sur 10 · ' : '') + 'Résultats à 10 votes' + _meVoteWhen(s) + '</div>')
     + _meProxyLink(sid) + '</div>';
 }
 
@@ -10068,7 +10107,7 @@ function _meCardSync(){
      dans le champ après un repeint voulu (choix d'un autre joueur). */
   /* La carte porte le match joué (score, vote, « tu as voté ») : l'en-tête du match
      (date, équipes, score) ferait doublon avec son tableau d'affichage. Il revient à la clôture. */
-  document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html));
+  document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html && html.indexOf('mc slim') === -1));
   if(html === _meHtml) return;
   _meHtml = html;
   el.innerHTML = html;
@@ -11978,6 +12017,23 @@ function updateCountdown() {
     if(rail.length){ var r=h('une-rail'); rail.forEach(function(sp){ r.appendChild(el(sp,'sm')); }); uneBox.appendChild(r); }
   }
   mountUne();
+  /* Titres des cartes : jamais coupés au milieu d'un mot (« INSÉPARABL-ES » à 390 px).
+     On réduit la police jusqu'à ce que le mot le plus long tienne dans la largeur. */
+  function fitUne(){
+    if(!uneBox) return;
+    uneBox.querySelectorAll('.uc-t,.uc-big').forEach(function(t){
+      t.style.fontSize=''; if(!t.clientWidth) return;
+      var fs=parseFloat(getComputedStyle(t).fontSize), n=0;
+      while(t.scrollWidth>t.clientWidth+1&&n++<14){ fs*=.93; t.style.fontSize=fs.toFixed(1)+'px'; }
+    });
+  }
+  if(uneBox){
+    var _fitQ=0, _fitGo=function(){ if(_fitQ) return; _fitQ=requestAnimationFrame(function(){ _fitQ=0; fitUne(); }); };
+    try{ new MutationObserver(_fitGo).observe(uneBox,{childList:true,subtree:true}); }catch(e){}
+    addEventListener('resize',_fitGo);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(_fitGo);
+    _fitGo();
+  }
   var _list=function(){ return SPOTS.concat([PRESS]); };
 
   if(!box) return;
