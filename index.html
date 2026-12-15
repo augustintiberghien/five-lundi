@@ -959,7 +959,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .pr-recap{--k:#2fbf71;--kt:#06210f;border-color:rgba(74,222,128,.3);cursor:pointer}
 
 /* VUE STATS */
-#view-stats{display:none;width:min(calc(100vw - 2rem),480px);padding:.5rem;--st-bar-h:110px}
+#view-stats{display:none;box-sizing:border-box;width:min(calc(100vw - 2rem),480px);padding:.5rem;--st-bar-h:110px}
 #view-presse{--st-bar-h:110px}
 /* Barre collante : période (pour toute la page) + raccourcis vers les 3 sections */
 .st-bar{position:sticky;top:0;z-index:20;margin:0 -.5rem .9rem;padding:.6rem .7rem .55rem;
@@ -1573,7 +1573,6 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
   .badge-label {
     font-size: .42rem;
   }
-  #view-stats,
   .article-section {
     width: calc(100vw - 1rem);
   }
