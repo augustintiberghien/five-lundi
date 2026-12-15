@@ -442,6 +442,16 @@ prénom en capitales, « 5 voix sur 10 ». Puis « Le décompte » (barres plate
 matchs : même carte, sans portrait ; ⭐ et 👑 retirés. L'animation de première visite est gardée (portrait qui
 glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux » à côté de la nouvelle DA.
 
+### Relancer les votants (15 décembre 2026)
+
+Bouton WhatsApp vert « 📲 Relancer les 4 qui n'ont pas voté » (« Relancer Samba » / « Relancer Flo et Samba »)
+tant que le vote est ouvert et qu'il manque des votants (`_voteNudgeBtn`, `nudgeVoters`). Message pré-rempli :
+« 🏅 Homme du match de lundi 14 décembre : il manque 4 votes (Flo, Samba…). Votez sur le site 👇 <lien #s33>
+Résultat dès 10 votes, sinon mardi à 22h30. » Où : dans la carte du joueur connecté une fois son vote fait,
+et en tête de la section du vote pour les autres visiteurs. Sous le bouton, les prénoms concernés et, s'il y en a,
+« 🔔 X a aussi le rappel automatique par notification » (`_PUSH.reach.vote_rappel`, le `vote_rappel` de midi).
+Même principe que la relance de la feuille de match : aucun envoi automatique, la personne choisit le groupe.
+
 ### Le nom du votant est dans le bouton (septembre 2026)
 
 Le bouton d'envoi affiche **« Voter en tant que Khalid 🏅 »** dès qu'un nom est choisi,
