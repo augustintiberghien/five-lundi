@@ -4238,8 +4238,7 @@ function renderJoueurs(){
   /* Même barre collante que Stats et Presse (sans raccourcis : une seule liste). */
   var _jsn = (typeof _allSeasons === 'function') ? _allSeasons() : [];
   /* Titre et décompte dans la barre (16 décembre 2026) : ils flottaient seuls au-dessus et en dessous. */
-  h += '<div class="st-bar" id="jr-bar"><div class="st-bar-h"><span>\u{1F464} Les joueurs</span><span>'
-     + noms.length + ' joueurs · ' + (scope ? 'saison ' + scope : 'depuis toujours') + '</span></div>'
+  h += '<div class="st-bar" id="jr-bar">' + _barHead('\u{1F464} Les joueurs', noms.length+' joueurs', scope)
      + '<div class="st-seg" role="group" aria-label="Période">';
   _jsn.forEach(function(sn){
     h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_jrSetSeason(\''+sn+'\')">'+sn+'</button>';
@@ -4427,9 +4426,14 @@ var _ST_SECS = [['st-rank','📊 Classement'],['duo-sec','🤝 Duos'],['motm-hof
 var _PR_SECS = [['pr-matches','📰 Matchs'],['pr-focus-sec','🔎 Focus'],['pr-arch-sec','🗄 Archives']];
 var _stKeep = null;   /* section à garder à l'écran pendant un re-rendu (changement de période / méthode) */
 function _stScopeTag(scope){ return '<span class="st-scope">'+(scope ? 'Saison '+scope : 'Depuis toujours')+'</span>'; }
+/* Ligne de titre commune aux trois barres (Stats, Joueurs, Presse) : même place, même forme. */
+function _barHead(title, count, scope){
+  return '<div class="st-bar-h"><span>'+title+'</span><span>'+count+' · '+(scope ? 'saison '+scope : 'depuis toujours')+'</span></div>';
+}
 function _stBarHtml(scope){
+  var _nj = SESSIONS.filter(function(x){ return x.scoreWinner && (!scope || _seasonOfDate(x.date)===scope); }).length;
   var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
-  var h = '<div class="st-bar" id="st-bar">';
+  var h = '<div class="st-bar" id="st-bar">' + _barHead('\u{1F4CA} Les stats', _nj+' journée'+(_nj>1?'s':''), scope);
   h += '<div class="st-seg" role="group" aria-label="Période des statistiques">';
   seasons.forEach(function(sn){
     h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_stSetSeason(\''+sn+'\')">'+sn+'</button>';
@@ -9812,7 +9816,10 @@ function renderPresseView(){
   /* Barre collante, comme Stats : la période (son propre _presseSeason — lire les articles
      d'une saison ne change pas le classement) et un raccourci par section, avec le nombre. */
   var seasons = (typeof _allSeasons === 'function') ? _allSeasons() : [];
-  h += '<div class="st-bar" id="pr-bar"><div class="st-seg" role="group" aria-label="Période des articles">';
+  var _na = Object.keys(ARTICLES).filter(function(id){ var x = SESSIONS.find(function(y){ return y.id===id; });
+    return x && (!scope || _seasonOfDate(x.date)===scope); }).length;
+  h += '<div class="st-bar" id="pr-bar">' + _barHead('\u{1F4F0} La presse', _na+' article'+(_na>1?'s':''), scope)
+     + '<div class="st-seg" role="group" aria-label="Période des articles">';
   seasons.forEach(function(sn){
     h += '<button class="'+(scope===sn?'on':'')+'" aria-pressed="'+(scope===sn)+'" onclick="_prSetSeason(\''+sn+'\')">'+sn+'</button>';
   });
