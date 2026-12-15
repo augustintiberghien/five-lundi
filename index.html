@@ -1769,21 +1769,20 @@ header{padding-top:.7rem}
 .session-header{margin-top:.5rem;margin-bottom:.8rem}
 .session-header{flex-wrap:wrap;row-gap:.35rem}
 /* Tableau d'affichage (15 décembre 2026) : même carte vert nuit que « À la une ». */
-.session-header{width:100%;max-width:560px;box-sizing:border-box;padding:.6rem .9rem .75rem;border-radius:12px;
+.session-header{width:min(calc(100vw - 2rem),480px);box-sizing:border-box;padding:.6rem .9rem .75rem;border-radius:12px;
   background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
 .session-header .team-pill{font-size:.9rem;letter-spacing:.06em;transition:opacity .3s}
 .session-header .team-pill.lose{opacity:.45}
 .sb-score{display:inline-flex;align-items:center;gap:.35rem}
-.sb-n{min-width:2.5rem;box-sizing:border-box;padding:.05rem .45rem;text-align:center;border-radius:8px;background:rgba(0,0,0,.35);
-  border:1px solid rgba(255,255,255,.1);font:800 2rem/1.15 'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.sb-n{min-width:1.6rem;text-align:center;font:800 2.2rem/1.1 'Saira Condensed',sans-serif;font-variant-numeric:tabular-nums}
 .sb-n.a{color:rgba(255,255,255,.92)}.sb-n.b{color:#63B0FF}
-.sb-n.lo{opacity:.5}
+.sb-n.lo{opacity:.4}
 .sb-dash{font:700 1.2rem 'Saira Condensed',sans-serif;color:rgba(255,255,255,.35)}
 @media (max-width:379px){
   .session-header{padding:.55rem .7rem .7rem}
   .session-header .team-pill{white-space:normal;font-size:.8rem;line-height:1.05;letter-spacing:.04em}
   .side-b .team-pill{text-align:right}
-  .sb-n{min-width:2.1rem;font-size:1.7rem;padding:.05rem .35rem}
+  .sb-n{font-size:1.9rem}
 }
 .sess-date{flex:0 0 100%;text-align:center;font-family:'Saira Condensed',sans-serif;font-size:.72rem;
   font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(253,230,138,.75)}

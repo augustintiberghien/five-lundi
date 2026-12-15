@@ -458,7 +458,7 @@ Revue design demandée par l'utilisateur (« ce qui fait outdated depuis les lie
   en capitales, chapô sur 3 lignes, pastille du score à la couleur du vainqueur, portrait duotone de l'homme
   du match (`_prLoadMotm` lit les votes une fois et pose les portraits sans reconstruire la liste ; égalité =
   plusieurs portraits).
-- **En-tête du match** : tableau d'affichage (carte vert nuit, score en deux cases, perdant atténué). Toujours
+- **En-tête du match** : tableau d'affichage (carte vert nuit, même largeur que le terrain et la carte du vote — 480 px —, chiffres sans cases, perdant atténué ; les cases sombres ont été refusées). Toujours
   sans pastille de couleur (refusée). Sous 380 px, les noms d'équipe passent sur deux lignes.
 - Stats / Joueurs : laissés tels quels (choix de l'utilisateur).
 
