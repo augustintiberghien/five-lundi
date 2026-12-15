@@ -2201,6 +2201,49 @@ async function _scorePublished(id) {
     return !!m;
   } catch(e) { return false; }
 }
+/* Ne pas recharger sous les doigts de quelqu'un qui rédige son vote ou tape un score :
+   on réessaie au tour suivant. */
+function _reloadSafe() {
+  var ae = document.activeElement;
+  if (ae && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName)) return false;
+  if ([].some.call(document.querySelectorAll('.mc-cm,.mvp-comment-row textarea'), function(x){ return x.value.trim(); })) return false;
+  return true;
+}
+
+/* Score saisi par quelqu'un d'autre (15 décembre 2026). Seul le téléphone qui envoyait
+   le score guettait sa publication : les autres gardaient le formulaire vide jusqu'à un
+   rechargement — et l'appli de l'écran d'accueil ne se recharge pas quand on la rouvre.
+   Tant qu'un match commencé depuis moins de 2 jours attend son score, chaque page ouverte
+   relit index.html sur le serveur toutes les 30 s et au retour au premier plan, et se
+   recharge dès que le score y est (≈ 1 min après l'envoi : workflow + déploiement Pages). */
+var _scoreWatchBusy = false, _scoreWatchSeen = {};
+async function _scoreWatch() {
+  if (document.hidden || _scoreWatchBusy || typeof SESSIONS === 'undefined') return;
+  var now = Date.now();
+  var due = SESSIONS.filter(function(s){
+    if (s.scoreWinner || !s.players || !s.players.length) return false;
+    var d; try { d = _matchDateParis(s.date); } catch(e) { return false; }
+    return d && now >= d.getTime() && now - d.getTime() < 2 * 864e5;
+  });
+  if (!due.length) return;
+  _scoreWatchBusy = true;
+  try {
+    for (var i = 0; i < due.length; i++) {
+      var id = due[i].id;
+      if (_scoreWatchSeen[id] || await _scorePublished(id)) {
+        _scoreWatchSeen[id] = true;
+        if (!_reloadSafe()) return;
+        try { localStorage.removeItem('score_pending_' + id); } catch(e) {}
+        location.reload();
+        return;
+      }
+    }
+  } finally { _scoreWatchBusy = false; }
+}
+setInterval(_scoreWatch, 30000);
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) _scoreWatch(); });
+window.addEventListener('pageshow', function(e){ if (e.persisted) _scoreWatch(); });
+
 function _renderScoreWaiting(s, pend, aLabel, bLabel) {
   var wrap = document.getElementById('score-form-wrap');
   wrap.style.display = 'block';
@@ -2212,10 +2255,7 @@ function _renderScoreWaiting(s, pend, aLabel, bLabel) {
   _scorePollTimer = setInterval(async function() {
     if (!_scorePending(s.id)) { clearInterval(_scorePollTimer); _scorePollTimer = null; renderScoreForm(s); return; }
     if (await _scorePublished(s.id)) {
-      /* Ne pas recharger sous les doigts de quelqu'un qui rédige son vote : on réessaie au tour suivant. */
-      var ae = document.activeElement;
-      if (ae && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName)) return;
-      if ([].some.call(document.querySelectorAll('.mc-cm,.mvp-comment-row textarea'), function(x){ return x.value.trim(); })) return;
+      if (!_reloadSafe()) return;
       clearInterval(_scorePollTimer); _scorePollTimer = null;
       try { localStorage.removeItem('score_pending_' + s.id); } catch(e) {}
       location.reload();
