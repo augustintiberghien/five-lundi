@@ -1165,7 +1165,7 @@ le titre est la question elle-même.
   inscrit sans compo (< 10) · titulaire à confirmer (pastille de couleur, coéquipiers, « 3 sur 5 ont
   confirmé », « la compo peut encore bouger jusqu'à 21h30 ») · **appelé du banc** (même carte en doré :
   dans la compo alors que son rang d'inscription dépasse 10) · confirmé et banc en **une ligne** · absent
-  (« Je peux finalement ») · rien de 21h30 à 22h30 · **score** (compteurs −/+, lien perso requis, « Voter
+  (« Je peux finalement ») · rien de 21h30 à 22h30 · **score** (deux cases où l'on tape les buts au clavier numérique, `_meScoreInput` — les compteurs −/+ ont été retirés le 15 décembre 2026 : « cliquer 10 fois sur + » ; valeurs hors du HTML comparé, comme le commentaire, pour ne pas replier le clavier ; lien perso requis, « Voter
   d'abord » → `me_skipscore_<id>`) · **vote** (tableau d'affichage du score, anneau de la couleur de
   l'équipe, commentaire, pas de vote pour soi) · **a voté** (reste jusqu'à la clôture, cf. plus bas).
 - **Aucune règle recopiée** : titulaires = compo publiée, banc = `_rosterOrder`, heures = `_slotLocked`,
