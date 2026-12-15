@@ -98,9 +98,9 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   margin:1rem 0 .9rem}
 
 /* Panneau calendrier */
-.cal-block{border:1px solid rgba(255,255,255,.09);border-radius:.9rem;
-  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
-  padding:.5rem .55rem .55rem}
+.cal-block{border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
+  background:linear-gradient(135deg,#0d2418,#07120c);
+  padding:.5rem .55rem .3rem}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
   padding:0 .25rem .5rem}
 .cal-title{font-family:'Saira Condensed',sans-serif;font-size:.58rem;font-weight:700;
@@ -765,9 +765,13 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
    tête, en vert « go », séparée des onglets de lecture par un filet. Volontairement
    sans décompte : le bouton mène à tous les créneaux, pas à un lundi en particulier. */
 .nav-row .tab-ins{display:inline-flex;align-items:center;gap:.3rem;
-  color:rgba(134,239,172,.85);background:transparent;border-color:rgba(74,222,128,.22)}
-.nav-row .tab-ins:hover{background:rgba(74,222,128,.08);color:#86efac}
-.nav-row .tab-ins.active{background:#4ade80;color:#04140a;border-color:#4ade80}
+  color:rgba(255,228,155,.92);background:rgba(255,228,155,.07);border-color:rgba(255,228,155,.3)}
+.nav-row .tab-ins:hover{background:rgba(255,228,155,.13);color:#FFE49B}
+.nav-row .tab-ins.active{background:#FFE49B;color:#000;border-color:#FFE49B}
+/* Dans le calendrier (16 décembre 2026) : une rangée sous un filet, sans cadre propre. */
+.cal-block .nav-row{border:0;border-top:1px solid rgba(255,255,255,.07);border-radius:0;background:none;
+  margin:.5rem -.55rem 0;padding:.3rem 0 0;flex-wrap:nowrap;gap:.1rem}
+.cal-block .nav-sep{display:none}
 .nav-sep{width:1px;align-self:stretch;margin:.18rem .06rem;background:rgba(255,255,255,.14)}
 
 /* Ecusson du club sur la carte de compo */
@@ -1888,6 +1892,20 @@ header{padding-top:.7rem}
 .ins-you-pos{margin-left:auto;font-family:'Saira Condensed',sans-serif;font-size:.62rem;letter-spacing:.06em;color:rgba(255,228,155,.75);white-space:nowrap}
 #me-card{width:100%;max-width:480px}
 #me-card:empty{display:none}
+/* Carte d'une ligne + en-tête du match affiché : elle en devient le pied (16 décembre 2026). */
+.session-header .team-pill.me{text-decoration:underline;text-decoration-color:#FFE49B;text-decoration-thickness:2px;text-underline-offset:6px}
+.mc-hd{display:none}
+#session-header:not([style*="none"]):has(+ #me-card > .mc.slim){margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0;
+  background:radial-gradient(120% 90% at 0% 100%,rgba(74,222,128,.13),rgba(74,222,128,0) 55%),linear-gradient(135deg,#10301f,#07140d)}
+#session-header:not([style*="none"]) + #me-card > .mc.slim{margin-top:0;border-radius:0 0 12px 12px;padding:.5rem .9rem .55rem;gap:.55rem;
+  background:linear-gradient(135deg,#0c2417,#06110b);border:1px solid rgba(255,228,155,.16);border-top-color:rgba(255,228,155,.12);
+  box-shadow:0 10px 30px -18px rgba(74,222,128,.55)}
+#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-t,
+#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-s{display:none}
+#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd{display:block;font-size:.85rem;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd b{color:#fff;font-family:'Saira Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-ck{width:24px;height:24px;font-size:.8rem}
+@media (max-width:360px){#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd{font-size:.78rem}#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd b{font-size:.9rem}}
 .mc{width:100%;max-width:480px;margin:.1rem auto .7rem;box-sizing:border-box;border-radius:16px;padding:.9rem 1rem 1rem;background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5);font-family:'Saira',sans-serif;color:#fff;text-align:left;position:relative;animation:mcIn .35s ease-out}
 @keyframes mcIn{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.mc,.mc-dot{animation:none}}
@@ -1986,15 +2004,16 @@ button,.mc,[data-me]{touch-action:manipulation}
 
 <div class="tabs" id="tabs"></div>
 
-<!-- Carte du joueur connecté : sous le menu (13 décembre 2026), elle suit la date choisie juste au-dessus. -->
-<div id="me-card" aria-live="polite"></div>
-
 <div class="session-header" id="session-header">
   <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
   <div class="vs-block" id="score-block"></div>
   <div class="team-side side-b"><span class="team-pill pill-b" id="name-b">—</span></div>
 </div>
+
+<!-- Carte du joueur connecté, juste sous l'en-tête du match (16 décembre 2026). Sur une ligne
+     (« Tu joues · 4 sur 5 confirmés »), elle se soude à l'en-tête et en devient le pied. -->
+<div id="me-card" aria-live="polite"></div>
 
 <div id="score-form-wrap" style="display:none"></div>
 
@@ -10236,8 +10255,11 @@ function _meScoreBtn(root, sc){
 function _meLink(act, label, cls){
   return '<button type="button" class="' + (cls || 'mc-x') + '" data-me="' + act + '"' + (_meBusy ? ' disabled' : '') + '>' + label + '</button>';
 }
-function _meSlim(ck, ckCls, title, sub, act, label){
-  return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div></div>' + (act ? _meLink(act, label) : '') + '</div>';
+/* hdT / hdS : la même chose en une ligne, sans la date ni la couleur, pour le pied de
+   l'en-tête du match (qui les affiche déjà). Sans eux, titre et sous-titre servent. */
+function _meSlim(ck, ckCls, title, sub, act, label, hdT, hdS){
+  var hd = '<div class="mc-hd"><b>' + (hdT || title) + '</b>' + (hdS || sub ? ' · ' + (hdS || sub) : '') + '</div>';
+  return '<div class="mc slim"><span class="mc-ck' + (ckCls ? ' ' + ckCls : '') + '">' + ck + '</span><div><div class="mc-t">' + title + '</div><div class="mc-s">' + sub + '</div>' + hd + '</div>' + (act ? _meLink(act, label) : '') + '</div>';
 }
 
 /* Soir du match, de 21h30 à 22h30 : le match se joue. Une ligne, pour savoir où regarder ensuite. */
@@ -10247,7 +10269,7 @@ function _meTonight(s, me){
   if(pn.getHours() * 60 + pn.getMinutes() >= 22 * 60 + 30) return '';
   var mine = (s.players || []).find(function(p){ return p.name === me; });
   if(!mine) return '';
-  return _meSlim('⚽', '', 'Ce soir · cinq ' + _mePill(mine.teamA), 'Coup d\'envoi 21h30 · le score se rentre ici à 22h30', '', '');
+  return _meSlim('⚽', '', 'Ce soir · cinq ' + _mePill(mine.teamA), 'Coup d\'envoi 21h30 · le score se rentre ici à 22h30', '', '', 'Ce soir', 'score à rentrer ici à 22h30');
 }
 /* « ou à 22h30 ce soir / demain » : la clôture du vote, dite en clair. */
 function _meVoteWhen(s){
@@ -10320,12 +10342,12 @@ function _meSlotHtml(s, me){
 
   /* Inscrit, compo pas encore sortie */
   if(!(s.players && s.players.length >= 10)){
-    return _meSlim('✓', '', 'Inscrit ' + _meEsc(_meDay(s, true)), 'La compo sort dès 10 inscrits', 'unreg', 'Me désinscrire');
+    return _meSlim('✓', '', 'Inscrit ' + _meEsc(_meDay(s, true)), 'La compo sort dès 10 inscrits', 'unreg', 'Me désinscrire', 'Inscrit');
   }
 
   /* Forfait déclaré */
   if(st === 'absent')
-    return _meSlim('✕', 'off', 'Absent ' + _meEsc(_meDay(s, true)), 'Tu peux revenir jusqu\'à 21h30', 'back', 'Je peux finalement');
+    return _meSlim('✕', 'off', 'Absent ' + _meEsc(_meDay(s, true)), 'Tu peux revenir jusqu\'à 21h30', 'back', 'Je peux finalement', 'Absent', 'retour possible jusqu\'à 21h30');
 
   var mine = s.players.find(function(p){ return p.name === me; });
   /* Sur le banc */
@@ -10333,14 +10355,14 @@ function _meSlotHtml(s, me){
     var bench = (s.bench || []).filter(function(n){ return by[n] !== 'absent'; });
     var rank = bench.indexOf(me) + 1;
     if(rank < 1) return '';
-    return _meSlim('🪑', 'bn', 'Remplaçant n°' + rank, 'Si une place se libère, ça s\'affiche ici', 'out', 'Me retirer');
+    return _meSlim('🪑', 'bn', 'Remplaçant n°' + rank, 'Si une place se libère, ça s\'affiche ici', 'out', 'Me retirer', 'Remplaçant n°' + rank, 'prêt si une place se libère');
   }
 
   var mates = s.players.filter(function(p){ return p.teamA === mine.teamA; });
   var conf = mates.filter(function(p){ return by[p.name] === 'playing'; }).length;
   /* Confirmé : une ligne */
   if(st === 'playing' && !_meOpen[s.id])
-    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier');
+    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier', 'Tu joues', conf + ' sur 5 confirmés');
 
   /* Titulaire à confirmer — ou appelé du banc : son rang d'inscription le place au-delà des dix premiers */
   var called = st !== 'playing' && _rosterOrder(slot, s.regs || []).indexOf(me) >= 10;
@@ -10465,6 +10487,11 @@ function _meCardSync(){
   /* La carte porte le match joué (score, vote, « tu as voté ») : l'en-tête du match
      (date, équipes, score) ferait doublon avec son tableau d'affichage. Il revient à la clôture. */
   document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html && html.indexOf('mc slim') === -1));
+  /* Ton équipe soulignée dans l'en-tête (lien perso seulement). */
+  var _myP = s && (s.players || []).find(function(p){ return p.name === me; });
+  var na = document.getElementById('name-a'), nb = document.getElementById('name-b');
+  if(na) na.classList.toggle('me', !!(_myP && _myP.teamA));
+  if(nb) nb.classList.toggle('me', !!(_myP && !_myP.teamA));
   if(html === _meHtml) return;
   _meHtml = html;
   el.innerHTML = html;
@@ -11229,7 +11256,7 @@ function buildTabs(){
   _navTab('presse','📰 Presse','tab-presse',showPresse);
   /* Récap de saison — archive de 25-26, visible dans sa seule saison */
   if(_tabSeason==='25-26') _navTab('recap','🏁 Récap 25-26','tab-recap',showRecap);
-  wrap.appendChild(nav);
+  cal.appendChild(nav);
 
   /* buildTabs recree tout le DOM de la barre : rendre sa surbrillance a l'onglet
      ouvert, sinon changer de saison eteindrait l'onglet Stats deja affiche. */
