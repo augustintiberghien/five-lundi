@@ -1250,23 +1250,13 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
   60%  { opacity:1; transform:scale(1.03) translateY(0); }
   100% { transform:scale(1) translateY(0); }
 }
-@keyframes score-flash {
-  0%,100% { opacity:1; }
-  50%     { opacity:.5; }
-}
 .score-animate {
   animation: score-pop 0.75s cubic-bezier(.22,1,.36,1) forwards;
   display:inline-block;
 }
-.score-animate::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 30%, rgba(255,200,0,.15) 0%, transparent 65%);
-  pointer-events: none;
-  animation: score-flash 0.65s ease-out forwards;
-  z-index: 999;
-}
+/* Plus d'éclat ::after (16 décembre 2026) : prévu plein écran en position:fixed, il était coincé par le
+   transform de score-pop dans un rectangle autour du score, et score-flash finissait à opacité 1 — un halo
+   jaune restait en permanence derrière les chiffres. */
 
 /* ── AVEC QUI JE GAGNE (duos) ── */
 .dq-chips{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem .2rem .6rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
