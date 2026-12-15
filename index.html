@@ -6849,7 +6849,7 @@ function _pushResync() {
   }).catch(function(e) { console.warn('pushResync', e); }).then(_renderPushBell);
 }
 function _pushLoadReach() {
-  ['sub_in', 'to_bench', 'relance'].forEach(function(k) {
+  ['sub_in', 'to_bench', 'relance', 'vote_rappel'].forEach(function(k) {
     sbRpc('push_reachable', {p_kind: k}).then(function(list) {
       var m = {};
       (list || []).forEach(function(x) { var n = typeof x === 'string' ? x : (x && x.push_reachable); if (n) m[n] = true; });
@@ -7098,6 +7098,47 @@ function _nudgeLabel(names) {
   if (names.length === 1) return 'RELANCER ' + names[0].toUpperCase();
   if (names.length === 2) return 'RELANCER ' + names[0].toUpperCase() + ' ET ' + names[1].toUpperCase();
   return 'RELANCER LES ' + names.length + ' RETARDATAIRES';
+}
+/* Relance du vote homme du match (15 décembre 2026, demande de l'utilisateur : « pas besoin d'écrire
+   moi-même les messages de relance »). Même principe que la relance de la feuille : message WhatsApp
+   pré-rempli, ouvert dans le clic. Visible tant que le vote est ouvert et qu'il manque des votants. */
+function _voteNudgeNames(s, votes) {
+  var done = {}; (votes || []).forEach(function(v){ done[v.voter] = 1; });
+  return (s.players || []).map(function(p){ return p.name; }).filter(function(n){ return !done[n]; });
+}
+function _voteNudgeMessage(s, names) {
+  var d = _matchDayFromLabel(s.date);
+  var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
+  var lend = d ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).toLocaleDateString('fr-FR', {weekday:'long'}) : 'demain';
+  var url = location.origin + location.pathname + '#' + s.id;
+  var one = names.length === 1;
+  var msg = one
+    ? '🏅 ' + names[0] + ', il ne manque que ton vote pour l\'homme du match de ' + jour + ' !\n'
+    : '🏅 Homme du match de ' + jour + ' : il manque ' + names.length + ' votes (' + names.join(', ') + ').\n';
+  return msg + (one ? 'Vote sur le site 👇\n' : 'Votez sur le site 👇\n') + url
+    + '\nRésultat dès 10 votes, sinon ' + lend + ' à 22h30.';
+}
+function _voteNudgeLabel(names) {
+  if (names.length === 1) return 'RELANCER ' + names[0].toUpperCase();
+  if (names.length === 2) return 'RELANCER ' + names[0].toUpperCase() + ' ET ' + names[1].toUpperCase();
+  return 'RELANCER LES ' + names.length + ' QUI N\'ONT PAS VOTÉ';
+}
+var _voteNudgeFor = {};
+function _voteNudgeBtn(s, votes) {
+  var names = _voteNudgeNames(s, votes);
+  if (!names.length || !mvpIsOpen(s) || mvpIsFullVote(s, votes)) return '';
+  _voteNudgeFor[s.id] = names;
+  var r = names.filter(function(n){ return (_PUSH.reach.vote_rappel || {})[n]; });
+  return '<button type="button" onclick="nudgeVoters(\'' + s.id + '\')" style="width:100%;margin:.6rem 0 0;padding:.55rem;background:#25D366;border:none;border-radius:10px;color:#000;font-family:Saira Condensed,sans-serif;font-size:.85rem;font-weight:700;letter-spacing:.05em;cursor:pointer;touch-action:manipulation">📲 ' + _voteNudgeLabel(names) + '</button>'
+    + '<div style="font-family:Saira,sans-serif;font-size:.68rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-align:center">' + names.join(' · ')
+    + (r.length ? '<br><span style="color:rgba(134,239,172,.85)">🔔 ' + r.join(', ') + (r.length > 1 ? ' ont' : ' a') + ' aussi le rappel automatique par notification</span>' : '') + '</div>';
+}
+function nudgeVoters(sid) {
+  var s = SESSIONS.find(function(x){ return x.id === sid; }), names = _voteNudgeFor[sid] || [];
+  if (!s || !names.length) return;
+  var url = 'https://wa.me/?text=' + encodeURIComponent(_voteNudgeMessage(s, names));
+  var w = window.open(url, '_blank', 'noopener');
+  if (!w) location.href = url;
 }
 function nudgeUnanswered() {
   var s = window._cur, names = window._nudgeNames || [];
@@ -7538,6 +7579,8 @@ function _renderMvpInner(s, votes) {
     html += '<div style="text-align:center;font-size:.7rem;color:rgba(255,255,255,.3);margin-bottom:.6rem">' + votes.length + ' vote' + (votes.length > 1 ? 's' : '') + ' enregistré' + (votes.length > 1 ? 's' : '') + ' — résultats après clôture</div>';
   }
 
+  /* Relance des votants : pour tous les visiteurs (le lien perso l'a dans sa carte, une fois son vote fait). */
+  if (isOpen && !_proxy && votes.length < 10) { var _vnb = _voteNudgeBtn(s, votes); if (_vnb) html += '<div style="margin:-.2rem 0 .8rem">' + _vnb + '</div>'; }
   if (isOpen && !alreadyVotedLocal) {
     /* Lien perso : le votant est ce téléphone, le menu est figé sur lui. */
     var _myN = _myLinked(), _meIn = _myN && players.indexOf(_myN) !== -1;
@@ -10272,7 +10315,7 @@ function _meMatchHtml(s, me){
       + '<div class="n">' + (who ? _meEsc(who) : 'Vote enregistré') + '</div>'
       + (cmt ? '<q>' + _meEsc(cmt) + '</q>' : '') + '</div></div>'
       + '<div class="mc-cnt"><span>' + n + ' vote' + (n > 1 ? 's' : '') + ' sur 10</span><span class="bar"><i style="width:' + Math.min(100, n * 10) + '%"></i></span></div>'
-      + '<div class="mc-sec">Résultats à 10 votes' + when + '</div>' + _meProxyLink(sid) + '</div>';
+      + '<div class="mc-sec">Résultats à 10 votes' + when + '</div>' + _voteNudgeBtn(s, votes) + _meProxyLink(sid) + '</div>';
   }
   var sel = _meSel[sid] || '';
   var cell = function(p){
