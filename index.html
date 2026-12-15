@@ -7878,6 +7878,32 @@ async function submitTmotmVote(sid) {
    ARTICLES — DÉBRIEF SESSIONS
    ══════════════════════════════════════════ */
 var ARTICLES = {
+  's33': {
+    publishedAt: '2026-12-15T08:47:00Z',
+    kicker: 'Five Lundi · 14 décembre 2026',
+    quote: { text: 'Un genou, une cheville, des buts et des interceptions : un match complet !', by: 'Flo', ctx: 'vote pour Ibrahima' },
+    headline: 'Le cinq blanc file vers Noël, Samba reste sur le carreau, Ibrahima rafle le titre',
+    sub: 'Neuvième victoire blanche de rang (10-7) dans une soirée basculée sur un contact anodin : touché derrière le genou à 4-1, Samba finit dans les cages, et les Bleus courent après le score jusqu’au bout sans jamais le rattraper. Ibrahima, partout, emporte le vote.',
+    body: [
+      { type: 'p', text: '<strong>73 contre 73</strong> à l’équilibrage, et pas de round d’observation. En quelques minutes, le cinq blanc mène <strong>1-0</strong>, puis <strong>2-0</strong>. Les Bleus répondent par un éclair : <strong>Samba</strong>, dos au but, se retourne et frappe fort. La main de <strong>Gugu</strong> est là, mais pas assez ferme : <strong>2-1</strong>, le but de la soirée.' },
+      { type: 'p', text: 'Les Blancs repartent aussitôt, <strong>3-1</strong> puis <strong>4-1</strong>. Samba sonne alors une deuxième fois la révolte, élimine la défense et file vers le but. <strong>Edouard</strong> arrive lancé derrière lui et lui effleure la jambe. C’est la faute, et une douleur immédiate derrière le genou.' },
+
+      { type: 'h3', text: 'Le tournant' },
+      { type: 'p', text: 'À partir de là, plus rien ne va chez les Bleus. Samba passe dans les cages pour le reste du match, dépité, et l’écart grimpe jusqu’à <strong>8-3</strong>. Pour son deuxième match sous son propre nom, l’ancien invité devra en plus regarder les dernières soirées de l’année depuis le bord du terrain.' },
+      { type: 'p', text: 'Les Bleus, eux, n’ont jamais lâché. Ils reviennent à <strong>8-5</strong>, puis à <strong>8-6</strong>, alors que les Blancs lèvent un peu le pied : sans Samba, il n’y a plus vraiment d’enjeu. <strong>Ibrahima</strong> glisse quelques petites fautes pour hacher le rythme. <strong>9-6</strong>, <strong>9-7</strong>, et le cinq blanc plie l’affaire à <strong>10-7</strong>.' },
+
+      { type: 'h3', text: 'Le bulletin' },
+      { type: 'p', text: '<strong>Côté blanc.</strong> Ibrahima a fait un très gros match, devant le but comme dans les cages. <strong>Spy</strong> a signé un match costaud et tenu la défense. <strong>Johann</strong> a mis du temps à trouver la mire, mais il a fini par la trouver. Gugu a couru comme d’habitude, pour un seul but. Edouard, plein de roublardise, a apporté ses buts, sa faute et son mojo à la victoire.' },
+      { type: 'p', text: '<strong>Côté bleu.</strong> <strong>Michael</strong> a tenté une trentaine de une-deux avec le mur pour placer son grand pont habituel. <strong>Landry</strong>, généreux dans l’effort, y a cru jusqu’au bout. <strong>Flo</strong> a joué en dents de scie : de belles actions, mais toujours pas la finition pour les conclure. <strong>Alex</strong> a beaucoup donné pour éviter une septième défaite de rang, et ça n’a pas suffi.' },
+
+      { type: 'h3', text: 'Le vote' },
+      { type: 'p', text: '<strong>Ibrahima</strong>, sans discussion : <strong>5 voix sur 10</strong>, devant <strong>Johann</strong> (2), <strong>Edouard</strong>, <strong>Alex</strong> et <strong>Spy</strong> (1 chacun). Spy : « Précieux devant, impassable au but ». Johann : « Décisif au goal, Bravo ! ». Alex, battu, a voté pour lui, et <strong>Samba</strong> aussi, depuis l’infirmerie : on ne fait pas plus fair-play. C’est son deuxième titre, après le 5 octobre.' },
+      { type: 'p', text: 'Le reste du scrutin a l’humour des vestiaires. Gugu salue chez Edouard une « belle faute qui nous donne le match ». Landry « aurait voulu voter pour le genou de Samba » et s’est rabattu sur Johann, qu’Edouard récompense aussi pour sa « belle couverture du terrain ». Michael récompense Alex « pour sa combativité », face aux « bouchers d’en face 😁 ». Ibrahima a voté pour Spy. Prompt rétablissement à Samba, dont le genou devient donc, officiellement, la vedette de la soirée.' },
+      { type: 'p', text: 'Les chiffres : <strong>neuf victoires blanches d’affilée</strong>, un record, la dernière victoire bleue remonte au 12 octobre, et les Blancs en sont à 14 victoires sur 16 journées cette saison.' },
+
+      { type: 'footer', text: 'Prochain rendez-vous : lundi 21 décembre.' }
+    ]
+  },
   's32': {
     publishedAt: '2026-12-08T12:13:00Z',
     kicker: 'Five Lundi · 7 décembre 2026',
@@ -8814,6 +8840,48 @@ function renderArticle(s) {
    `session` = dernier match pris en compte. `draft:true` = brouillon, jamais affiché. */
 var FOCUS = [
  {
+  "id": "ibrahima-s33",
+  "cond": {
+   "run": "V",
+   "min": 2
+  },
+  "session": "s33",
+  "who": [
+   "Ibrahima"
+  ],
+  "kind": "motm",
+  "kicker": "Homme du match",
+  "publishedAt": "2026-12-15T08:47:00Z",
+  "headline": "Ibrahima, devant et dans les buts : le deuxième titre",
+  "sub": "Dix semaines après le premier, Ibrahima remporte son deuxième vote. Lundi, il a tout fait : marquer, tenir la cage, et casser le rythme quand il le fallait.",
+  "body": [
+   {
+    "type": "p",
+    "text": "Le 5 octobre, Ibrahima remportait son premier vote avec 8 voix sur 10. Avant cela, il n’avait jamais dépassé une voix par soir, et ça lui était arrivé trois fois. Lundi, il remet ça : 5 voix sur 10, dont celles de deux Bleus, Alex et Samba."
+   },
+   {
+    "type": "h3",
+    "text": "Les deux postes"
+   },
+   {
+    "type": "p",
+    "text": "Les votants disent tous la même chose. Spy : « Précieux devant, impassable au but ». Johann : « Décisif au goal ». Flo, depuis le camp d’en face : « Un genou, une cheville, des buts et des interceptions : un match complet ! ». Et quand les Bleus sont revenus à 8-6, il a glissé quelques petites fautes pour hacher le rythme, de quoi inspirer à Michael ses « bouchers d’en face »."
+   },
+   {
+    "type": "h3",
+    "text": "La saison"
+   },
+   {
+    "type": "p",
+    "text": "6 victoires en 10 matchs cette saison (60 %), deux victoires de suite, les deux en blanc : le voilà dans le cinq de la série record. Prochain test lundi, pour voir si la tunique, ou l’homme, tient la distance."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 14 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
+ {
   "id": "blancs-s33",
   "cond": {
    "run": "V",
@@ -8824,7 +8892,7 @@ var FOCUS = [
   "who": [],
   "kind": "streak",
   "kicker": "Série record",
-  "publishedAt": "2026-12-15T12:00:00Z",
+  "publishedAt": "2026-12-15T08:47:00Z",
   "headline": "Le cinq blanc ne perd plus : neuf victoires de rang, un record",
   "sub": "Depuis le 19 octobre, la tunique blanche gagne tous les lundis, quels que soient les cinq qui la portent. Le journal a cherché un coupable : ce n’est ni un joueur, ni l’équilibrage, ni l’algorithme.",
   "body": [
@@ -9004,7 +9072,7 @@ var FOCUS = [
   ],
   "kind": "slump",
   "kicker": "Série noire",
-  "publishedAt": "2026-12-15T12:00:00Z",
+  "publishedAt": "2026-12-15T08:47:00Z",
   "headline": "Alex cherche toujours son lundi : sept défaites de rang, et le mauvais côté du terrain",
   "sub": "Une victoire le 7 septembre, puis plus rien. Le journal a repris les chiffres : la série tient surtout à une couleur, et lundi, quelqu’un a vu ses efforts.",
   "body": [

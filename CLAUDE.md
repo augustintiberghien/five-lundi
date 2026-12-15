@@ -982,6 +982,8 @@ Tableau `FOCUS` (dernier `<script>`, avant la vue Presse) : `{id, session, who:[
 - **Piège corrigé :** une fonction nommée `list` était écrasée par la variable `list` du carrousel (hoisting dans la même IIFE) — d'où `lst`. Après tout ajout de spot, **rejouer `gen()` sur chaque spot et chaque période** : une exception est avalée silencieusement et la carte disparaît.
 - **Tirage figé par visite :** `buildPlan` compose une fois la une + un rail de 8 cartes et ne le refait qu'à l'arrivée des votes ; les relectures toutes les 2 min ne changent donc jamais les cartes affichées.
 - Règles : faits tirés des données uniquement (pas de buts ni de passes inventés sans le film du match), ton taquin jamais cruel, vocabulaire « le cinq blanc / bleu ».
+- **Focus d'équipe** (15 décembre 2026) : `team:'A'|'B'` avec `who:[]` — le bandeau suit la couleur quels que soient les cinq, `cond` porte sur la série de la couleur, le nom affiché vient de `_focusName` (« Le cinq blanc »). Premier : `blancs-s33`.
+- Un focus de série **se met à jour** plutôt que de s'empiler : `alex-s31` est devenu `alex-s33` (nouveaux chiffres, nouveau `session`, `cond.min` relevé).
 - Idées d'angles : série de défaites/victoires, montagnes russes, duo sorti de la zone rouge.
 
 ### Fiche du match (décembre 2026)
@@ -1471,7 +1473,8 @@ l'atterrissage (`_landingSession`) décide de la session affichée.
 ## Sessions existantes
 | ID | Date | Score | current |
 |----|------|-------|---------|
-| s32 | 7 décembre 2026 | 11 – 7 (A) | ✅ |
+| s33 | 14 décembre 2026 | 10 – 7 (A) | ✅ |
+| s32 | 7 décembre 2026 | 11 – 7 (A) | |
 | s31 | 30 novembre 2026 | 14 – 7 (A) | |
 | s30 | 23 novembre 2026 | 11 – 7 (A) | |
 | s29 | 16 novembre 2026 | 12 – 7 (A) | |
@@ -1565,6 +1568,12 @@ Deux points laissés en l'état, volontairement :
   14 septembre 2026**, en même temps qu'un défaut bien plus visible : il ignorait les
   créneaux ouverts et annonçait le match de ce soir dans une semaine. Cf. « Compte à
   rebours » plus haut.
+
+## Joueurs actifs (s33 — 14 décembre 2026)
+Blanche ⚪ : Ibrahima, Edouard, Spy, Gugu, Johann
+Bleue 🔵 : Michael, Landry, Flo, Alex, Samba
+La Blanche l'emporte 10-7 (aucun banc). Équilibrage **73 – 73**. **Neuvième victoire blanche de rang, record absolu** (précédent : 5 en blanc, s15-s19 ; 3 en bleu). Déroulé : 1-0, 2-0, 2-1 (Samba, but de la soirée), 3-1, 4-1, puis Samba touché derrière le genou sur une faute d'Edouard et forfait jusqu'à fin décembre (il finit dans les cages), 8-3, 8-5, 8-6, 9-6, 9-7, 10-7. Score saisi depuis le site par Gugu.
+Homme du match : **Ibrahima**, 5 voix sur 10 (Spy, Alex, Johann, Flo, Samba), devant Johann (2), Edouard, Alex et Spy (1). Son deuxième titre après le 5 octobre. Vote clos à 10 voix le 15 décembre à 09h44 Paris. Les blagues du vote sur le genou de Samba ont été gardées dans l'article à la demande de l'utilisateur (« c'est pas hardcore »). Article `ARTICLES['s33']` et trois focus : `ibrahima-s33`, `blancs-s33` (premier focus d'équipe), `alex-s33` (remplace `alex-s31`, sept défaites).
 
 ## Joueurs actifs (s32 — 7 décembre 2026)
 Blanche ⚪ : Michael, Ibrahima, Jack, Henri, Samba
