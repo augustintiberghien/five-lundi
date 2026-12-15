@@ -1204,7 +1204,8 @@ montre la seule chose que ce joueur a à faire, en grand. Sans lien perso : rien
 (« Ton lundi » refusé par l'utilisateur) : la carte s'ouvre sur la photo et « Gugu · lundi 14 décembre »,
 le titre est la question elle-même.
 
-- **Largeur** : `#me-card` et `.mc` suivent le gabarit de `.tabs` (`width:100%; max-width:560px`) — à 420 px fixes, la carte était plus étroite que le calendrier sur ordinateur.
+- **Largeur** : `#me-card` et `.mc` suivent le gabarit de `.tabs` (`width:100%; max-width:480px`).
+- ⚠️ **Une seule largeur sur ordinateur : 480 px** (15 décembre 2026, « les largeurs ça me tend ») — calendrier `.tabs`, carte `.mc`, feuille `.fm` / `#forming-banner`, en-tête du match, terrain, vote, vues Stats / Joueurs / Presse / Inscriptions, « À la une ». Seul l'article façon journal garde sa largeur (papier). Tout nouveau bloc : `width:min(calc(100vw - 2rem),480px)` ou `max-width:480px`, jamais 560.
 - **Où** : sur **tout créneau ouvert** qu'on affiche (on clique sur « Lun 21 » → « Tu joues lundi 21 ? »,
   « Tu joues en bleu », « Remplaçant n°4 »…), et l'atterrissage (`_landingSession`) ouvre déjà sur le prochain
   lundi. Un **match joué** ne la porte que s'il est la session d'arrivée (score, puis vote) : rien sur les
