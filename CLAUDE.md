@@ -677,6 +677,19 @@ empilés (calendrier, sections, carte perso, en-tête, terrain) ramenés à troi
   sont en blanc presque plein, sans cadre : Inscriptions reste le seul entouré, mais les autres donnent envie. Les cartes à boutons (« Tu joues lundi 28 ? »), le créneau en formation (en-tête
   masqué), le score et le vote gardent leur carte à part.
 
+### Revue complète du 16 décembre 2026
+- **Un seul vert d'action : `#4ade80`** (bouton de la carte perso) — « ✓ Joue » (un ✓ texte, plus l'emoji ✅ dont le vert
+  dépend du téléphone), compteur « 8 ✓ jouent », check du terrain, « Ce soir ! », boutons WhatsApp (`.wa-btn`, `.cf-ok-wa`,
+  qui étaient au vert officiel #25D366). Gardés au choix de l'utilisateur : « S'inscrire » vert, la pub au milieu de
+  l'article, les lignes du classement, l'en-tête « Équipe blanche VS Équipe bleue », le pied « by Claudio » (c'est Claude).
+- **Barres Stats / Joueurs / Presse** : même ligne de titre (`_barHead`) — « 📊 Les stats · 16 journées », « 👤 Les joueurs ·
+  24 joueurs », « 📰 La presse · 16 articles », puis la période. Les étiquettes `.st-scope` des sections sont **invisibles
+  au repos** et n'apparaissent (1,8 s) qu'au changement de période ; le compteur `.pr-count` ne s'affiche qu'avec un
+  filtre par prénom. Sur téléphone, `#view-stats` n'est plus en `100vw - 1rem` (sa barre débordait du calendrier).
+- **Flèche de forme** sur les fiches Joueurs et la carte FUT (`_wrDelta` / `_wrDeltaHtml`) : ▲ 3 / ▼ 4 = points de
+  winrate gagnés ou perdus au dernier match joué sur le périmètre. Pas la note interne, qui reste invisible.
+- Accords : « 1 match », « 0 victoire » sur les fiches.
+
 ### Barre des sections : Inscriptions mise à part (décembre 2026)
 
 Inscriptions est la seule action du site, les trois autres onglets se lisent. Elle passe donc **en tête**,
