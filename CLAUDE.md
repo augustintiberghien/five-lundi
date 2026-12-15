@@ -437,7 +437,12 @@ Une fois le vote clos, `_renderMvpInner` pose `.mvp-done` (et `.has-hero`) sur `
 par `renderMvpSection` à chaque rendu). Le dernier match à gagnant unique s'affiche en **carte « À la une »** :
 fond vert nuit, portrait en duotone vert/or (mêmes règles `.uc-ph`, `lo` posé au chargement pour les petites
 photos), pastille or « Homme du match », ligne « Cinq blanc · victoire 10-7 · 14 décembre » (segments insécables),
-prénom en capitales, « 5 voix sur 10 ». Puis « Le décompte » (barres plates, gagnant en dégradé or, `.is-win`) et
+prénom en capitales, « 5 voix sur 10 ». **Depuis le 16 décembre 2026, tous les matchs ont cette carte**
+(avant : seulement le dernier, les anciens gardaient l'ancien bloc 🏅 + photo ronde) : l'animation et les confettis
+restent au dernier (`big`), une égalité devient « Égalité · hommes du match » / « SPY ET JOHANN » / « 3 voix chacun »
+sans portrait (`.mvp-hero-tie`, `.no-ph`), et le score de la ligne se lit du côté du joueur (« victoire 12-4 »).
+`.mvp-section` est en `box-sizing:border-box` et n'a plus la règle mobile `100vw - 1rem` : elle débordait de 16 px
+à droite de l'en-tête sur téléphone. Puis « Le décompte » (barres plates, gagnant en dégradé or, `.is-win`) et
 « Ce qu'ils en disent » (citations à guillemet typographique, sans les guillemets droits). Le rappel perso (lien perso) vient **en pied de carte** : « 2 voix reçues · ton vote : Ibrahima » et les commentaires reçus ; **« Aucune voix » n'est jamais écrit** (0 voix → « Ton vote : Alex » seul, rien si pas voté). Égalités et anciens
 matchs : même carte, sans portrait ; ⭐ et 👑 retirés. L'animation de première visite est gardée (portrait qui
 glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux » à côté de la nouvelle DA.
@@ -458,7 +463,7 @@ Revue design demandée par l'utilisateur (« ce qui fait outdated depuis les lie
   en capitales, chapô sur 3 lignes, pastille du score à la couleur du vainqueur, portrait duotone de l'homme
   du match (`_prLoadMotm` lit les votes une fois et pose les portraits sans reconstruire la liste ; égalité =
   plusieurs portraits).
-- **En-tête du match** : tableau d'affichage (carte vert nuit, même largeur que le terrain et la carte du vote — 480 px —, chiffres sans cases, perdant atténué ; les cases sombres ont été refusées). Toujours
+- **En-tête du match** : tableau d'affichage (carte vert nuit, même largeur que le terrain et la carte du vote — 480 px —, chiffres sans cases, perdant en gris neutre — plus en couleur transparente, le bleu à 40 % virait au bleu-vert sur le fond, 16 décembre 2026 — ; les cases sombres ont été refusées). Toujours
   sans pastille de couleur (refusée). Sous 380 px, les noms d'équipe passent sur deux lignes.
 - Stats / Joueurs : laissés tels quels (choix de l'utilisateur).
 
