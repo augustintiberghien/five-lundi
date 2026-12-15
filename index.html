@@ -1627,13 +1627,13 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .tab-ins-session{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.75);font-weight:500}
 .tab-ins-session.active{background:#FFE49B;border-color:#FFE49B;color:#000;font-weight:700}
 .tab-forming{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:rgba(255,255,255,.5)}
-.ins-indoor{display:flex;gap:.7rem;align-items:flex-start;margin:.8rem auto 1rem;width:min(520px,100%);box-sizing:border-box;background:rgba(255,228,155,.08);border:1px solid rgba(255,228,155,.3);border-radius:10px;padding:.7rem .9rem;font-family:Saira,sans-serif;font-size:.8rem;line-height:1.4;color:rgba(255,255,255,.75)}
+.ins-indoor{display:flex;gap:.7rem;align-items:flex-start;margin:.8rem auto 1rem;width:min(480px,100%);box-sizing:border-box;background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);border-radius:12px;padding:.7rem .9rem;font-family:Saira,sans-serif;font-size:.8rem;line-height:1.4;color:rgba(255,255,255,.75)}
 .ins-indoor b{color:#FFE49B;font-family:Saira Condensed,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .ins-indoor-ico{font-size:1.4rem;line-height:1}
 .forming-banner{text-align:center;padding:2rem 1rem;color:rgba(255,255,255,.5)}
 /* Feuille « la compo se monte » : même famille que les cartes d'action .mc */
 #forming-banner{width:min(480px,calc(100vw - 2rem));margin:0 auto}
-.fm{box-sizing:border-box;width:100%;margin:.2rem auto 1rem;border-radius:16px;padding:.95rem 1rem 1.05rem;background:radial-gradient(120% 80% at 100% 0%,rgba(255,228,155,.11),rgba(255,228,155,.02) 55%),#0a150e;border:1px solid rgba(255,228,155,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px -20px rgba(255,228,155,.35);font-family:'Saira',sans-serif;color:#fff;text-align:left}
+.fm{box-sizing:border-box;width:100%;margin:.2rem auto 1rem;border-radius:16px;padding:.95rem 1rem 1.05rem;background:radial-gradient(120% 80% at 100% 0%,rgba(74,222,128,.1),transparent 55%),linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.04);font-family:'Saira',sans-serif;color:#fff;text-align:left}
 .fm-top{display:flex;align-items:flex-end;gap:.8rem}
 .fm-tl{min-width:0;flex:1}
 .fm-date{font-family:'Saira Condensed',sans-serif;font-weight:600;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
@@ -6378,7 +6378,7 @@ function renderRosterAlert(s, missing, holes, absentCount, regCount) {
      + (absentCount ? ' · ' + absentCount + ' désistement' + (absentCount > 1 ? 's' : '') : '')
      + (regCount ? ' sur ' + regCount + ' inscrits' : '') + '</div>';
   if (holes && holes.length) {
-    h += '<div class="roster-alert-holes">Personne au banc pour remplacer <strong style="color:#f08b8b;font-weight:600">'
+    h += '<div class="roster-alert-holes">Personne sur le banc pour remplacer <strong style="color:#f08b8b;font-weight:600">'
        + holes.join('</strong>, <strong style="color:#f08b8b;font-weight:600">') + '</strong></div>';
   }
   h += '<div class="roster-alert-cta" onclick="showInscriptions(\'' + s.id + '\')">➕ Inscrire un remplaçant</div>';
@@ -6728,7 +6728,7 @@ var _PUSH = { reach: {sub_in: {}, to_bench: {}, relance: {}}, settings: null, bu
 var _PUSH_KINDS = [
   {g: 'La semaine du match', keys: ['compo'], label: 'La compo est tombée', desc: 'Titulaire (avec ta couleur) ou banc, dès le 10ᵉ inscrit.'},
   {keys: ['sub_in'],   label: 'Tu passes titulaire', desc: 'Quelqu\'un se désiste et c\'est toi qui entres.'},
-  {keys: ['to_bench'], label: 'Tu repasses au banc', desc: 'Le titulaire que tu remplaçais revient.'},
+  {keys: ['to_bench'], label: 'Tu repasses sur le banc', desc: 'Le titulaire que tu remplaçais revient.'},
   {keys: ['recompo'],  label: 'Compo modifiée', desc: 'Retouchée à la main : vérifie ta couleur.'},
   {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Titulaire sans réponse sur la feuille de match.'},
   {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, à tout le groupe.'},
@@ -7253,7 +7253,7 @@ function _returnMessage(s, name, bumped, status) {
   var jour = d ? d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}) : 'lundi';
   var msg = (status === 'maybe' ? '🤞 Je serais peut-être dispo' : '✅ Finalement je suis dispo')
           + ' pour ' + jour + ' !\n';
-  if (bumped) msg += 'Je reprends ma place, ' + bumped + ' repasse au banc : merci d\'avoir dépanné 🙏\n';
+  if (bumped) msg += 'Je reprends ma place, ' + bumped + ' repasse sur le banc : merci d\'avoir dépanné 🙏\n';
   else msg += 'La compo ne bouge pas, tout est bon 👍\n';
   return msg + location.origin + location.pathname;
 }
@@ -7264,7 +7264,7 @@ function _absenceMessage(s, name, substitute) {
   var msg = '🔁 Je me désiste pour ' + jour + '.\n';
   msg += substitute
     ? substitute + ', tu prends ma place : tu joues ? Confirme sur le site 👇\n'
-    : 'Il nous manque un joueur et il n\'y a plus personne au banc : qui est dispo ? 👇\n';
+    : 'Il nous manque un joueur et il n\'y a plus personne sur le banc : qui est dispo ? 👇\n';
   return msg + url;
 }
 /* Renvoie true si la fenêtre de confirmation a été affichée (setPresence s'arrête alors). */
@@ -7286,8 +7286,8 @@ function _askAbsenceConfirm(sessionId, name, backStatus) {
     ? 'Reprendre ma place sans prévenir le groupe' : 'Se désister sans prévenir le groupe';
   document.getElementById('abs-confirm-name').textContent = name;
   document.getElementById('abs-confirm-sub').textContent = back
-    ? (imp.bumped ? name + ' reprend sa place, ' + imp.bumped + ' repasse au banc.' : 'La compo ne change pas.')
-    : (imp.substitute ? imp.substitute + ' prend sa place.' : 'Personne au banc pour le remplacer.');
+    ? (imp.bumped ? name + ' reprend sa place, ' + imp.bumped + ' repasse sur le banc.' : 'La compo ne change pas.')
+    : (imp.substitute ? imp.substitute + ' prend sa place.' : 'Personne sur le banc pour le remplacer.');
   _pushConfirmLine('abs-confirm-push', sessionId, back ? imp.bumped : imp.substitute, back ? 'to_bench' : 'sub_in');
   /* 'back' = clic sur son ❌ actif pour l'annuler : re-cliquer ❌ le désélectionne. */
   var status = (back && backStatus !== 'back') ? backStatus : 'absent';
@@ -9978,12 +9978,12 @@ function _updateSlotUI(slot, regs, myName, matchRegs){
   var me=_me();
   var meBench=-1; bench.forEach(function(r,i){ if(r.player_name===me) meBench=i; });
   var headEl=document.getElementById('ins-head-'+slot.id);
-  if(headEl) headEl.textContent=regs.length>=10?'Complet'+(bench.length?' · '+bench.length+' au banc':''):(regs.length?'La compo se monte':'Les inscriptions sont ouvertes');
+  if(headEl) headEl.textContent=regs.length>=10?'Complet'+(bench.length?' · '+bench.length+' sur le banc':''):(regs.length?'La compo se monte':'Les inscriptions sont ouvertes');
   var meter='';
   for(var k=0;k<10;k++) meter+='<i'+(k<n?' class="on"':'')+'></i>';
   var sub=miss>0
     ? (regs.length?'Plus que <b>'+miss+' joueur'+(miss>1?'s':'')+'</b> pour lancer la compo.':'Personne pour l\'instant : sois le premier.')
-    : '<b>Compo lancée.</b> <span class="fm-dim">Les suivants passent au banc, dans l\'ordre d\'inscription.</span>';
+    : '<b>Compo lancée.</b> <span class="fm-dim">Les suivants passent sur le banc, dans l\'ordre d\'inscription.</span>';
   if(meBench>=0) sub='Tu es <b>'+(meBench+1)+(meBench===0?'ᵉʳ':'ᵉ')+' remplaçant</b> : tu entres au '+(meBench===0?'premier':(meBench+1)+'ᵉ')+' désistement.';
   var cells='';
   for(var c=0;c<10;c++) cells+=starters[c]?cell(starters[c]):
@@ -10001,7 +10001,7 @@ function _updateSlotUI(slot, regs, myName, matchRegs){
   var _myN=_myLinked();
   var opts=players.map(function(n){var d=regNames.indexOf(n)!==-1,l=!d&&_lockedOut(n);return '<option value="'+n+'"'+(d||l?' disabled':'')+(!d&&n===_myN?' selected':'')+'>'+(d?'✓ ':'')+n+(l?' 🔒':'')+'</option>';}).join('');
   var _full=regs.length>=10;
-  formEl.innerHTML=`<div class="ins-register"><select class="ins-select" id="ins-input-${slot.id}" aria-label="Ton prénom"><option value="">Ton prénom…</option>${opts}</select><button class="ins-btn${_full?' bench':''}" onclick="doRegister('${slot.id}')">${_full?'Au banc':'S\'inscrire'}</button></div>`;
+  formEl.innerHTML=`<div class="ins-register"><select class="ins-select" id="ins-input-${slot.id}" aria-label="Ton prénom"><option value="">Ton prénom…</option>${opts}</select><button class="ins-btn${_full?' bench':''}" onclick="doRegister('${slot.id}')">${_full?'Sur le banc':'S\'inscrire'}</button></div>`;
 }
 
 /* « + Libre » de l'onglet Inscriptions : un lien perso pas encore inscrit s'inscrit
@@ -10106,7 +10106,7 @@ function insConfirm(slotId, playerName){
   var slot=INSCRIPTION_SLOTS.find(function(s){ return s.id===slotId; });
   var imp=slot?_unregisterImpact(slot, playerName):{inPlay:false};
   document.getElementById('ins-confirm-name').textContent=playerName;
-  document.getElementById('ins-confirm-sub').textContent=!imp.inPlay?'':(imp.substitute?imp.substitute+' prend sa place.':'Personne au banc pour le remplacer.');
+  document.getElementById('ins-confirm-sub').textContent=!imp.inPlay?'':(imp.substitute?imp.substitute+' prend sa place.':'Personne sur le banc pour le remplacer.');
   _pushConfirmLine('ins-confirm-push', slotId, imp.inPlay?imp.substitute:'', 'sub_in');
   document.getElementById('ins-confirm-ok').textContent=imp.inPlay?'SE DÉSINSCRIRE + PRÉVENIR 📲':'SE DÉSINSCRIRE';
   var quiet=document.getElementById('ins-confirm-quiet');

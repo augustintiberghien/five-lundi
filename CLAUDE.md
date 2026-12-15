@@ -451,10 +451,10 @@ glisse, confettis). Demande de l'utilisateur : l'ancien bloc « faisait vieux »
 
 Revue design demandée par l'utilisateur (« ce qui fait outdated depuis les liens perso ») :
 - **Onglet Inscriptions** : en-tête de rubrique `.une-h`, une carte `.fm` par créneau (même famille que
-  « la compo se monte ») : titre d'état (« Complet · 2 au banc » / « La compo se monte »), décompte, jauge,
+  « la compo se monte ») : titre d’état (« Complet · 2 sur le banc » / « La compo se monte »), décompte, jauge,
   dix médaillons (toucher = se désinscrire, `insConfirm`), cases « Libre » (`_insFree` : inscription directe
   pour un lien perso, sinon focus sur le choix du prénom), banc numéroté par ordre d'entrée (`.ins-rk`),
-  📺 sur le médaillon d'un inscrit au match TV. Menu + bouton au gabarit `.mc-btn` (« Au banc » en doré
+  📺 sur le médaillon d'un inscrit au match TV. Menu + bouton au gabarit `.mc-btn` (« Sur le banc » en doré
   quand c'est complet). Les identifiants `ins-input-` / `ins-list-` / `ins-count-` sont gardés (doRegister).
 - **Feuille de match** : look gardé (choix de l'utilisateur), deux retouches seulement — jauge « confirmés
   sur 10 » sous les compteurs (`.ps-meter`), boutons de relance WhatsApp au gabarit commun `.wa-btn`
@@ -466,6 +466,7 @@ Revue design demandée par l'utilisateur (« ce qui fait outdated depuis les lie
 - **En-tête du match** : tableau d'affichage (carte vert nuit, même largeur que le terrain et la carte du vote — 480 px —, chiffres sans cases, perdant en gris neutre — plus en couleur transparente, le bleu à 40 % virait au bleu-vert sur le fond, 16 décembre 2026 — ; les cases sombres ont été refusées). Toujours
   sans pastille de couleur (refusée). Sous 380 px, les noms d'équipe passent sur deux lignes.
 - Stats / Joueurs : laissés tels quels (choix de l'utilisateur).
+- **Inscriptions en vert nuit (16 décembre 2026)** : cartes `.fm` (créneaux, et la bannière « la compo se monte » du terrain) et encart « Matchs en intérieur » (`.ins-indoor`) sur le dégradé vert nuit commun. Dans tout le site, **« sur le banc »** remplace « au banc » (titre « Complet · 2 sur le banc », bouton « Sur le banc », messages WhatsApp, fenêtre de désistement) : demande de l'utilisateur, plus clair. Restent « au banc » : les textes des notifications push, écrits dans les migrations SQL (une nouvelle migration serait nécessaire).
 
 ### Relancer les votants (15 décembre 2026)
 
