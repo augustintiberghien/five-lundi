@@ -2220,13 +2220,28 @@ document.addEventListener('DOMContentLoaded',function(){
 
 /* ── SCORE COLORÉ ── */
 
+/* Date nue d'une entrée SESSIONS (« 14 décembre 2026 ») → {y, m, d}, sinon null.
+   Volontairement stricte : un libellé de créneau (« Lundi 21 décembre 2026 », décoré
+   ou non) rend null. mvpIsOpen s'appuie sur ce refus pour ne jamais ouvrir de vote sur
+   un créneau d'inscription. Pour lire une date dans un libellé quelconque, c'est
+   _matchDayFromLabel. Remplace deux split(' ') recopiés (décembre 2026). */
+/* Liste locale : _MOIS_FR n'est déclarée que plus bas dans ce même script. */
+var _BARE_MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function _bareSessionDay(dateStr) {
+  var m=/^\s*(\d{1,2})\s+(\S+)\s+(\d{4})\s*$/.exec(dateStr||'');
+  if(!m) return null;
+  var mi=_BARE_MONTHS.indexOf(m[2].toLowerCase());
+  if(mi===-1) return null;
+  return {y:+m[3], m:mi, d:+m[1]};
+}
+
 function _matchDateParis(dateStr) {
-  var months={janvier:0,février:1,mars:2,avril:3,mai:4,juin:5,juillet:6,août:7,septembre:8,octobre:9,novembre:10,décembre:11};
-  var p=dateStr.split(' ');
+  var b=_bareSessionDay(dateStr);
+  if(!b) return new Date(NaN);   /* même résultat qu'avant sur une date illisible */
   // 22h30 heure de Paris. L'écart avec UTC ne peut pas être codé en dur : il vaut 2h
   // en été (CEST) mais 1h en hiver (CET), sinon le formulaire de score s'ouvre une
   // heure trop tôt de fin octobre à fin mars. Même méthode que mvpDeadline.
-  var approx=new Date(+p[2], months[p[1]], +p[0], 22, 30, 0);
+  var approx=new Date(b.y, b.m, b.d, 22, 30, 0);
   var offsetMs=new Date(approx.toLocaleString('en-US'))-new Date(approx.toLocaleString('en-US', {timeZone:'Europe/Paris'}));
   return new Date(approx.getTime()+offsetMs);
 }
@@ -3861,7 +3876,7 @@ function _tournamentHofMedal(sl) {
    PLAYER_STATS au lieu de le contredire. */
 
 function _seasonOfDate(dateStr){
-  var parts=(dateStr||'').trim().split(/\s+/);
+  var parts=(dateStr||'').trim().split(/\s+/);  /*split-ok: cherche le mois et l'année mot par mot, où qu'ils soient*/
   var mi=-1, yr=null;
   for(var i=0;i<parts.length;i++){
     var w=parts[i].toLowerCase().replace(/[ᵉʳˢⁱᵒ]+/g,'');
@@ -4676,9 +4691,9 @@ function buildStatsView(){
       SESSIONS.forEach(function(s){
         var d = titlesBySession[s.id];
         if (!d) return;
-        if (d.winners.indexOf(_hm) >= 0) _mine.push(s.date.split(' ').slice(0,2).join(' ') + (d.winners.length > 1 ? ' (ex æquo)' : ''));
+        if (d.winners.indexOf(_hm) >= 0) _mine.push(_dayMonthLabel(s.date) + (d.winners.length > 1 ? ' (ex æquo)' : ''));
         var c = allVotes.filter(function(v){ return v.session_id === s.id && v.motm === _hm; }).length;
-        if (c && (!_best || c > _best.c)) _best = {c:c, date:s.date.split(' ').slice(0,2).join(' ')};
+        if (c && (!_best || c > _best.c)) _best = {c:c, date:_dayMonthLabel(s.date)};
       });
       if (_mine.length) html += '<div class="hof-you-line">Tes titres : <b>' + _mine.length + '</b> · ' + _mine.join(', ') + '</div>';
       else if (_best) html += '<div class="hof-you-line">Pas encore de titre sur cette période · ton meilleur score : <b>' + _best.c + ' voix</b> (' + _best.date + ')</div>';
@@ -4722,7 +4737,7 @@ function buildStatsView(){
         mh += '</div>';
         mh += '<div style="font-family:Saira Condensed,sans-serif;font-size:.62rem;font-weight:700;color:#FFE49B;text-transform:uppercase;text-align:center;line-height:1.1">'+d.winner+'</div>';
       }
-      mh += '<div style="font-size:.55rem;color:rgba(255,255,255,.3);text-align:center">'+d.date.split(' ').slice(0,2).join(' ')+'</div>';
+      mh += '<div style="font-size:.55rem;color:rgba(255,255,255,.3);text-align:center">'+_dayMonthLabel(d.date)+'</div>';
       mh += '</div>';
       hofItems.push({k:_hofKey(d.date), season:_seasonOfDate(d.date), html:mh});
     });
@@ -6132,6 +6147,12 @@ async function sbUnregister(slotId, name) {
    date illisible, et le creneau passait alors pour verrouille, donc sans feuille
    de match (constate le 24 aout 2026 sur ins_aug_31). */
 var _MOIS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+/* « 14 décembre » (jour + mois, sans l'année) pour l'affichage ; libellé brut si illisible. */
+function _dayMonthLabel(str) {
+  var d = _matchDayFromLabel(str);
+  return d ? d.getDate() + ' ' + _MOIS_FR[d.getMonth()] : (str || '');
+}
+
 function _matchDayFromLabel(str) {
   var m = /(\d{1,2})[ᵉʳˢⁱᵒ]*\s+(\S+)\s+(\d{4})/.exec(str || '');
   if (!m) return null;
@@ -7422,12 +7443,11 @@ function setPresence(sessionId, name, clickedStatus, skipConfirm) {
 }
 
 function mvpDeadline(sessionDate, sessionId) {
-  var months = {janvier:0,février:1,mars:2,avril:3,mai:4,juin:5,juillet:6,août:7,septembre:8,octobre:9,novembre:10,décembre:11};
-  var parts = sessionDate.split(' ');
-  if (parts.length !== 3) return null;
-  var day = parseInt(parts[0]);
-  var month = months[parts[1].toLowerCase()];
-  var year = parseInt(parts[2]);
+  /* Libellé de créneau → null : c'est ce refus qui empêche mvpIsOpen d'ouvrir un vote
+     sur une session d'inscription (cf. _bareSessionDay). */
+  var b = _bareSessionDay(sessionDate);
+  if (!b) return null;
+  var day = b.d, month = b.m, year = b.y;
   // Deadline : lendemain du match à 22h30 heure de Paris (gère CET/CEST)
   var approx = new Date(year, month, day + 1, 22, 30, 0);
   var offsetMs = new Date(approx.toLocaleString('en-US')) - new Date(approx.toLocaleString('en-US', {timeZone: 'Europe/Paris'}));
@@ -9011,7 +9031,7 @@ function _jrFiche(s){
   if (!me) return '';
   var A = [], B = [];
   (s.players || []).forEach(function(p){ (p.teamA ? A : B).push(p.name); });
-  var nA = (s.nameA || 'Blanche').split(' ')[0], nB = (s.nameB || 'Bleue').split(' ')[0];
+  var nA = (s.nameA || 'Blanche').split(' ')[0], nB = (s.nameB || 'Bleue').split(' ')[0];  /*split-ok: noms d'équipe, pas une date*/
   var f = _jrFacts(s);
   return '<div class="jr-fiche"><div class="jr-fi-h"><span>La fiche du match</span><span>' + s.date + '</span></div>'
     + '<div class="jr-fi-m"><div class="jr-fi-t' + (s.scoreWinner === 'A' ? ' win' : '') + '"><b>' + nA + '</b>' + A.join(', ') + '</div>'
@@ -10730,12 +10750,7 @@ async function _loadInscriptionSessions(){
                         :Promise.resolve(undefined);
     return Promise.all([sbGetRegistrations(slot.id), presPr]).then(function(_r){
       var regs=_r[0], byStatus=_r[1];
-      var shortDate='';
-      var parts=slot.label.split(' ');
-      // "Lundi 1ᵉʳ juin" → "1 juin" (sans exposants)
-      if(parts.length>=3) shortDate=parts.slice(1).join(' ').replace(/[ᵉʳˢᵉⁱᵒ]+/g,'');
-      else shortDate=slot.label.replace(/[ᵉʳˢᵉⁱᵒ]+/g,'');
-      shortDate=shortDate.replace(/\s*\([^)]*\)/g,'').trim();
+      var shortDate=_slotShortDate(slot.label);
       var s={
         id:slot.id,
         date:slot.label,
@@ -10772,11 +10787,7 @@ async function _loadInscriptionSessions(){
         _INS_SESSIONS.push(s);
       });
     }).catch(function(){
-      var shortDateFb='';
-      var partsFb=slot.label.split(' ');
-      if(partsFb.length>=3) shortDateFb=partsFb.slice(1).join(' ').replace(/[ᵉʳˢᵉⁱᵒ]+/g,'');
-      else shortDateFb=slot.label.replace(/[ᵉʳˢᵉⁱᵒ]+/g,'');
-      shortDateFb=shortDateFb.replace(/\s*\([^)]*\)/g,'').trim();
+      var shortDateFb=_slotShortDate(slot.label);
       var _fbS={id:slot.id,date:slot.label,shortDate:shortDateFb,fromInscription:true,regCount:0,availCount:0,players:[],locked:!slot.open,regs:[],bench:[],nameA:'Blanche ⚪',nameB:'Bleue 🔵',score:'— vs —',current:false};
       if(slot.tournament) _setTournamentTeams(_fbS,[],slot);
       _INS_SESSIONS.push(_fbS);
@@ -10823,12 +10834,21 @@ async function _loadInscriptionSessions(){
 }
 var _MN = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 
+/* « Lundi 1ᵉʳ juin 2026 (21h30) » → « 1 juin 2026 » : retire le jour de la semaine, les
+   exposants et les parenthèses, garde la décoration (« · Reprise 🔥 », lue par _dayTabLabel).
+   Était recopié deux fois dans _loadInscriptionSessions. */
+function _slotShortDate(label){
+  var s=(label||'').trim();
+  if(/^\S+\s+\S+\s+\S+/.test(s)) s=s.replace(/^\S+\s+/,'');
+  return s.replace(/[ᵉʳˢⁱᵒ]+/g,'').replace(/\s*\([^)]*\)/g,'').trim();
+}
+
 function _monthKey(dateStr){
   /* Un libelle peut porter un suffixe (« … 2026 · Reprise 🔥 ») : lire l'annee
      au dernier mot la ferait retomber sur 2026 en dur. */
   var d=(typeof _matchDayFromLabel==='function')?_matchDayFromLabel(dateStr):null;
   if(d) return _MN[d.getMonth()]+'-'+d.getFullYear();
-  var parts = (dateStr||'').trim().split(' ');
+  var parts = (dateStr||'').trim().split(' ');  /*split-ok: repli après _matchDayFromLabel*/
   for(var i=0;i<parts.length;i++){
     var p=parts[i].toLowerCase();
     if(_MN.indexOf(p)!==-1){

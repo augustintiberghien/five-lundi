@@ -53,7 +53,8 @@ enregistrer le score.
 | `flip_slot_colors.py <slot> [--dry-run]` | mêmes équipes, couleurs échangées |
 | `cancel-slot.yml` (`cancel_slot.py`) | annuler un créneau (supprime inscriptions, présences, compo, retire le créneau) |
 | `deploy-functions.yml` | redéployer les Edge Functions (tout ou rien) |
-| `scripts/pre-push` | hook : vérifie la syntaxe JS d'`index.html` |
+| `scripts/check_index.js` | syntaxe JS, dates découpées sur les espaces, noms globaux en double — lancé par le hook `scripts/pre-push`, `check.yml` (PR) et la répétition |
+| `rehearsal.yml` (`rehearsal.py`) | répétition à blanc du lundi soir, chaque dimanche ; issue d'alerte si un maillon casse |
 
 Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 

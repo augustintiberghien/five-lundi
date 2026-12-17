@@ -23,6 +23,7 @@ plusieurs `TZ` (`Europe/Paris`, `UTC`, `America/New_York`, `Asia/Tokyo`).
 (`· Reprise 🔥`, `(21h30)`, `1ᵉʳ`). Le piège est tombé **quatre fois** sur quatre fonctions
 différentes (`isPresenceVisible`, `_dateKey`, `getNextMatchDate`, `_monthKey`), dont une
 qui a masqué la feuille de match d'une reprise. → Toujours `_matchDayFromLabel()`.
+→ Depuis le 17 décembre 2026, `scripts/check_index.js` le refuse à chaque push et chaque PR.
 
 **`|| 7` transforme « aujourd'hui » en « dans une semaine ».** Le repli « prochain lundi »
 sautait le lundi courant. Méfiance envers tout `% 7 || 7`.
@@ -86,7 +87,8 @@ trancher** : l'écart d'équilibre est le seul argument utile, et il ne se devin
   2 min avant que le run automatique (correct) n'arrive. → `workflow_dispatch` manuel.
 - **Un token expire sans prévenir** : `GITHUB_PAT` (secrets Supabase) mort de mai à
   juillet, saisie du score cassée sans que personne ne le voie. → Le test `curl` à payload
-  vide de `CLAUDE.md`.
+  vide de `CLAUDE.md`. Depuis décembre 2026, vérifié chaque dimanche par la répétition
+  (sonde `{"check":"pat"}` de `trigger-lock`).
 - **`curl` ne teste pas le navigateur** : pas de préflight CORS. Tester l'`OPTIONS`
   explicitement.
 - **Ne jamais relayer le statut d'une API tierce** dans `new Response` : 204 avec un corps
