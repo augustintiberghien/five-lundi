@@ -33,7 +33,7 @@ surnoms, les rôles d'organisation et le ton. Les anecdotes, la santé, la famil
 | Thibault | Bibi |
 
 Les surnoms servent à varier, jamais à humilier : même règle que pour les formules sportives
-des articles (voir « Langage des articles » dans `CLAUDE.md`).
+des articles (voir « Langage des articles » dans `docs/ref/presse-et-articles.md`).
 
 ## Rôles d'organisation
 

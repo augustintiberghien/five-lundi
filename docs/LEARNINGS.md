@@ -1,7 +1,7 @@
 # Five Lundi — Leçons apprises
 
 Ce qui a coûté cher au moins une fois, condensé en règles. Le détail de chaque incident
-(dates, mesures, correctifs) est dans `CLAUDE.md` ; ici on ne garde que la leçon et où
+(dates, mesures, correctifs) est dans `docs/ref/` et `docs/journal.md` (index : `CLAUDE.md`) ; ici on ne garde que la leçon et où
 elle s'applique. État au 10 décembre 2026.
 
 ---
@@ -87,7 +87,7 @@ trancher** : l'écart d'équilibre est le seul argument utile, et il ne se devin
   2 min avant que le run automatique (correct) n'arrive. → `workflow_dispatch` manuel.
 - **Un token expire sans prévenir** : `GITHUB_PAT` (secrets Supabase) mort de mai à
   juillet, saisie du score cassée sans que personne ne le voie. → Le test `curl` à payload
-  vide de `CLAUDE.md`. Depuis décembre 2026, vérifié chaque dimanche par la répétition
+  vide de `docs/ref/score-et-vote.md`. Depuis décembre 2026, vérifié chaque dimanche par la répétition
   (sonde `{"check":"pat"}` de `trigger-lock`).
 - **`curl` ne teste pas le navigateur** : pas de préflight CORS. Tester l'`OPTIONS`
   explicitement.
