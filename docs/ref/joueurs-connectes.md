@@ -99,7 +99,7 @@ réorganiser** (demande de l'utilisateur : « partir de l'existant », design so
 des duos).
 
 - **Helpers** (près de `_myLinked`) : `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : l'étiquette `TOI` a été
-  **refusée par l'utilisateur** — ne pas la remettre, le surlignage suffit ; pas de « Toi : » non plus, « la personne sait qui elle est »). Style commun : liseré or fin `rgba(255,228,155,.3-.5)` + fond à 5 %, rien de plein.
+  **refusée par l'utilisateur** — ne pas la remettre, le surlignage suffit ; pas de « Toi : » non plus, « la personne sait qui elle est »). Style commun (17 décembre 2026) : **un projecteur doré, sans contour** — `--you-light`, dégradé radial or qui éclaire la ligne depuis la gauche (`.is-you`, lignes d'inscription, classement, duos, barres MVP), et depuis le coin haut-gauche sur la carte Joueurs ; au classement, le rang passe en or. L'ancien liseré or (encadré) a été **refusé** : « pas la vibe du site », ne pas le remettre.
   ⚠️ Ne jamais nommer une variable locale `_me` : elle masque le helper dans toute la fonction (hoisting) —
   c'est arrivé dans `_renderMvpInner` et `_updateSlotUI`, d'où `_myN`.
 - **Terrain** : ta carte cerclée d'or (`.is-you-player`).
@@ -109,7 +109,7 @@ des duos).
   (ou « 4 matchs sur 5 pour être classé ») sous la méthode ; **duos** ouverts sur toi, ta pastille en
   tête ; **hommes du match** : tes médaillons entourés et « Tes titres : … » ou « Pas encore de titre sur
   cette période · ton meilleur score : 3 voix (7 décembre) ».
-- **Joueurs** : ta fiche en premier, entourée. **Presse** : bouton « Mes articles · N › » sous le champ de
+- **Joueurs** : ta fiche en premier, éclairée (plus d'encadré). **Presse** : bouton « Mes articles · N › » sous le champ de
   recherche (il remplit le filtre existant). **À la une** : ta fiche joueur (`pl-<nom>`) assurée dans le
   rail, juste après le dernier article (`buildPlan`). **Inscriptions** : ta ligne surlignée, « banc · 2ᵉ
   remplaçant » si tu es au banc ; ta case dorée dans la bannière « en formation ».
