@@ -59,5 +59,8 @@ match. Vocabulaire de sport (« le cinq blanc / bleu », jamais « la Blanche »
 - Une seule définition par règle (pas de copie locale), jamais deux globales du même nom, jamais une locale `_me`.
 - Largeur unique 480 px sur ordinateur ; vérifier à 320 et 390 px dans Chromium **avec les vraies polices**.
 - Nouvelle vue plein écran : l'ajouter à `_visibleViewTab()` et aux masquages des autres `show*`.
+- Tout `:hover` va dans `@media (hover:hover) and (pointer:fine)` (sur iPhone il reste collé après un toucher).
+  Titre de section : le modèle « À la une » (capitales, or, filet), libellé utile ≥ 11 px, cartes sur le vert nuit.
+  Détail des revues mobile, chargement et cohérence du 17 décembre 2026 : `docs/ref/vues.md`.
 - `Invité` : nom générique, jamais de lien perso, note à revoir à chaque invité. Ne jamais ouvrir le lien perso
   d'un autre joueur : l'ouvrir, c'est l'activer.
