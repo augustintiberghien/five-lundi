@@ -1,8 +1,8 @@
 # Five Lundi — Leçons apprises
 
-Ce qui a coûté cher au moins une fois, condensé en règles. Le détail de chaque incident
-(dates, mesures, correctifs) est dans `docs/ref/` et `docs/journal.md` (index : `CLAUDE.md`) ; ici on ne garde que la leçon et où
-elle s'applique. État au 10 décembre 2026.
+Ce qui a coûté cher au moins une fois, condensé en règles. Les règles en vigueur sont dans `docs/ref/` ;
+le récit complet de chaque incident (dates, mesures) reste lisible par `git show 8ec84cb^:CLAUDE.md`. Ici,
+la leçon seulement. État au 17 décembre 2026.
 
 ---
 
@@ -43,7 +43,7 @@ l'appeler partout.
 
 **Deux déclarations du même nom, la seconde gagne en silence** (`_currentSeason` /
 `_seasonNow`, `list` écrasée par une variable du carrousel par hoisting). → `grep` le nom
-avant de déclarer une fonction dans ce fichier de 8 600 lignes.
+avant de déclarer une fonction dans ce fichier de 12 500 lignes.
 
 ## 3. Deux onglets ne doivent jamais se contredire
 

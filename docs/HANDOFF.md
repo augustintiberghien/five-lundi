@@ -1,99 +1,60 @@
 # Five Lundi — Passation
 
-Pour reprendre le projet sans tout relire. État au **10 décembre 2026** (`main` à
-`d96cc51`, PR #557). L'index des règles est `CLAUDE.md`, le détail dans `docs/ref/` et `docs/journal.md` ; les leçons condensées
-sont dans `docs/LEARNINGS.md`.
-
----
+Pour reprendre le projet sans tout relire. État au **17 décembre 2026**. Règles actives : `CLAUDE.md` ; détail par
+sujet : `docs/ref/` ; soirées : `docs/journal.md` ; leçons : `docs/LEARNINGS.md`.
 
 ## En une minute
-
-Site d'un five du lundi soir (Urban, 21h30) : inscriptions, compo équilibrée
-automatiquement, feuille de match, vote de l'homme du match, stats, articles façon
-journal. Un seul `index.html` (~0,7 Mo, ~8 600 lignes, pas de build) servi par GitHub
-Pages, Supabase pour les données vivantes, GitHub Actions pour figer la compo et
-enregistrer le score.
+Site d'un five du lundi soir (Urban, 21h30) : inscriptions, compo équilibrée automatiquement, feuille de match,
+vote de l'homme du match, stats, articles. Un seul `index.html` (~0,9 Mo, pas de build) sur GitHub Pages, Supabase
+pour le vivant, GitHub Actions pour figer la compo et enregistrer le score. Liens perso (un jeton par joueur) et
+notifications push en place depuis décembre 2026.
 
 ## Où en est la saison
+- 26-27 : 16 journées (s18 → s33). Dernière : **s33, 14 décembre, 10-7 blanc**, homme du match Ibrahima, article
+  et trois focus publiés.
+- Créneaux ouverts : `ins_dec_21`, `ins_dec_28`, sans contrainte `together`. `SEASON_RESUME` à `null`.
 
-- Saison **26-27** en cours : 15 journées jouées (s18 → s32). Dernière : **s32, 7 décembre,
-  11-7 pour le cinq blanc**, homme du match Samba. Article publié (8 décembre), plus un
-  focus « Henri, le gardien qui marque ».
-- Créneaux ouverts : **14, 21 et 28 décembre** (`ins_dec_14`, `ins_dec_21`, `ins_dec_28`).
-  Aucun ne porte de contrainte `together`.
-- `SEASON_RESUME` est à `null` (pas de trêve en cours).
-
-## Ce qui tourne tout seul chaque lundi
-
-| Heure (Paris) | Quoi | Comment |
+## Ce qui tourne tout seul
+| Quand (Paris) | Quoi | Comment |
 |---|---|---|
-| dès 10 inscrits | compo publiée et tenue à jour | `syncSharedTeams` → table `slot_sessions` |
-| 21h30 | compo figée en entrée `SESSIONS` | `lock-session.yml` (crons + déclenchement par le site via `trigger-lock`) |
-| 22h30 | formulaire de score, vote ouvert | front |
-| saisie du score | score + stats recalculées, commit « Auto : » | `submit-score` → `set-score.yml` → `set_score.py` + `update_stats.py` |
-| 22h30 le lendemain (ou 10 voix) | vote clos | front |
-| débrief | article (+ focus éventuel) | **à la main**, par Claude, à la demande |
+| dès 10 inscrits | compo publiée et tenue à jour | `syncSharedTeams` → `slot_sessions` |
+| 21h30 | compo figée en entrée `SESSIONS` | `lock-session.yml` (crons + `trigger-lock` déclenché par le site) |
+| 22h30 | saisie du score, vote ouvert | carte du joueur (lien perso) |
+| score saisi | score + stats, commit « Auto : » | `submit-score` → `set-score.yml` |
+| lendemain 22h30 ou 10 voix | vote clos | front |
+| en continu | notifications | triggers Supabase, `push-send`, `push-watch` |
+| dimanche 18h41 | répétition à blanc, issue si un maillon casse | `rehearsal.yml` |
 
 ## Ce qui reste manuel
+1. L'article (`ARTICLES['sNN']` + `publishedAt`) et les focus, une fois l'homme du match connu (procédure :
+   `docs/ref/presse-et-articles.md`).
+2. Le journal (`docs/journal.md`) après chaque match.
+3. Le niveau de chaque nouvel invité (`Invité` est un nom partagé).
+4. Les tournois (promotion manuelle).
+5. Si 21h30 passe sans session : `workflow_dispatch` de « Lock session du lundi 21h30 ».
 
-1. **L'article du match** dans `ARTICLES['sNN']` (avec `publishedAt`), une fois l'homme du
-   match connu. Demander le film du match. Faire valider tout focus avant publication.
-2. **Mettre à jour `docs/journal.md`** : table « Sessions existantes » et bloc « Joueurs actifs »
-   après chaque match.
-3. **Notes de l'Invité** : à redemander pour chaque invité (nom générique partagé).
-4. **Tournois** (4 équipes) : promotion manuelle, ni le lock ni les outils ne les gèrent.
-5. **Si 21h30 passe sans session figée** : `workflow_dispatch` sur « Lock session du lundi
-   21h30 ». Jamais de compo retapée de mémoire.
-
-## Outils en service
-
+## Outils
 | Outil | Usage |
 |---|---|
-| `republish_compo.py <slot> [--dry-run] [--blue <joueur>]` | forcer la régénération après un changement de règle, de notes ou de `together` (après merge, avant 21h30) |
+| `republish_compo.py <slot> [--dry-run] [--blue <joueur>]` | régénérer une compo publiée (après merge, avant 21h30) |
 | `flip_slot_colors.py <slot> [--dry-run]` | mêmes équipes, couleurs échangées |
-| `cancel-slot.yml` (`cancel_slot.py`) | annuler un créneau (supprime inscriptions, présences, compo, retire le créneau) |
+| `cancel-slot.yml` (`cancel_slot.py`) | annuler un créneau |
 | `deploy-functions.yml` | redéployer les Edge Functions (tout ou rien) |
-| `scripts/check_index.js` | syntaxe JS, dates découpées sur les espaces, noms globaux en double — lancé par le hook `scripts/pre-push`, `check.yml` (PR) et la répétition |
-| `rehearsal.yml` (`rehearsal.py`) | répétition à blanc du lundi soir, chaque dimanche ; issue d'alerte si un maillon casse |
+| `push-setup.yml` | appliquer une migration (`migration_file`), clés VAPID |
+| `scripts/check_index.js` | contrôle d'`index.html` (hook `pre-push`, `check.yml`, répétition) |
+| `rehearsal.yml` (`rehearsal.py`) | répétition du dimanche ; `REHEARSAL_DATE` pour un autre lundi |
 
-Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
+`archive/` : déjà appliqué, ne pas relancer. Liens perso : générés dans l'éditeur SQL de Supabase uniquement.
 
-## Comment livrer un changement
-
-- Pas de push direct sur `main` (403) : branche → PR → merge squash → resynchroniser.
-- Dans cette session, la CLI `gh` ne passe que par `gh api` (REST) ; les outils
-  `mcp__github__*` cités dans la doc n'y sont pas forcément.
-- **Toujours partir de `origin/main` frais**, surtout un mardi (deux commits automatiques
-  la veille).
-- Après modification du calcul des stats : `_computeStats(null)` ≡ `PLAYER_STATS` /
-  `PAIR_STATS` (26 joueurs, 200 paires au 10 décembre 2026, après s32). Après modification de l'algo d'équilibrage : rejouer l'extraction node de
-  `lock_session.py` (tout helper doit vivre dans le bloc `AUTO-TEAM BALANCING` ou être
-  ajouté à la liste d'extraction).
-- Vérifier dans Chromium avec les vraies polices, à 320 et 390 px.
-
-## Secrets et accès
-
-- `SB_URL` / `SB_KEY` (anon) sont en clair dans `index.html` : lecture des tables
-  `registrations`, `presences`, `votes`, `slot_sessions`.
-- `GITHUB_PAT` (fine-grained, Actions read/write, dépôt `five-lundi`) vit dans les secrets
-  **Supabase**. Il expire : test de diagnostic dans `docs/ref/score-et-vote.md` (« Saisie du score »).
-
-## Points ouverts / dettes connues
-
-- **Couleur annoncée après désistement** : tient ~90 % du temps (égalité de
-  `_anchorColors` tranchée par `_halfHash`). La rendre stricte demande de toucher front
-  **et** `lock_session.py` ensemble.
-- **Vote sous le mauvais nom** : seul le libellé du bouton protège. Piste non faite :
-  vote corrigeable tant que le scrutin est ouvert (vérifier d'abord les RLS de `votes`).
-- **`Invité`** cumule la forme de tous les invités successifs. Vraie correction : un nom
-  par invité (fait pour Samba).
-- **Notifications push** : code complet, jamais branché. Prérequis : authentification
-  d'abord, puis VAPID, migration, déploiement. Ne pas recocher le backlog sans elle.
-- **Fausses pubs** : ~25 au maximum avant de passer la rangée de points en compteur à
-  320 px.
+## Points ouverts
+- **Biais blanc** : 14 victoires blanches sur 16 depuis la reprise, non expliqué par les notes. Demander au groupe
+  qui porte les chasubles, qui choisit le côté et qui engage, avant de toucher à l'algorithme.
+- Couleur annoncée après désistement : tient ~90 % du temps (`_anchorColors`). La rendre stricte : front **et**
+  `lock_session.py` ensemble.
+- Vote corrigeable tant que le scrutin est ouvert : non fait (vérifier la RLS de `votes`).
+- `slot_sessions` inscriptible en anon : une compo forgée peut déclencher un push.
+- Fausses pubs : ~25 au maximum avant de passer la rangée de points en compteur.
+- Données (`SESSIONS`, stats) dans `index.html` : migration vers Supabase envisagée pour la trêve de juillet.
 
 ## Projet parallèle
-
-`mobile/` : application React Native « Locker Room » (vision dans `mobile/VISION.md`,
-backlog dans `docs/ref/mobile.md`). Prochaine étape annoncée : doc de vision ; l'authentification
-débloque aussi les notifications push du site.
+`mobile/` : application React Native (vision `mobile/VISION.md`, backlog `docs/ref/mobile.md`).

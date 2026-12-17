@@ -2,7 +2,8 @@
 
 Site du five du lundi soir (Urban, 21h30) : un seul `index.html` (~0,9 Mo, pas de build) sur GitHub Pages,
 Supabase pour le vivant, GitHub Actions pour le lock et le score. Ici, les règles actives seulement :
-**le détail et l'historique sont dans `docs/`, lire la fiche du sujet avant d'y toucher.**
+**le détail est dans `docs/`, lire la fiche du sujet avant d'y toucher** (récits complets d'avant le
+17 décembre 2026 : `git show 8ec84cb^:CLAUDE.md`).
 
 ## Où lire quoi
 | Sujet | Fiche |
