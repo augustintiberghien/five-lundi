@@ -1,0 +1,76 @@
+name: Répétition du dimanche
+
+# Rejoue à blanc toute la chaîne du lundi soir (lock simulé à 21h35, score déjà
+# enregistré renvoyé, préflights CORS, jeton GitHub des Edge Functions, stats,
+# horloges, site en ligne) pour que les pannes silencieuses se voient le dimanche,
+# pas à 22h30 le lundi. N'écrit rien. Détail : .github/scripts/rehearsal.py.
+#
+# Alerte : si un maillon est cassé, une issue « ⚠️ Répétition du dimanche » est
+# ouverte (ou complétée) — GitHub la notifie au propriétaire du dépôt, sur l'appli
+# mobile comme par e-mail. Elle est refermée d'elle-même à la répétition suivante
+# qui passe.
+
+on:
+  schedule:
+    # Dimanche 17h41 UTC = 18h41 Paris l'hiver, 19h41 l'été. Le scheduler de GitHub
+    # peut retarder de plusieurs heures : sans conséquence ici, il reste la nuit.
+    - cron: '41 17 * * 0'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Lundi à répéter (AAAA-MM-JJ). Vide = le lundi qui vient.'
+        required: false
+        default: ''
+
+concurrency:
+  group: rehearsal
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Répétition à blanc
+        id: run
+        continue-on-error: true
+        env:
+          REHEARSAL_DATE: ${{ inputs.date }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 .github/scripts/rehearsal.py
+
+      - name: Alerte (issue) si un maillon est cassé
+        if: steps.run.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -f rehearsal.md ] || printf '## ❌ La répétition a planté avant de produire son rapport\n' > rehearsal.md
+          printf '\n[Voir le run](%s)\n' "$RUN_URL" >> rehearsal.md
+          num=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+                --jq '[.[] | select(.title | startswith("⚠️ Répétition du dimanche"))][0].number // empty')
+          if [ -n "$num" ]; then
+            gh api "repos/${{ github.repository }}/issues/$num/comments" -F body=@rehearsal.md > /dev/null
+          else
+            gh api "repos/${{ github.repository }}/issues" \
+              -f title="⚠️ Répétition du dimanche : un maillon du lundi soir est cassé" \
+              -F body=@rehearsal.md > /dev/null
+          fi
+          exit 1
+
+      - name: Refermer l'alerte si tout repasse
+        if: steps.run.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for num in $(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" \
+                       --jq '.[] | select(.title | startswith("⚠️ Répétition du dimanche")) | .number'); do
+            printf '✅ La répétition repasse. [Run](%s)\n' "$RUN_URL" > ok.md
+            gh api "repos/${{ github.repository }}/issues/$num/comments" -F body=@ok.md > /dev/null
+            gh api -X PATCH "repos/${{ github.repository }}/issues/$num" -f state=closed > /dev/null
+          done

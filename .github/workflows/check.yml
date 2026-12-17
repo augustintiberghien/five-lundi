@@ -1,0 +1,26 @@
+name: Contrôle d'index.html
+
+# Bloque une pull request qui casserait la syntaxe JS, relirait une date en la
+# découpant sur les espaces (le piège tombé quatre fois) ou déclarerait deux fois
+# le même nom global. Même script que le hook pre-push et la répétition du dimanche.
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'scripts/check_index.js'
+      - '.github/workflows/check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'scripts/check_index.js'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - run: node scripts/check_index.js index.html

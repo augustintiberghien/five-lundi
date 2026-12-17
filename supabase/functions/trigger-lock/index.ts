@@ -48,6 +48,26 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: { ...corsHeaders(), 'Access-Control-Max-Age': '86400' } })
   }
 
+  // Sonde de la répétition du dimanche (rehearsal.py) : {"check":"pat"} vérifie que
+  // GITHUB_PAT est encore valide et autorisé, par une simple lecture du workflow, sans
+  // rien déclencher. C'est le même secret que submit-score : de mai à juillet 2026 il a
+  // expiré sans que personne ne le voie, et la saisie du score depuis le site était morte.
+  // Testée avant la fenêtre horaire : un lundi après 21h30, elle ne doit pas lancer le lock.
+  let body: { check?: string } = {}
+  try { body = await req.json() } catch { /* corps vide : appel du site */ }
+  if (body && body.check === 'pat') {
+    const probe = await fetch(
+      'https://api.github.com/repos/augustintiberghien/five-lundi/actions/workflows/set-score.yml',
+      { headers: { Authorization: `token ${GITHUB_PAT}`, Accept: 'application/vnd.github.v3+json' } }
+    )
+    await probe.body?.cancel()
+    // Toujours 200 : le verdict est dans le corps, jamais le statut de GitHub relayé.
+    return new Response(JSON.stringify({ pat: probe.ok ? 'ok' : 'ko', github_status: probe.status }), {
+      status: 200,
+      headers: { ...corsHeaders(), 'Content-Type': 'application/json' },
+    })
+  }
+
   // Garde-fou serveur : le lock ne peut rien faire hors du lundi soir. lock_session.py
   // cherche un créneau daté d'aujourd'hui, donc passé minuit il sort de toute façon à
   // vide. On refuse ici pour ne pas dépenser de minutes Actions sur un appel inutile.

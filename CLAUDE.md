@@ -82,7 +82,19 @@ La composition (tableau `players`) est **figée définitivement à 21h30** le so
 (`'Lundi 31 août 2026 · Reprise 🔥'`, `'Lundi 22 juin 2026 (21h30)'`,
 `'Lundi 1ᵉʳ juin 2026'`). Toute lecture de date doit passer par
 `_matchDayFromLabel()` (regex `jour + mois + année`, exposants et décorations
-tolérés), jamais par un `split(' ')` attendant exactement 3 mots.
+tolérés), jamais par un `split(' ')` attendant exactement 3 mots. Une **date nue d'entrée
+`SESSIONS`** (« 14 décembre 2026 ») se lit par `_bareSessionDay()`, volontairement stricte :
+elle refuse les libellés de créneau, et `mvpIsOpen` compte sur ce refus.
+
+**Vérifié automatiquement depuis le 17 décembre 2026** : `scripts/check_index.js` (hook
+`pre-push`, workflow `check.yml` sur chaque PR, répétition du dimanche) refuse tout
+`.split(' ')` / `.split(/\s+/)` dans `index.html`. Un découpage qui ne lit pas une date se
+marque sur sa ligne : `/*split-ok: raison*/`. Le même script refuse aussi deux déclarations
+globales du même nom (la seconde gagne en silence) et toute erreur de syntaxe JS. Les dix
+derniers découpages ont été remplacés ce jour-là (`_bareSessionDay`, `_dayMonthLabel`,
+`_slotShortDate`) ou marqués ; comparaison ancien/nouveau sur les 33 dates et 26 libellés,
+sous quatre fuseaux : identiques, sauf un mois en majuscule (« Décembre »), que
+`_matchDateParis` refusait et que `mvpDeadline` acceptait — les deux lisent désormais pareil.
 
 Constaté le 24 août 2026 : `isPresenceVisible` / `isPresenceLocked` découpaient
 par espaces, donc `ins_aug_31` passait pour illisible → **feuille de match
@@ -541,14 +553,40 @@ Règle générale : ne jamais repasser tel quel le statut d'une API tierce dans
 `new Response`. Les « null body status » (101, 103, 204, 205, 304) font lever le
 constructeur dès qu'un corps est fourni.
 
-### Répétition générale : comment tester la soirée sans rien casser
+### Répétition générale : automatique chaque dimanche (depuis le 17 décembre 2026)
 
-Rejouée le 4 septembre 2026 avant le match du 7. Aucun de ces tests n'écrit quoi que ce
-soit dans `main` :
+Workflow **« Répétition du dimanche »** (`rehearsal.yml`, dimanche 17h41 UTC, et
+`workflow_dispatch` avec une date au choix) → `.github/scripts/rehearsal.py`. Il rejoue
+à blanc tout ce qui suit, **n'écrit rien**, et classe chaque maillon ✅ / ⚠️ / ❌ dans le
+résumé du run. Au moindre ❌, il ouvre (ou complète) l'issue **« ⚠️ Répétition du
+dimanche… »**, notifiée par GitHub ; la répétition suivante qui passe la referme.
 
-- **Lock** : copier `index.html` dans un dossier de travail, remplacer
-  `now = datetime.now(PARIS)` par la date du lundi à 21h35 dans une copie de
-  `lock_session.py`, lancer, puis lire l'entrée `SESSIONS` produite. Vérifier que le
+| Maillon | Ce qui est vérifié |
+|---|---|
+| index.html | `scripts/check_index.js` (syntaxe, dates découpées, noms en double) |
+| Site en ligne | Pages sert le même `index.html` que `main` (attend jusqu'à 6 min un déploiement) |
+| Supabase, préflights | lecture anon ; `OPTIONS` de `submit-score`, `trigger-lock`, `profile-save`, `push-send` avec les en-têtes que le site envoie |
+| Saisie du score | `submit-score` avec `{}` → « Champs manquants » |
+| Jeton GitHub | `trigger-lock` avec `{"check":"pat"}` : lit le workflow `set-score.yml` avec `GITHUB_PAT`, sans rien déclencher (sonde testée **avant** la fenêtre du lundi soir) |
+| Push, déploiement | clé VAPID servie ; `SUPABASE_ACCESS_TOKEN` valide et toutes les fonctions déployées |
+| Lock du lundi | `lock_session.py` avec `LOCK_NOW=<lundi>T21:35 LOCK_DRY_RUN=1 LOCK_REPORT=…` : compo publiée à jour (sinon ❌, avec la commande `republish_compo.py`), algo **rejoué dans node même si la compo est à jour** (extraction vérifiée), effectif complet (sinon ⚠️) |
+| Score, stats | score déjà enregistré de la dernière session renvoyé à `set_score.py` + `update_stats.py` sur une copie → aucun changement ; `_computeStats(null)` ≡ `PLAYER_STATS` / `PAIR_STATS` |
+| Horloges | `_matchDateParis` / `mvpDeadline` du lundi : 22h30 → lendemain 22h30 Paris, sous `Europe/Paris`, `UTC`, `America/New_York`, `Asia/Tokyo` |
+
+« Algo rejoué : répartition différente de la compo publiée » n'est **pas** une alerte : la
+forme bouge après chaque match, et le lock reprend la compo annoncée tant que les dix
+titulaires n'ont pas changé (cf. « Changer une règle ne recalcule rien »).
+
+Lancer à la main : `python3 .github/scripts/rehearsal.py` (`REHEARSAL_DATE=2026-12-28`
+pour un autre lundi, `REHEARSAL_PAGES_WAIT=0` pour ne pas attendre Pages ; une branche non
+mergée diffère forcément du site en ligne).
+
+Procédure manuelle d'origine (4 septembre 2026), dont le workflow est la version
+automatique :
+
+- **Lock** : copier `index.html` dans un dossier de travail et lancer `lock_session.py`
+  avec `LOCK_NOW` / `LOCK_DRY_RUN=1` (avant décembre 2026 : en éditant une copie du script),
+  puis lire l'entrée `SESSIONS` produite. Vérifier que le
   message « compo publiée absente ou périmée » **n'apparaît pas** (sinon la compo
   `slot_sessions` est désynchronisée et le lock reshufflera tout).
 - **Score** : renvoyer le score **déjà enregistré** d'une session passée à

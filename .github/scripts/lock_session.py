@@ -20,11 +20,30 @@ TRIGGER = os.environ.get('TRIGGER', 'schedule')
 PARIS = ZoneInfo('Europe/Paris')
 now = datetime.now(PARIS)
 
+# ── Mode répétition (rehearsal.py, le dimanche) ──
+# LOCK_NOW   : horloge imposée, ISO à l'heure de Paris (ex. 2026-12-21T21:35).
+# LOCK_DRY_RUN=1 : rien n'est écrit ; l'algo est rejoué dans node même si la compo
+#              publiée est à jour, pour vérifier l'extraction depuis index.html.
+# LOCK_REPORT : chemin d'un JSON où consigner ce qui se serait passé.
+DRY_RUN = os.environ.get('LOCK_DRY_RUN') == '1'
+if os.environ.get('LOCK_NOW'):
+    now = datetime.fromisoformat(os.environ['LOCK_NOW']).replace(tzinfo=PARIS)
+_REPORT = {'now': now.strftime('%Y-%m-%d %H:%M'), 'dry_run': DRY_RUN}
+
+
+def report(**kw):
+    """Complète le rapport de répétition (sans effet hors répétition)."""
+    _REPORT.update(kw)
+    if os.environ.get('LOCK_REPORT'):
+        with open(os.environ['LOCK_REPORT'], 'w', encoding='utf-8') as f:
+            json.dump(_REPORT, f, ensure_ascii=False, indent=1)
+
 # Le cron tourne en UTC à 19h35 ET 20h35 le lundi pour couvrir été/hiver :
 # seule l'exécution qui tombe après 21h30 heure de Paris fait le travail.
 if TRIGGER == 'schedule':
     if now.weekday() != 0 or (now.hour, now.minute) < (21, 30):
         print(f"Pas encore lundi 21h30 à Paris ({now:%A %H:%M}) — rien à faire")
+        report(status='too_early')
         sys.exit(0)
 
 with open('index.html', encoding='utf-8') as f:
@@ -60,15 +79,18 @@ for line in slots_block.group(1).split('\n'):
 
 if not today_slot:
     print(f"Aucun créneau d'inscription pour aujourd'hui ({now:%d/%m/%Y}) — rien à faire")
+    report(status='no_slot')
     sys.exit(0)
 
 if today_slot['tournament']:
     print(f"⚠️ {today_slot['id']} est un tournoi (4 équipes) — promotion manuelle requise")
+    report(status='tournament', slot=today_slot['id'])
     sys.exit(0)
 
 date_str = f"{now.day} {MONTH_NAMES[now.month]} {now.year}"
 if re.search(rf"date:'{re.escape(date_str)}'", content):
     print(f"Une session datée du {date_str} existe déjà dans SESSIONS — rien à faire")
+    report(status='already_locked')
     sys.exit(0)
 
 print(f"Créneau du jour : {today_slot['id']}")
@@ -107,9 +129,11 @@ effective = [n for n in starters + bench_raw if n not in absents][:10]
 print('Inscrits :', ', '.join(names))
 print('Absents  :', ', '.join(sorted(absents)) or '—')
 print('Titulaires effectifs :', ', '.join(effective))
+report(slot=today_slot['id'], registered=len(names), absents=sorted(absents), effective=effective)
 
 if len(effective) < 10:
     print(f'Seulement {len(effective)} titulaires effectifs — match incomplet, pas de lock')
+    report(status='incomplete')
     sys.exit(0)
 
 
@@ -173,13 +197,26 @@ row = rows[0] if rows else {}
 players = row.get('players') or []
 note_a, note_b = row.get('note_a'), row.get('note_b')
 
-if {p['name'] for p in players} != set(effective):
+stale = {p['name'] for p in players} != set(effective)
+report(published=bool(players), stale=stale)
+if stale:
     print('Compo publiée absente ou périmée — régénération avec l\'algo du site')
     together = parse_together(today_slot['line'])
     if together:
         print('Contrainte together :', ' | '.join(', '.join(g) for g in together))
     gen = generate_compo(content, effective, together)
     players, note_a, note_b = gen['players'], gen['note_a'], gen['note_b']
+    report(regen_ok=True)
+elif DRY_RUN:
+    # Répétition : rejouer l'algo quand même. Le soir du match, il ne tourne que si la
+    # compo publiée est périmée — c'est-à-dire précisément quand on en a besoin. Un helper
+    # sorti du bloc AUTO-TEAM BALANCING ne se verrait donc qu'à ce moment-là.
+    gen = generate_compo(content, effective, parse_together(today_slot['line']))
+    same = ({p['name'] for p in gen['players'] if p['teamA']} in
+            ({p['name'] for p in players if p['teamA']}, {p['name'] for p in players if not p['teamA']}))
+    print('Algo rejoué dans node :', 'même répartition que la compo publiée' if same
+          else 'répartition différente de la compo publiée (notes ou règles changées depuis la publication)')
+    report(regen_ok=True, regen_same_as_published=same)
 
 # ── Ancrage des couleurs sur la compo annoncée (slot_sessions) ──
 # La couleur annoncée avant 21h30 fait foi. teamA=true → Blanche ⚪, teamA=false → Bleue 🔵.
@@ -202,6 +239,7 @@ if announced:
             p['teamA'] = not p['teamA']
             p['y'] = 100 - p['y']
         note_a, note_b = note_b, note_a
+        report(colors_realigned=True)
 
 # ── Ancrage des positions sur la compo annoncée ──
 # Aucun joueur actif n'a le rôle 'Gardien' : _assignPositions retombe alors sur
@@ -257,6 +295,14 @@ content = content.replace('var SESSIONS = [', 'var SESSIONS = [' + entry, 1)
 # Fermer les inscriptions du créneau promu
 new_line = today_slot['line'].replace('open:true', 'open:false')
 content = content.replace(today_slot['line'], new_line, 1)
+
+if DRY_RUN:
+    report(status='ok', session=f's{next_n}', bench=bench,
+           white=sorted(p['name'] for p in players if p['teamA']),
+           blue=sorted(p['name'] for p in players if not p['teamA']),
+           note_a=note_a, note_b=note_b)
+    print(f"[répétition] s{next_n} ({date_str}) serait figée — rien n'est écrit")
+    sys.exit(0)
 
 with open('index.html', 'w', encoding='utf-8') as f:
     f.write(content)
