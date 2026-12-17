@@ -111,3 +111,33 @@ sont en dur dans `<div id="forming-banner">` (affichage d'avant le JS) : les ten
 
 ## Icônes
 `manifest.json`, `manifest-ios.json`, `icon-192.png` (aussi pour `sw.js`), `icon-512.png`, `apple-touch-icon.png`.
+
+## Revues mobile, chargement et cohérence (17 décembre 2026)
+Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste-skill (sans ses images).
+- **Mobile** (`mobile-native`) : `:hover` décoratifs réservés à la souris — le 2ᵉ toucher sur un joueur ne refermait
+  plus son hexagone (`.player:hover` collant malgré le retrait de `hex-active`). Base tactile en tête du CSS
+  (`touch-action:manipulation`, pas de flash, libellés de boutons non sélectionnables) ; fenêtres en `dvh` et
+  `overscroll-behavior:contain`.
+- **Chargement** (`fix-layout-shift`, 4G lente, cache vide, 390 et 1440 px) : décalage cumulé de l'accueil
+  0,63 → 0,04 (téléphone), 0,20 → 0,01 (ordinateur) ; onglet Inscriptions 0,145 → 0.
+  - Filet de secours (Supabase muet) à **12 s** : à 6 s il peignait le match précédent avant l'atterrissage.
+  - Places réservées : `.tabs:empty` (160 px, 196 px sous 360 px — **à remesurer si le calendrier change**),
+    `#countdown-timer` (28 × 118 px), `.session-header.sh-wait` (retirée par `renderSession`), écran de chargement
+    à la hauteur du terrain (mêmes formules que `.pitch-wrap`).
+  - Inscriptions : `_REGS_SEEN` (dernière lecture de `sbGetRegistrations`) affichée d'emblée, puis relue.
+  - Vote **clos** : votes en `localStorage` `mvp_votes_v1_<id>`, carte du résultat d'emblée à la visite suivante ;
+    une lecture ratée (`[]`) n'écrase jamais le cache. Première visite d'un match joué : la carte arrive encore
+    après le terrain (pas de hauteur fiable à réserver, elle varie de 400 à 780 px).
+- **Cohérence** (`impeccable critique`, propositions validées par l'utilisateur ; bloc CSS « Revue de cohérence »
+  en fin de `<style>`) :
+  - une seule commande de période dans Stats / Joueurs / Presse : `body.tab-view` (posée par `setActiveTab`) masque
+    la ligne des saisons du calendrier ; `.st-seg` au style des pastilles `.season-btn` ;
+  - un seul modèle de titre de section, celui de `.une-h`, sans emoji : `.stats-header`, `.pr-sec-h`,
+    `.presence-title` (les sous-titres `.dq-h` restent un cran en dessous) ;
+  - cartes Focus (`.fc-card`) et fenêtres (`.cf-box`, `.modal-inner`) sur le vert nuit, plus de barre violette sur
+    le côté ; le violet ne vit que dans l'étiquette `.fc-k` ;
+  - plancher de 11 px (`.69rem`) pour les libellés utiles ; initiales or sur vert pour les joueurs sans photo ;
+  - fausses notifications (`.fa-toast`) en haut de l'écran ; le rail « À la une » masque l'article du match
+    affiché (`data-sid`, `_uneHideRead`).
+  - Gardé tel quel (choix de l'utilisateur) : « À la une », pubs et pied de page en bas de chaque vue.
+
