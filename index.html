@@ -106,6 +106,20 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .cal-block{border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
   background:linear-gradient(135deg,#0d2418,#07120c);
   padding:.5rem .55rem .3rem}
+/* Place réservée au calendrier tant que buildTabs ne l'a pas construit (fin du script, plusieurs
+   secondes sur une connexion lente) : sans elle, les 160 px du bloc arrivaient d'un coup et
+   poussaient toute la page. Hauteurs mesurées le 17 décembre 2026 : 160 px, 196 px à 320 px
+   (les dates passent sur deux lignes). Un cadre vide du même gabarit, pas un trou. */
+/* Écran de chargement à la hauteur du terrain qui le remplace (mêmes formules que .pitch-wrap),
+   et en-tête d'attente à sa hauteur finale (86 px, 79 px à 320 px) : le terrain arrivait plus
+   grand que le ballon et repoussait « À la une ». Mesuré le 17 décembre 2026. */
+#forming-banner:has(> .loading-banner){min-height:calc(min(100vw - 2rem,480px) * 1.5);display:flex;align-items:center;justify-content:center}
+@media (max-width:420px){#forming-banner:has(> .loading-banner){min-height:max(480px,calc((100vw - 1rem) * 13 / 8))}}
+.session-header.sh-wait{min-height:86px}
+@media (max-width:359px){.session-header.sh-wait{min-height:79px}}
+.tabs:empty{min-height:160px;border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
+  background:linear-gradient(135deg,#0d2418,#07120c)}
+@media (max-width:359px){.tabs:empty{min-height:196px}}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
   padding:0 .25rem .5rem}
 .cal-title{font-family:'Saira Condensed',sans-serif;font-size:.58rem;font-weight:700;
@@ -1761,7 +1775,7 @@ header{padding-top:.7rem}
   padding:.6rem 0 .75rem;margin-bottom:0}
 .countdown-label{margin-bottom:0}
 .countdown-label::before,.countdown-label::after{display:none}
-#countdown-timer{gap:4px}
+#countdown-timer{gap:4px;min-height:28px;min-width:118px}
 .cd-unit{flex-direction:row;align-items:baseline;gap:2px;padding:3px 7px;min-width:0;border-radius:6px}
 .cd-unit b{font-size:18px}
 .cd-unit small{font-size:9px;margin-top:0}
@@ -2013,7 +2027,7 @@ button,.mc,[data-me]{touch-action:manipulation}
 
 <div class="tabs" id="tabs"></div>
 
-<div class="session-header" id="session-header">
+<div class="session-header sh-wait" id="session-header">
   <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
   <div class="vs-block" id="score-block"></div>
@@ -3034,6 +3048,7 @@ function renderTournament(s) {
 }
 
 function renderSession(s){
+  var _shw=document.getElementById('session-header'); if(_shw) _shw.classList.remove('sh-wait');
   // Tournoi avant le check formation (un tournoi a s.players=[] mais s.tournamentTeams défini)
   if(s.fromInscription && s.tournamentTeams){ renderTournament(s); return; }
   // Sessions d'inscription en formation (< 10 joueurs)
@@ -6127,10 +6142,16 @@ function _resyncSharedCompo(slot, regs, byStatus){
   return syncSharedTeams(s, regs, byStatus).catch(function(){ return false; });
 }
 
+/* Dernière liste lue par créneau : l'onglet Inscriptions l'affiche tout de suite, puis la
+   relit. Avant, chaque carte s'ouvrait sur « Chargement… » et grandissait de ~270 px à
+   l'arrivée de la réponse, alors que le démarrage venait de lire les mêmes listes. */
+var _REGS_SEEN = {};
 async function sbGetRegistrations(slotId) {
   var r = await fetch(SB_URL + '/rest/v1/registrations?slot_id=eq.' + encodeURIComponent(slotId) + '&order=registered_at.asc&select=player_name', {headers: sbHeaders()});
   if (!r.ok) throw new Error('sbGetReg ' + r.status);
-  return r.json();
+  var d = await r.json();
+  _REGS_SEEN[slotId] = d;
+  return d;
 }
 async function sbRegister(slotId, name) {
   var r = await fetch(SB_URL + '/rest/v1/registrations', {
@@ -7543,7 +7564,16 @@ function renderMvpSection(s) {
   wrap.style.display = 'block';
   wrap.classList.remove('mvp-done', 'has-hero');
   wrap.innerHTML = '<div class="mvp-title">🏅 Homme du match</div><div id="mvp-inner" style="text-align:center;color:rgba(255,255,255,.3);font-size:.72rem;padding:.5rem 0">Chargement…</div>';
+  /* Scrutin clos (deadline passée) : les votes ne bougent plus, on les garde sur le
+     téléphone et la carte s'affiche d'emblée à la visite suivante. Avant, « Chargement… »
+     (~100 px) devenait la carte du résultat (~740 px) et poussait le terrain hors de
+     l'écran. Une lecture ratée rend [] : on ne l'enregistre pas, on ne repeint pas dessus. */
+  var _vk = 'mvp_votes_v1_' + s.id, _vc = null, _closed = mvpIsClosed(s);
+  if (_closed) { try { _vc = JSON.parse(localStorage.getItem(_vk) || 'null'); } catch(e) {} }
+  if (_vc && _vc.length) _renderMvpInner(s, _vc); else _vc = null;
   sbGetVotes(s.id).then(function(votes) {
+    if (_vc && (!votes.length || JSON.stringify(votes) === JSON.stringify(_vc))) return;
+    if (_closed && votes.length) { try { localStorage.setItem(_vk, JSON.stringify(votes)); } catch(e) {} }
     _renderMvpInner(s, votes);
   });
 }
@@ -9991,6 +10021,8 @@ function renderInscriptions(){
   wrap.innerHTML=html;
 
   INSCRIPTION_SLOTS.filter(function(slot){ return slot.open; }).forEach(function(slot){
+    var _seen5=_REGS_SEEN[slot.id], _seenM=slot.matchEvent?_REGS_SEEN[slot.matchEvent.id]:[];
+    if(_seen5 && _seenM) _updateSlotUI(slot, _seen5, myName, _seenM);
     var fivePromise=sbGetRegistrations(slot.id);
     var matchPromise=slot.matchEvent ? sbGetRegistrations(slot.matchEvent.id) : Promise.resolve([]);
     Promise.all([fivePromise, matchPromise]).then(function(results){
@@ -11349,7 +11381,10 @@ if(!defaultSession){
   var _pw=document.querySelector('.pitch-wrap');
   if(_pw) _pw.style.display='none';
 }
-// Timeout de sécurité : si Supabase ne répond pas en 6s, afficher le créneau de secours
+// Timeout de sécurité : si Supabase ne répond pas en 12s, afficher le créneau de secours.
+// 6 s jusqu'au 17 décembre 2026 : sur une connexion lente (4G faible), Supabase répond en ~7 s,
+// le secours peignait alors le dernier match joué, puis l'atterrissage basculait sur le lundi
+// suivant — toute la page changeait sous le doigt. L'écran de chargement reste en attendant.
 var _insLoadDone=false;
 var _insLoadTimer=setTimeout(function(){
   if(_insLoadDone) return;
@@ -11373,7 +11408,7 @@ var _insLoadTimer=setTimeout(function(){
   var pw2=document.querySelector('.pitch-wrap'); if(pw2) pw2.style.display='none';
   var sh=document.getElementById('session-header'); if(sh) sh.style.display='none';
   var sb=document.getElementById('score-block'); if(sb) sb.style.display='none';
-}, 6000);
+}, 12000);
 // Charger les sessions d'inscription (affiche la 1ère si aucune session régulière active)
 
 /* ── FILET DE SÉCURITÉ DU LOCK 21h30 ──
