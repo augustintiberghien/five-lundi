@@ -57,14 +57,15 @@ s'il est la session d'arrivée (`_meSession`).
   perso » (`.mvp-wait`) ; sous « Je suis » : « 🔒 Ton prénom est grisé ? Ouvre ton lien perso… ».
 
 ## « C'est toi »
-Pour un lien perso seulement (`presence_name` n'est qu'une supposition), sans rien réorganiser : liseré or fin
-et fond à 5 %. Helpers `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : **pas d'étiquette `TOI`**, ni « Toi : »).
+Pour un lien perso seulement (`presence_name` n'est qu'une supposition), sans rien réorganiser : **un projecteur
+doré sans contour** (`--you-light`, dégradé radial or depuis la gauche ; depuis le coin haut-gauche sur la carte
+Joueurs ; rang en or au classement). L'ancien liseré or encadré est **refusé** (« pas la vibe du site »). Helpers `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : **pas d'étiquette `TOI`**, ni « Toi : »).
 **Jamais de variable locale `_me`** (elle masque le helper, d'où `_myN`).
 - Terrain : carte cerclée d'or (`.is-you-player`). Feuille de match : ligne en carte en tête (`.you-top`, trois
   pilules) tant qu'une réponse est attendue, puis elle rejoint la liste (`.you-joined`) ; même ligne déplacée,
   pas une copie. Sous 360 px, « Rempl. » / « Banc » passe sous le prénom.
 - Vote clos : « 3 voix reçues · ton vote : Samba » (`.mvp-you`). Stats : `#rk-me` et « Ton classement : 7ᵉ sur
-  16 », duos ouverts sur soi, ses titres. Joueurs : sa fiche en premier. Presse : « Mes articles · N › ». À la
+  16 », duos ouverts sur soi, ses titres. Joueurs : sa fiche en premier, éclairée. Presse : « Mes articles · N › ». À la
   une : sa fiche assurée dans le rail. Inscriptions : sa ligne, son rang sur le banc.
 
 ## Profils (`site_profiles`)
