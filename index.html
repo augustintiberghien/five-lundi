@@ -21,6 +21,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=Saira:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+/* Base tactile (revue mobile, 17 décembre 2026) : pas de flash gris au toucher, pas d'attente
+   ni de zoom au double toucher sur les commandes, pas de sélection de libellé au toucher long. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,a,[role="button"],select,label,summary,[onclick]{touch-action:manipulation}
+button,[role="button"]{-webkit-user-select:none;user-select:none}
 html,body{background:#060D09 !important}
 html::before,html::after,body::before,body::after{background:#060D09}
 body{
@@ -57,7 +62,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 @media (prefers-reduced-motion:reduce){.push-bell.invite::after{animation:none}}
 /* Sous 360 px, « Activer » ferait passer l'en-tête sur deux lignes : la pastille dorée et le point suffisent. */
 @media (max-width:359px){.push-bell.invite .bl{display:none}}
-.cf-box.push-box{text-align:left;width:min(340px,100%);max-height:88vh;overflow-y:auto}
+.cf-box.push-box{text-align:left;width:min(340px,100%);max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 .cf-box.push-box .cf-title{text-align:center;margin-bottom:.4rem}
 .push-p{font-family:'Saira',sans-serif;font-size:.8rem;line-height:1.45;color:rgba(255,255,255,.75);margin:.55rem 0}
 .push-p b{color:#fff}
@@ -718,7 +723,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 
 /* HEXAGONE HOVER — apparaît au-dessus de la carte au hover */
 .player{position:absolute;transform:translate(-50%,-50%);z-index:10;}
-.player:hover{z-index:200;}
+@media (hover:hover) and (pointer:fine){.player:hover{z-index:200;}}
 .hex-overlay{
   display:none;
   position:absolute;
@@ -730,9 +735,11 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   transition:opacity .15s;
   overflow:visible;
 }
-.player:hover .hex-overlay{display:block;}
+/* :hover réservé à la souris : sur iPhone il reste collé après un toucher et gardait
+   l'hexagone ouvert même une fois hex-active retiré par le touchstart. */
+@media (hover:hover) and (pointer:fine){.player:hover .hex-overlay{display:block;}.player:hover{z-index:200;}}
 .player.hex-active .hex-overlay{display:block;}
-.player:hover { z-index: 200; }
+.player.hex-active{z-index:200;}
 /* Nom au centre de l'hexagone */
 .hex-overlay .hex-name{
   position:absolute;top:50%;left:50%;
@@ -889,7 +896,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
 .jr-press.prof{color:#e7f5ec;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 .jr-press.prof.cta{color:#06210f;background:#FFE49B;border-color:#FFE49B}
-.cf-box.prof-box{text-align:left;width:min(360px,100%);max-height:90vh;overflow-y:auto;position:relative}
+.cf-box.prof-box{text-align:left;width:min(360px,100%);max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;position:relative}
 .prof-ph{display:flex;align-items:center;gap:.9rem;margin:.6rem 0 .2rem}
 .prof-ph .pic{width:72px;height:78px;border-radius:12px;overflow:hidden;flex:none;background:rgba(255,255,255,.08);
   display:flex;align-items:center;justify-content:center;font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:1.3rem;color:rgba(255,255,255,.6)}
@@ -928,7 +935,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 @supports (-webkit-touch-callout:none){
   input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)!important}
 }
-.pr-sug{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem .4rem 0;max-height:8.2rem;overflow-y:auto}
+.pr-sug{display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem .4rem 0;max-height:8.2rem;overflow-y:auto;overscroll-behavior:contain}
 .pr-sug[hidden]{display:none}
 .pr-sug button.me{border-color:rgba(255,228,155,.5);background:rgba(255,228,155,.06);color:#FFE49B}
 .pr-sug button{padding:.3rem .65rem;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.85);font-family:'Saira Condensed',sans-serif;font-size:.74rem;font-weight:600;letter-spacing:.04em;cursor:pointer;min-height:30px}
@@ -937,7 +944,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   cursor:pointer;padding:.3rem .5rem;line-height:1}
 .pr-card{--k:#d7263d;--kt:#fff;position:relative;isolation:isolate;background:linear-gradient(135deg,#10301f,#07140d);
   border:1px solid rgba(255,228,155,.16);border-radius:10px;margin-bottom:.6rem;overflow:hidden;transition:border-color .25s}
-.pr-card:hover{border-color:rgba(255,228,155,.4)}
+@media (hover:hover) and (pointer:fine){.pr-card:hover{border-color:rgba(255,228,155,.4)}}
 .pr-card.open{border-color:rgba(255,228,155,.45)}
 .pr-head{position:relative;padding:.85rem .9rem .75rem;cursor:pointer}
 .pr-head .uc-ph{width:34%}
@@ -1111,7 +1118,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .une-rail::-webkit-scrollbar{display:none}
 .uc{--k:#d7263d;--kt:#fff;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;border-radius:10px;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);transition:transform .25s,border-color .25s,box-shadow .25s}
-.uc:hover{transform:translateY(-2px);border-color:rgba(255,228,155,.45);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+@media (hover:hover) and (pointer:fine){.uc:hover{transform:translateY(-2px);border-color:rgba(255,228,155,.45);box-shadow:0 10px 28px rgba(0,0,0,.45)}}
 .uc:focus-visible{outline:2px solid #FFE49B;outline-offset:2px}
 .uc.uc-new{animation:uc-in .5s ease both}
 @keyframes uc-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1155,7 +1162,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .uc.sm .uc-num{font-size:3.4rem}
 /* ── Focus : mini-article dédié à un joueur ou à un duo (modale façon journal) ── */
 .uc[data-k="focus"]{--k:#b9a4ff;--kt:#17102e}
-#focus-modal{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(3,10,6,.9);padding:.8rem .5rem 3rem}
+#focus-modal{position:fixed;inset:0;z-index:9000;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:rgba(3,10,6,.9);padding:.8rem .5rem 3rem}
 #focus-modal.on{display:block}
 .fm-in{position:relative;width:min(100%,480px);margin:0 auto}
 .fm-x{position:sticky;top:.3rem;z-index:5;display:flex;margin:0 0 .4rem auto;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid rgba(255,228,155,.4);border-radius:50%;background:rgba(7,20,13,.92);color:#FFE49B;font-size:1.3rem;cursor:pointer}
@@ -1300,7 +1307,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .mvp-title{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;margin-bottom:.5rem}
 .mvp-cards{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.8rem}
 .mvp-card{width:72px;display:flex;flex-direction:column;align-items:center;gap:.3rem;cursor:pointer;opacity:.6;transition:all .18s;border-radius:8px;padding:.3rem;border:2px solid transparent}
-.mvp-card:hover{opacity:1;transform:translateY(-3px)}
+@media (hover:hover) and (pointer:fine){.mvp-card:hover{opacity:1;transform:translateY(-3px)}}
 .mvp-card.selected{opacity:1;border-color:#FFE49B;background:rgba(255,228,155,.12);transform:translateY(-3px)}
 .mvp-card img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top}
 .mvp-card-name{font-family:'Saira Condensed',sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;text-align:center;line-height:1.1}
@@ -1514,7 +1521,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .presence-title{font-family:'Saira Condensed',sans-serif;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:rgba(255,255,255,.4);margin-bottom:.8rem}
 .presence-grid{display:flex;flex-direction:column;gap:.4rem}
 .presence-row{display:flex;align-items:center;gap:.7rem;padding:.35rem .4rem;border-radius:8px;cursor:pointer;transition:background .15s}
-.presence-row:hover{background:rgba(255,255,255,.05)}
+@media (hover:hover) and (pointer:fine){.presence-row:hover{background:rgba(255,255,255,.05)}}
 .presence-row.is-me{background:rgba(255,255,255,.07)}
 .presence-photo{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:top;flex-shrink:0}
 .presence-photo-init{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-family:'Saira Condensed',sans-serif;font-size:.65rem;font-weight:700;color:rgba(255,255,255,.4);flex-shrink:0}
@@ -1816,7 +1823,7 @@ header{padding-top:.7rem}
   box-sizing:border-box;width:min(calc(100vw - 2rem),480px);
   background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);border-radius:12px;padding:.5rem .8rem;cursor:pointer;
   font-family:'Saira',sans-serif;transition:border-color .15s,filter .15s;touch-action:manipulation}
-.pitch-duos:hover{border-color:rgba(255,228,155,.32);filter:brightness(1.08)}
+@media (hover:hover) and (pointer:fine){.pitch-duos:hover{border-color:rgba(255,228,155,.32);filter:brightness(1.08)}}
 .pd-t{font-family:'Saira Condensed',sans-serif;font-size:.58rem;font-weight:700;color:rgba(255,228,155,.75);letter-spacing:.16em;text-transform:uppercase}
 .pd-k{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
 .pd-i{font-size:.6rem;display:inline-flex;align-items:center;gap:.25rem}
@@ -1846,7 +1853,7 @@ header{padding-top:.7rem}
 .presence-row.you-top{flex-wrap:wrap;gap:.65rem;row-gap:.7rem;padding:.75rem .8rem .8rem;margin:0 0 .7rem;border-radius:14px;cursor:default;
   background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;
   border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5)}
-.presence-row.you-top:hover{background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c}
+@media (hover:hover) and (pointer:fine){.presence-row.you-top:hover{background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c}}
 .presence-row.you-top .presence-photo,.presence-row.you-top .presence-photo-init{width:40px;height:40px;opacity:1!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
 .presence-row.you-top .presence-name{font-size:1rem;letter-spacing:.03em;color:#fff!important}
 .presence-row.you-top .pres-rank{font-size:.8rem!important;color:rgba(134,239,172,.75)!important}
