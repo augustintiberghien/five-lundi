@@ -1,15 +1,12 @@
 # Application mobile (projet parallèle)
 
-> Détail déplacé de `CLAUDE.md` le 17 décembre 2026 (texte d'origine, inchangé). L'index des règles reste dans `CLAUDE.md`.
-
-## Projet parallèle en cours
 Application mobile (React Native) iOS + Android pour généraliser le concept à toutes les équipes de five.
 - Modèle : freemium (pubs) + abonnement équipe (~5-10€/mois)
 - Killer feature : articles L'Équipe auto-générés, vote MVP, stats avancées
 - Prochaine étape : doc de vision (nom, positionnement, 5 features core)
 - Rythme : ~30 min/jour
 
-## Mobile — Todo backlog
+## Backlog
 
 ### Coach / gestion sessions
 - [ ] **Suppression de session** — bouton dans CoachScreen/SessionDetail (annulation centre ou pas assez d'inscrits), avec confirmation
@@ -27,4 +24,4 @@ Application mobile (React Native) iOS + Android pour généraliser le concept à
 ### Infra
 - [ ] **Authentification** — connexion Google OAuth (+ email/password fallback)
 - [ ] **Supabase** — tout automatiser : sessions, inscriptions, votes MVP, stats, articles, profils, photos
-- [ ] **Notifications push** — sur le site : phases 1 à 3 en place (décembre 2026, cf. « Notifications push »). Côté app mobile : rien
+- [ ] **Notifications push** — sur le site : phases 1 à 3 en place (cf. `push.md`). Côté app mobile : rien
