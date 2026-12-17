@@ -141,3 +141,13 @@ Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste
     affiché (`data-sid`, `_uneHideRead`).
   - Gardé tel quel (choix de l'utilisateur) : « À la une », pubs et pied de page en bas de chaque vue.
 
+
+### Revue des animations (17 décembre 2026)
+- **Badges du terrain** : la carte porte une ombre fixe ; la pulsation vit sur `<span class="badge-glow">`
+  (créé avec le badge, ombre forte dans `--glow`, durée dans `--glow-t`) dont seule l'opacité bouge.
+  Ne pas revenir à un `box-shadow` animé à l'infini (repeint à chaque image sur iPhone).
+- « En galère » ne tremble plus que deux fois ; le reflet holo de `.card::after` ne tourne que pendant l'inclinaison.
+- Pop du score : une fois par score et par appareil (`localStorage` `score_pop_v1_…`). Carte joueur (`.mc-in`) et
+  « Équipe au complet » (`.pop`) : animées à l'apparition seulement, pas à chaque repeint.
+- Plus aucun `transition: all` ; retour au toucher `scale(.97)` en 160 ms sur `.mc-btn`, `.wa-btn`, `.pbtn`.
+- `prefers-reduced-motion` : feu, lueurs, balayage or, tremblement, holo, pops coupés ; couleurs et ombres fixes gardées.
