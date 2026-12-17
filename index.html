@@ -130,7 +130,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .day-row:empty{display:none}
 .tab{font-size:.72rem;font-weight:500;padding:.3rem .75rem;border-radius:99px;cursor:pointer;
   border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);
-  color:rgba(255,255,255,.45);transition:all .15s;white-space:nowrap}
+  color:rgba(255,255,255,.45);transition:background-color .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap}
 .tab:hover{background:rgba(255,255,255,.1);color:#fff}
 .tab.active{background:#FFE49B;color:#000;border-color:#FFE49B;font-weight:700}
 
@@ -139,7 +139,7 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .season-btn{font-family:'Saira Condensed',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.08em;
   text-transform:uppercase;padding:.16rem .6rem;border-radius:99px;cursor:pointer;
   border:1px solid rgba(255,255,255,.16);background:transparent;color:rgba(255,255,255,.42);
-  transition:all .15s}
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .season-btn:hover{color:#fff;border-color:rgba(255,255,255,.35)}
 .season-btn.on{background:#FFE49B;color:#000;border-color:#FFE49B}
 
@@ -241,9 +241,9 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   pointer-events: none;
   z-index: 8;
   mix-blend-mode: screen;
-  animation: holo-shift 4s linear infinite;
+  animation: holo-shift 4s linear infinite paused;
 }
-.card.js-tilt-active::after { opacity: 1; }
+.card.js-tilt-active::after { opacity: 1; animation-play-state: running; }
 @keyframes holo-shift {
   0%   { background-position: 0% 0%, 0% 0%; }
   50%  { background-position: 100% 100%, 100% 100%; }
@@ -392,27 +392,21 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   filter: blur(7px);
   animation: fire-flicker-1 1.3s ease-in-out infinite;
 }
-@keyframes ember-glow {
-  0%,100% { box-shadow: 0 0 6px 1px #ff8a2a66, 0 0 14px 2px #ff5a1a22; }
-  50%     { box-shadow: 0 0 9px 2px #ffa04a88, 0 0 20px 4px #ff5a1a33; }
-}
 .badge-fire .card {
   border-color: #ff9a3c !important;
-  animation: ember-glow 2.6s ease-in-out infinite;
+  box-shadow: 0 0 6px 1px #ff8a2a66, 0 0 14px 2px #ff5a1a22;
+  --glow: 0 0 9px 2px #ffa04a88, 0 0 20px 4px #ff5a1a33; --glow-t: 2.6s;
 }
 
 /* 🐐 INVINCIBLE — contour or qui tourne */
-@keyframes gold-glow {
-  0%,100% { box-shadow: 0 0 8px 3px #FFE49B, 0 0 22px 6px #ffaa00, 0 0 0 1px #FFE49B; border-color: #FFE49B; }
-  50%      { box-shadow: 0 0 14px 5px #FFF0C4, 0 0 32px 10px #FFE49B, 0 0 0 1px #FFF0C4; border-color: #FFF0C4; }
-}
 @keyframes gold-sweep {
   0%   { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
 .badge-invincible .card {
   border-color: #FFE49B !important;
-  animation: gold-glow 1.8s ease-in-out infinite;
+  box-shadow: 0 0 8px 3px #FFE49B, 0 0 22px 6px #ffaa00, 0 0 0 1px #FFE49B;
+  --glow: 0 0 14px 5px #FFF0C4, 0 0 32px 10px #FFE49B, 0 0 0 1px #FFF0C4; --glow-t: 1.8s;
   overflow: visible !important;
 }
 .badge-invincible .card::after {
@@ -428,14 +422,11 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 
 /* 💀 MAUDIT — contour violet sombre qui pulse. Volontairement plus discret qu'Enterré
    (5 défaites) : l'effet doit grandir avec la série, pas l'inverse. */
-@keyframes curse-pulse {
-  0%,100% { box-shadow: 0 0 0 1px #8b4fd8aa, 0 0 6px 1px #6a2bb888, 0 0 14px 3px #3d008055; border-color: #7b00ff; }
-  50%      { box-shadow: 0 0 0 1px #a56be8cc, 0 0 8px 2px #7b3fd0aa, 0 0 18px 4px #3d008066; border-color: #b44fff; }
-}
 /* Sans clignotement (décembre 2026), comme Enterré : la pulsation suffit. */
 .badge-curse .card {
   border-color: #7b00ff !important;
-  animation: curse-pulse 3s ease-in-out infinite;
+  box-shadow: 0 0 0 1px #8b4fd8aa, 0 0 6px 1px #6a2bb888, 0 0 14px 3px #3d008055;
+  --glow: 0 0 0 1px #a56be8cc, 0 0 8px 2px #7b3fd0aa, 0 0 18px 4px #3d008066; --glow-t: 3s;
   overflow: visible !important;
 }
 
@@ -443,11 +434,10 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
    la tombe assombrit. Une ombre noire derrière la carte (pas de vert : il se perdait
    sur la pelouse), un liseré couleur d'os, des feux follets blanc pâle qui montent,
    la photo décolorée. Pas de clignotement, et la couleur d'équipe reste intacte. */
-@keyframes doomed-glow {
-  0%,100% { box-shadow: 0 0 0 1px rgba(226,220,205,.55), 0 0 10px 3px rgba(0,0,0,.85), 0 0 22px 8px rgba(0,0,0,.55); }
-  50%     { box-shadow: 0 0 0 1px rgba(226,220,205,.8),  0 0 14px 4px rgba(0,0,0,.9),  0 0 30px 11px rgba(0,0,0,.6); }
+.badge-doomed .card {
+  box-shadow: 0 0 0 1px rgba(226,220,205,.55), 0 0 10px 3px rgba(0,0,0,.85), 0 0 22px 8px rgba(0,0,0,.55);
+  --glow: 0 0 0 1px rgba(226,220,205,.8), 0 0 14px 4px rgba(0,0,0,.9), 0 0 30px 11px rgba(0,0,0,.6); --glow-t: 3.2s;
 }
-.badge-doomed .card { animation: doomed-glow 3.2s ease-in-out infinite; }
 .badge-doomed .cphoto img { filter: grayscale(.9) brightness(.72) contrast(1.15) sepia(.15); }
 @keyframes doomed-mist {
   0%,100% { transform: translate(-50%,-46%) scale(1,1);      opacity: .75; }
@@ -478,21 +468,14 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .doomed-wisp.w1 { left: 22%; --dx: -6px; }
 .doomed-wisp.w2 { left: 78%; --dx: 7px;  animation-delay: 1.8s; }
 @media (prefers-reduced-motion: reduce) {
-  .badge-doomed .card, .doomed-mist { animation: none; }
+  .doomed-mist { animation: none; }
   .doomed-wisp { display: none; }
 }
 
 /* 📈 EN FORME — contour vert vif qui pulse avec glow fort */
-@keyframes form-up {
-  0%,100% {
-    box-shadow: 0 0 8px 3px #4ade80, 0 0 20px 6px #22c55e88, 0 0 40px 10px #4ade8033;
-  }
-  50% {
-    box-shadow: 0 0 14px 5px #86efac, 0 0 30px 10px #4ade8099, 0 0 55px 14px #4ade8055;
-  }
-}
 .badge-up .card {
-  animation: form-up 1.8s ease-in-out infinite;
+  box-shadow: 0 0 8px 3px #4ade80, 0 0 20px 6px #22c55e88, 0 0 40px 10px #4ade8033;
+  --glow: 0 0 14px 5px #86efac, 0 0 30px 10px #4ade8099, 0 0 55px 14px #4ade8055; --glow-t: 1.8s;
 }
 .badge-up .card::before {
   background: linear-gradient(135deg,
@@ -505,10 +488,6 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 }
 
 /* 📉 EN GALÈRE — contour rouge sang qui tremble */
-@keyframes pain-glow {
-  0%,100% { box-shadow: 0 0 6px 2px #b91c1c, 0 0 16px 4px #7f1d1d88; border-color: #b91c1c; }
-  50%      { box-shadow: 0 0 10px 4px #ef4444, 0 0 22px 6px #b91c1c66; border-color: #ef4444; }
-}
 @keyframes pain-shake {
   0%,100% { transform: translateX(0); }
   10%      { transform: translateX(-1.5px); }
@@ -517,19 +496,17 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   40%      { transform: translateX(1px); }
   50%      { transform: translateX(0); }
 }
-/* pain-glow sur .card (box-shadow seulement, pas de transform) */
+/* pain-glow : ombre fixe sur .card, pulsation portée par .badge-glow (opacité seule) */
 .badge-down .card {
   border-color: #b91c1c !important;
-  animation: pain-glow 1.4s ease-in-out infinite;
+  box-shadow: 0 0 6px 2px #b91c1c, 0 0 16px 4px #7f1d1d88;
+  --glow: 0 0 10px 4px #ef4444, 0 0 22px 6px #b91c1c66; --glow-t: 1.4s;
   overflow: visible !important;
   background: linear-gradient(180deg, #1a0000 0%, #111 40%) !important;
 }
 /* pain-shake sur .cphoto pour ne pas conflicter avec le transform JS de .card */
 .badge-down .cphoto {
-  animation: pain-shake 1.8s ease-in-out infinite;
-}
-.badge-down:hover .cphoto {
-  animation-play-state: paused;
+  animation: pain-shake 1.8s ease-in-out 2;
 }
 .badge-down .card::before {
   content: '';
@@ -1134,7 +1111,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   background:linear-gradient(135deg,#10301f,#07140d);border:1px solid rgba(255,228,155,.16);transition:transform .25s,border-color .25s,box-shadow .25s}
 @media (hover:hover) and (pointer:fine){.uc:hover{transform:translateY(-2px);border-color:rgba(255,228,155,.45);box-shadow:0 10px 28px rgba(0,0,0,.45)}}
 .uc:focus-visible{outline:2px solid #FFE49B;outline-offset:2px}
-.uc.uc-new{animation:uc-in .5s ease both}
+.uc.uc-new{animation:uc-in 300ms cubic-bezier(.23,1,.32,1) both}
+.uc.uc-new:nth-child(2){animation-delay:50ms}.uc.uc-new:nth-child(3){animation-delay:100ms}.uc.uc-new:nth-child(n+4){animation-delay:150ms}
 @keyframes uc-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .uc[data-k="press"]{--k:#d7263d}
 .uc[data-k="motm"]{--k:#FFE49B;--kt:#0b1f15}
@@ -1320,7 +1298,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .mvp-section{box-sizing:border-box;width:min(calc(100vw - 2rem),480px);margin:.8rem auto 0;background:rgba(255,228,155,.06);border:1px solid rgba(255,228,155,.2);border-radius:12px;padding:1.1rem 1.3rem;font-family:'Saira',sans-serif}
 .mvp-title{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#FFE49B;margin-bottom:.5rem}
 .mvp-cards{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.8rem}
-.mvp-card{width:72px;display:flex;flex-direction:column;align-items:center;gap:.3rem;cursor:pointer;opacity:.6;transition:all .18s;border-radius:8px;padding:.3rem;border:2px solid transparent}
+.mvp-card{width:72px;display:flex;flex-direction:column;align-items:center;gap:.3rem;cursor:pointer;opacity:.6;transition:opacity .18s cubic-bezier(.23,1,.32,1),transform .18s cubic-bezier(.23,1,.32,1),border-color .18s ease,background-color .18s ease;border-radius:8px;padding:.3rem;border:2px solid transparent}
 @media (hover:hover) and (pointer:fine){.mvp-card:hover{opacity:1;transform:translateY(-3px)}}
 .mvp-card.selected{opacity:1;border-color:#FFE49B;background:rgba(255,228,155,.12);transform:translateY(-3px)}
 .mvp-card img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top}
@@ -1541,14 +1519,13 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .presence-photo-init{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-family:'Saira Condensed',sans-serif;font-size:.65rem;font-weight:700;color:rgba(255,255,255,.4);flex-shrink:0}
 .presence-name{font-family:'Saira Condensed',sans-serif;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;flex:1}
 .presence-btns{display:flex;gap:.3rem}
-.pbtn{font-family:'Saira Condensed',sans-serif;font-size:.6rem;font-weight:700;padding:.25rem .55rem;border-radius:20px;border:1.5px solid;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:all .15s}
+.pbtn{font-family:'Saira Condensed',sans-serif;font-size:.6rem;font-weight:700;padding:.25rem .55rem;border-radius:20px;border:1.5px solid;cursor:pointer;text-transform:uppercase;letter-spacing:.05em;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform 160ms cubic-bezier(.23,1,.32,1)}
 .pbtn-playing{border-color:#4ade80;color:#4ade80;background:transparent}
 .pbtn-playing.active{background:#4ade80;color:#000}
 .pbtn-maybe{border-color:#FFE49B;color:#FFE49B;background:transparent}
 .pbtn-maybe.active{background:#FFE49B;color:#000}
 .pbtn-absent{border-color:#ef4444;color:#ef4444;background:transparent}
 .pbtn-absent.active{background:#ef4444;color:#fff}
-@keyframes presence-pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 .presence-locked{font-family:'Saira',sans-serif;font-size:.65rem;color:rgba(255,255,255,.3);font-style:italic;text-align:center;padding:.5rem 0}
 .presence-summary{display:flex;gap:.5rem;align-items:center;margin-bottom:.7rem;flex-wrap:wrap}
 /* Boutons de relance WhatsApp (feuille de match, vote) : gabarit des boutons de la carte .mc */
@@ -1559,7 +1536,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .psummary-chip{font-family:'Saira Condensed',sans-serif;font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:20px}
 @keyframes presence-pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes confetti-fly{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(-90px) rotate(360deg);opacity:0}}
-.psummary-complet{animation:presence-pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.psummary-complet.pop{animation:presence-pop .4s cubic-bezier(.34,1.56,.64,1) both}
 .presence-confetti-particle{position:absolute;pointer-events:none;font-size:1.1rem;animation:confetti-fly 1s ease-out forwards}
 
 /* Équilibre : carte vert nuit, même famille que l'en-tête du match et le vote (16 décembre 2026) */
@@ -1648,7 +1625,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .tab-month{font-family:'Saira Condensed',sans-serif;font-size:.68rem;font-weight:700;
   letter-spacing:.09em;text-transform:uppercase;padding:.26rem .62rem;border-radius:.55rem;
   cursor:pointer;border:1px solid transparent;background:transparent;
-  color:rgba(255,255,255,.3);transition:all .15s;white-space:nowrap}
+  color:rgba(255,255,255,.3);transition:background-color .15s ease,border-color .15s ease,color .15s ease;white-space:nowrap}
 .tab-month:hover{color:rgba(255,255,255,.72);background:rgba(255,255,255,.05)}
 .tab-month.expanded{color:#FFE49B;background:rgba(255,228,155,.1);border-color:rgba(255,228,155,.26)}
 .tab-month:disabled{cursor:default;opacity:.3}
@@ -1933,7 +1910,8 @@ header{padding-top:.7rem}
 #session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd b{color:#fff;font-family:'Saira Condensed',sans-serif;font-size:1rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 #session-header:not([style*="none"]) + #me-card > .mc.slim .mc-ck{width:24px;height:24px;font-size:.8rem}
 @media (max-width:360px){#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd{font-size:.78rem}#session-header:not([style*="none"]) + #me-card > .mc.slim .mc-hd b{font-size:.9rem}}
-.mc{width:100%;max-width:480px;margin:.1rem auto .7rem;box-sizing:border-box;border-radius:16px;padding:.9rem 1rem 1rem;background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5);font-family:'Saira',sans-serif;color:#fff;text-align:left;position:relative;animation:mcIn .35s ease-out}
+.mc{width:100%;max-width:480px;margin:.1rem auto .7rem;box-sizing:border-box;border-radius:16px;padding:.9rem 1rem 1rem;background:radial-gradient(120% 90% at 0% 0%,rgba(74,222,128,.16),rgba(74,222,128,.035) 60%),#07140c;border:1px solid rgba(74,222,128,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -18px rgba(74,222,128,.5);font-family:'Saira',sans-serif;color:#fff;text-align:left;position:relative}
+.mc.mc-in{animation:mcIn 200ms cubic-bezier(.23,1,.32,1)}
 @keyframes mcIn{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.mc,.mc-dot{animation:none}}
 .mc.call{background:radial-gradient(120% 90% at 0% 0%,rgba(255,228,155,.2),rgba(255,228,155,.04) 60%),linear-gradient(135deg,#10301f,#07140d);border-color:rgba(255,228,155,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px -16px rgba(255,180,60,.6)}
@@ -2056,6 +2034,19 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 /* F5 · carte masquée (article en cours de lecture) */
 .uc[hidden]{display:none!important}
 
+
+/* ── Revue des animations (17 décembre 2026) ── */
+.badge-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;box-shadow:var(--glow);opacity:0;animation:badge-glow var(--glow-t,2s) ease-in-out infinite}
+@keyframes badge-glow{50%{opacity:1}}
+.mc-btn,.wa-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.mc-btn:active,.wa-btn:active,.pbtn:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){
+  .badge-glow{animation:none;opacity:.5}
+  .fire-layer,.badge-invincible .card::after,.badge-down .cphoto,.card::after{animation:none}
+  .mc.mc-in,.psummary-complet.pop{animation:none}
+  .score-animate{animation:none}
+  .mc-btn:active,.wa-btn:active,.pbtn:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -2537,7 +2528,10 @@ function renderScore(s){
     else
       el.innerHTML='<span style="font-family:Saira Condensed,sans-serif;font-size:2rem;font-weight:700;letter-spacing:.05em;color:'+c+'" id="score-num">'+s.score.replace(/ \([AB]\)$/,'')+'</span>';
     var num=document.getElementById('score-num');
-    if(num){ num.classList.remove('score-animate'); void num.offsetWidth; num.classList.add('score-animate'); }
+    /* Le pop salue un score qu'on découvre : une fois par score et par appareil, pas à chaque rendu. */
+    var _spK = 'score_pop_v1_' + (s.id || s.date || '') + '_' + s.score, _spSeen = false;
+    try { _spSeen = localStorage.getItem(_spK) === '1'; if(!_spSeen) localStorage.setItem(_spK, '1'); } catch(e) {}
+    if(num && !_spSeen){ num.classList.remove('score-animate'); void num.offsetWidth; num.classList.add('score-animate'); }
   }
 }
 
@@ -5802,7 +5796,7 @@ function refreshPresenceSummary(presences, waiting) {
   var isComplete = counts.playing >= _requiredPlaying;
   var chips = '';
   if (isComplete) {
-    chips += '<span class="psummary-chip psummary-complet" style="background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4)">🎉 Équipe au complet !</span>';
+    chips += '<span class="psummary-chip psummary-complet' + (wasComplete ? '' : ' pop') + '" style="background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4)">🎉 Équipe au complet !</span>';
     if (!wasComplete) { el.dataset.complete = '1'; triggerPresenceConfetti(); }
   } else {
     el.dataset.complete = '0';
@@ -10626,8 +10620,11 @@ function _meCardSync(){
      (date, équipes, score) ferait doublon avec son tableau d'affichage. Il revient à la clôture. */
   document.body.classList.toggle('mc-match', !!(s && !s.fromInscription && html && html.indexOf('mc slim') === -1));
   if(html === _meHtml) return;
+  var _meWasEmpty = !_meHtml;
   _meHtml = html;
   el.innerHTML = html;
+  /* Entrée animée à l'apparition seulement : un repeint (minuterie, vote) ne rejoue rien. */
+  if(_meWasEmpty){ var _mcEl = el.querySelector('.mc'); if(_mcEl) _mcEl.classList.add('mc-in'); }
   var cm = el.querySelector('.mc-cm');
   if(cm && s && _meCm[s.id]) cm.value = _meCm[s.id];
   var sc = s && _meScore[s.id];
@@ -11597,7 +11594,7 @@ function injectTrophies() {
     playerDiv.classList.remove('badge-fire','badge-invincible','badge-curse','badge-doomed','badge-up','badge-down','badge-newcomer');
     var old = playerDiv.querySelector('.badge-label');
     if(old) old.remove();
-    playerDiv.querySelectorAll('.fire-layer,.dbz-aura,.doomed-mist,.doomed-wisp').forEach(function(el){ el.remove(); });
+    playerDiv.querySelectorAll('.fire-layer,.dbz-aura,.doomed-mist,.doomed-wisp,.badge-glow').forEach(function(el){ el.remove(); });
   });
   layer.querySelectorAll('.player').forEach(function(playerDiv) {
     var cname = playerDiv.querySelector('.cname');
@@ -11618,6 +11615,12 @@ function injectTrophies() {
       if(badge.cls==='badge-newcomer')   lbl.style.color='#00e5ff';
       lbl.textContent = badge.label;
       playerDiv.appendChild(lbl);
+      /* Pulsation des badges : l'ombre forte vit sur un calque dont seule l'opacité bouge
+         (une ombre animée se repeint à chaque image). */
+      if(badge.cls !== 'badge-newcomer'){
+        var gCard = playerDiv.querySelector('.card');
+        if(gCard){ var g = document.createElement('span'); g.className = 'badge-glow'; g.setAttribute('aria-hidden','true'); gCard.appendChild(g); }
+      }
       if(badge.cls === 'badge-fire') {
         var cardEl = playerDiv.querySelector('.card');
         var wrap = document.createElement('div');
