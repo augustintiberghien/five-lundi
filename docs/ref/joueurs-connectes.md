@@ -61,7 +61,8 @@ Pour un lien perso seulement (`presence_name` n'est qu'une supposition), sans ri
 doré sans contour** (`--you-light`, dégradé radial or depuis la gauche ; depuis le coin haut-gauche sur la carte
 Joueurs ; rang en or au classement). L'ancien liseré or encadré est **refusé** (« pas la vibe du site »). Helpers `_me()`, `_isMe(n)`, `_youTag(n)` (rend `''` : **pas d'étiquette `TOI`**, ni « Toi : »).
 **Jamais de variable locale `_me`** (elle masque le helper, d'où `_myN`).
-- Terrain : carte cerclée d'or (`.is-you-player`). Feuille de match : ligne en carte en tête (`.you-top`, trois
+- Terrain : carte prise dans un halo doré (`.is-you-player::before`, radial en `screen`), plus de cercle d'or.
+  Bandeaux « Ton classement », « Tes titres », récap MVP : même `--you-light` (dans `:root`), sans contour. Feuille de match : ligne en carte en tête (`.you-top`, trois
   pilules) tant qu'une réponse est attendue, puis elle rejoint la liste (`.you-joined`) ; même ligne déplacée,
   pas une copie. Sous 360 px, « Rempl. » / « Banc » passe sous le prénom.
 - Vote clos : « 3 voix reçues · ton vote : Samba » (`.mvp-you`). Stats : `#rk-me` et « Ton classement : 7ᵉ sur

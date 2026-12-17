@@ -1894,21 +1894,23 @@ header{padding-top:.7rem}
 /* ── Carte du joueur connecté (décembre 2026) ── */
 /* Joueur connecté (lien perso) : un seul repère, le même dans tous les onglets — un projecteur doré
    qui éclaire la ligne depuis la gauche, sans contour (le liseré or faisait « encadré », refusé le 17/12/2026). */
-.is-you{--you-light:radial-gradient(60% 170% at 0% 50%,rgba(255,228,155,.19),rgba(255,228,155,.045) 55%,transparent 85%);background:var(--you-light);border-radius:8px}
-.player.is-you-player .card{outline:1.5px solid rgba(255,228,155,.8);outline-offset:3px}
+:root{--you-light:radial-gradient(60% 170% at 0% 50%,rgba(255,228,155,.19),rgba(255,228,155,.045) 55%,transparent 85%)}
+.is-you{background:var(--you-light);border-radius:8px}
+/* Sur le terrain : ta carte prise dans un rond de lumière dorée, à la place du cercle d'or. */
+.player.is-you-player::before{content:"";position:absolute;left:50%;top:50%;width:240%;height:170%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,228,155,.7),rgba(255,228,155,.45) 45%,rgba(255,228,155,.14) 72%,transparent);mix-blend-mode:screen;z-index:-1;pointer-events:none}
 .presence-row.is-you,.stats-row.is-you,.stats-row.is-you:hover,.dq-row.is-you{background:var(--you-light)}
 .mvp-bar-row.is-you{border-radius:6px;background:var(--you-light)}
-.mvp-you{margin:.55rem 0 .1rem;padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(255,228,155,.25);font-size:.72rem;line-height:1.5;color:rgba(255,255,255,.7)}
+.mvp-you{margin:.55rem 0 .1rem;padding:.45rem .6rem;border-radius:8px;background:var(--you-light);font-size:.72rem;line-height:1.5;color:rgba(255,255,255,.7)}
 .mvp-you b{color:#FFE49B;font-weight:600}
 .stats-row.is-you{border-radius:6px}
 .stats-row.is-you .sr-rank{color:#FFE49B}
-.rk-you{margin:.1rem .4rem .7rem;padding:.4rem .6rem;border-radius:8px;border:1px solid rgba(255,228,155,.25);font-family:Saira,sans-serif;font-size:.68rem;color:rgba(255,255,255,.65);cursor:pointer;display:flex;align-items:center;gap:.4rem}
+.rk-you{margin:.1rem .4rem .7rem;padding:.4rem .6rem;border-radius:8px;background:var(--you-light);font-family:Saira,sans-serif;font-size:.68rem;color:rgba(255,255,255,.72);cursor:pointer;display:flex;align-items:center;gap:.4rem}
 .rk-you b{color:#FFE49B;font-weight:600}
 .rk-you .rk-go{margin-left:auto;color:rgba(255,228,155,.7)}
 
 .dq-chip.you .dq-face{box-shadow:0 0 0 1.5px rgba(255,228,155,.75)}
 .hof-you{padding:.35rem .25rem;border-radius:10px}
-.hof-you-line{margin:0 .2rem .8rem;padding:.45rem .6rem;border-radius:8px;border:1px solid rgba(255,228,155,.25);font-family:Saira,sans-serif;font-size:.7rem;line-height:1.5;color:rgba(255,255,255,.65);text-align:left}
+.hof-you-line{margin:0 .2rem .8rem;padding:.45rem .6rem;border-radius:8px;background:var(--you-light);font-family:Saira,sans-serif;font-size:.7rem;line-height:1.5;color:rgba(255,255,255,.65);text-align:left}
 .hof-you-line b{color:#FFE49B;font-weight:600}
 .ins-you-pos{margin-left:auto;font-family:'Saira Condensed',sans-serif;font-size:.62rem;letter-spacing:.06em;color:rgba(255,228,155,.75);white-space:nowrap}
 #me-card{width:100%;max-width:480px}
