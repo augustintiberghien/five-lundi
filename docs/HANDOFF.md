@@ -1,7 +1,7 @@
 # Five Lundi — Passation
 
 Pour reprendre le projet sans tout relire. État au **10 décembre 2026** (`main` à
-`d96cc51`, PR #557). La référence complète reste `CLAUDE.md` ; les leçons condensées
+`d96cc51`, PR #557). L'index des règles est `CLAUDE.md`, le détail dans `docs/ref/` et `docs/journal.md` ; les leçons condensées
 sont dans `docs/LEARNINGS.md`.
 
 ---
@@ -38,7 +38,7 @@ enregistrer le score.
 
 1. **L'article du match** dans `ARTICLES['sNN']` (avec `publishedAt`), une fois l'homme du
    match connu. Demander le film du match. Faire valider tout focus avant publication.
-2. **Mettre à jour `CLAUDE.md`** : table « Sessions existantes » et bloc « Joueurs actifs »
+2. **Mettre à jour `docs/journal.md`** : table « Sessions existantes » et bloc « Joueurs actifs »
    après chaque match.
 3. **Notes de l'Invité** : à redemander pour chaque invité (nom générique partagé).
 4. **Tournois** (4 équipes) : promotion manuelle, ni le lock ni les outils ne les gèrent.
@@ -62,7 +62,7 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 
 - Pas de push direct sur `main` (403) : branche → PR → merge squash → resynchroniser.
 - Dans cette session, la CLI `gh` ne passe que par `gh api` (REST) ; les outils
-  `mcp__github__*` cités dans `CLAUDE.md` n'y sont pas forcément.
+  `mcp__github__*` cités dans la doc n'y sont pas forcément.
 - **Toujours partir de `origin/main` frais**, surtout un mardi (deux commits automatiques
   la veille).
 - Après modification du calcul des stats : `_computeStats(null)` ≡ `PLAYER_STATS` /
@@ -76,7 +76,7 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 - `SB_URL` / `SB_KEY` (anon) sont en clair dans `index.html` : lecture des tables
   `registrations`, `presences`, `votes`, `slot_sessions`.
 - `GITHUB_PAT` (fine-grained, Actions read/write, dépôt `five-lundi`) vit dans les secrets
-  **Supabase**. Il expire : test de diagnostic dans `CLAUDE.md` (« Saisie du score »).
+  **Supabase**. Il expire : test de diagnostic dans `docs/ref/score-et-vote.md` (« Saisie du score »).
 
 ## Points ouverts / dettes connues
 
@@ -95,5 +95,5 @@ Tout ce qui est dans `archive/` est déjà appliqué : ne pas relancer.
 ## Projet parallèle
 
 `mobile/` : application React Native « Locker Room » (vision dans `mobile/VISION.md`,
-backlog dans `CLAUDE.md`). Prochaine étape annoncée : doc de vision ; l'authentification
+backlog dans `docs/ref/mobile.md`). Prochaine étape annoncée : doc de vision ; l'authentification
 débloque aussi les notifications push du site.
