@@ -2015,6 +2015,43 @@ button,.mc,[data-me]{touch-action:manipulation}
 .mc-stp .dash{color:rgba(255,255,255,.3);font-size:1.6rem;margin-top:1.3rem}
 .mc-err{font-size:.82rem;color:#fca5a5;margin-top:.5rem;text-align:center}
 @media (max-width:340px){.mc{padding-left:.8rem;padding-right:.8rem}.mc-vg .mc-av{width:40px;height:40px}.mc-s{font-size:.74rem}.mc-stp{gap:.6rem}}
+/* ══ Revue de cohérence (impeccable, 17 décembre 2026) — sans refonte, sur la DA existante ══ */
+/* F1 · une seule commande de période dans Stats / Joueurs / Presse, au style des pastilles du calendrier */
+body.tab-view .cal-block .season-row{display:none}
+.st-seg{background:none;border:0;padding:0;gap:.35rem;flex-wrap:wrap}
+.st-seg button{flex:0 0 auto;min-height:34px;padding:0 .95rem;border:1px solid rgba(255,255,255,.16);border-radius:99px;font-size:.74rem;color:rgba(255,255,255,.55)}
+.st-seg button.on{background:#FFE49B;color:#0b1a10;border-color:#FFE49B}
+/* F2 · un seul modèle de titre de section : celui de « À la une » (capitales, or, filet) */
+.stats-header,.pr-sec-h,.presence-title{display:flex;align-items:center;gap:.7rem;padding:0;
+  font:800 .82rem 'Saira Condensed',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#FFE49B}
+.stats-header::after,.pr-sec-h::after,.presence-title::after{content:"";flex:1;order:1;height:1px;
+  background:linear-gradient(90deg,rgba(255,228,155,.55),transparent)}
+.stats-header .st-scope,.pr-sec-h .st-scope{order:2;margin-left:0}
+/* F3 · cartes Focus et fenêtres sur le vert nuit commun ; le violet ne reste que dans l'étiquette */
+.fc-card{border:1px solid rgba(255,228,155,.12);border-radius:12px;background:linear-gradient(135deg,#0d2418,#07120c)}
+.fc-card:active{background:linear-gradient(135deg,#12301f,#0a1a10)}
+.fc-card.old{opacity:.6;border-left-color:rgba(255,228,155,.12)}
+.fc-ph span{border-color:rgba(255,228,155,.35);background:linear-gradient(160deg,#164a2c,#0a2214);color:rgba(255,228,155,.85)}
+.fc-k{display:inline-block;background:#b9a4ff;color:#17102e;padding:.18rem .45rem;font:800 .69rem/1 'Saira Condensed',sans-serif;letter-spacing:.12em}
+.fc-m{font-size:.69rem;color:rgba(255,255,255,.55)}
+.cf-box,.modal-inner{background:linear-gradient(135deg,#0d2418,#07120c);border-color:rgba(255,228,155,.16)}
+.prof-f select option{background:#0d2418}
+/* F4 · plancher de 11 px pour ce qui se lit ou se touche */
+.countdown-label,.pd-t,.pd-i,.cal-title,.fa-sep,.st-scope,.st-bar-h span:last-child{font-size:.69rem}
+.season-btn{font-size:.7rem}
+.cf-title{font-size:.72rem;color:rgba(255,255,255,.6)}
+/* F8 · contrastes : pied de page, fausses notifications */
+body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
+.fa-toast-s{font-size:.69rem;color:#b0b3b8}
+/* F9 · fausses notifications en haut, comme sur un téléphone : elles ne couvrent plus les boutons du bas */
+.fa-toast{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto;transform:translate(-50%,-160%)}
+.fa-toast.show{transform:translate(-50%,0)}
+/* F10 · joueurs sans photo : initiales or sur vert, comme les portraits en duotone */
+.jr-ini,.bench-photo-init,.fut-ph .ini{background:linear-gradient(160deg,#164a2c,#0a2214);color:rgba(255,228,155,.85)}
+.jr-ini,.bench-photo-init{border:1px solid rgba(255,228,155,.3)}
+/* F5 · carte masquée (article en cours de lecture) */
+.uc[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -2078,7 +2115,7 @@ button,.mc,[data-me]{touch-action:manipulation}
 
 <button type="button" id="pitch-duos" class="pitch-duos" onclick="_openDuos()" aria-label="Voir les duos dans Stats">
   <span class="pd-t">Lignes = victoires ensemble</span>
-  <span class="pd-k"><span class="pd-i" style="color:#4ade80"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/></svg>≥67%</span><span class="pd-i" style="color:#FFE49B"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#FFE49B" stroke-width="2.5" stroke-linecap="round"/></svg>50–66%</span><span class="pd-i" style="color:#ef4444"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/></svg>&lt;50%</span><span class="pd-go">Duos ›</span></span>
+  <span class="pd-k"><span class="pd-i" style="color:#4ade80"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/></svg>≥67%</span><span class="pd-i" style="color:#FFE49B"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#FFE49B" stroke-width="2.5" stroke-linecap="round"/></svg>50–66%</span><span class="pd-i" style="color:#f87171"><svg width="14" height="4"><line x1="0" y1="2" x2="14" y2="2" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/></svg>&lt;50%</span><span class="pd-go">Duos ›</span></span>
 </button>
 </div>
 
@@ -3605,11 +3642,19 @@ function _visibleViewTab(){
 var _activeTabId=null;
 function setActiveTab(id){
   _activeTabId=id;
+  /* Stats, Joueurs, Presse ont leur propre barre de période : la ligne des saisons du
+     calendrier y faisait un second sélecteur, réglé à part (revue de cohérence, 17 déc. 2026). */
+  document.body.classList.toggle('tab-view', ['stats','joueurs','presse'].indexOf(id)!==-1);
+  _uneHideRead();
   document.querySelectorAll('.tab').forEach(function(t){
     t.classList.toggle('active', t.dataset.id===id);
   });
   /* Tout changement de session ou de vue passe ici : la carte du joueur suit. */
   if(typeof _meCardSync==='function') _meCardSync();
+}
+/* « À la une » ne propose pas l'article qu'on est en train de lire, sous le match qui le porte. */
+function _uneHideRead(){
+  document.querySelectorAll('.uc[data-sid]').forEach(function(e){ e.hidden = (e.getAttribute('data-sid')===_activeTabId); });
 }
 function showPitch(){
   var _vr=document.getElementById('view-recap'); if(_vr) _vr.style.display='none';
@@ -3877,7 +3922,7 @@ function _tournamentHofMedal(sl) {
   if (photo) {
     h += '<img src="' + photo + '" style="width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #FFE49B;box-shadow:0 0 0 2px rgba(255,228,155,.35),0 0 12px rgba(255,228,155,.45)">';
   } else {
-    h += '<div style="width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:rgba(255,255,255,.4);border:2px solid #FFE49B;box-shadow:0 0 0 2px rgba(255,228,155,.35),0 0 12px rgba(255,228,155,.45)">' + winner.slice(0,2).toUpperCase() + '</div>';
+    h += '<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(160deg,#164a2c,#0a2214);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:rgba(255,228,155,.85);font-family:Saira Condensed,sans-serif;font-weight:700;border:2px solid #FFE49B;box-shadow:0 0 0 2px rgba(255,228,155,.35),0 0 12px rgba(255,228,155,.45)">' + winner.slice(0,2).toUpperCase() + '</div>';
   }
   h += '<div style="position:absolute;bottom:-5px;right:-7px;font-size:1rem">🏆</div>';
   h += '</div>';
@@ -4574,7 +4619,7 @@ function buildStatsView(){
   h += '<div id="st-rank" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:0 .5rem .5rem">';
 
   /* Sélecteur de méthode. La période, elle, est dans la barre du haut (elle vaut pour toute la page). */
-  h += '<div class="stats-header"><span>📊</span><span>Classement</span>'+_stScopeTag(_scope)+'</div>';
+  h += '<div class="stats-header"><span>Classement</span>'+_stScopeTag(_scope)+'</div>';
 
   /* Une saison qui vient de commencer n'a encore aucun match joue. */
   if(ranking.length===0){
@@ -4653,7 +4698,7 @@ function buildStatsView(){
   setTimeout(_duoCenterChip, 0);
   h+='</div>';
   h+='<div id="duo-sec" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:1rem .5rem .5rem;margin-top:.9rem;border-top:1px solid rgba(255,255,255,.08)">';
-  h+='<div class="stats-header"><span>🤝</span><span>Avec qui je gagne</span>'+_stScopeTag(_scope)+'</div>';
+  h+='<div class="stats-header"><span>Avec qui je gagne</span>'+_stScopeTag(_scope)+'</div>';
   h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Touche un joueur pour voir ses partenaires</div>';
   h+='<div class="dq-chips">'+_duoData.names.map(function(n,i){
     var src=_getPhotoSrc(n);
@@ -4665,7 +4710,7 @@ function buildStatsView(){
 
   // Section MOTM — chargée async depuis Supabase
   h += '<div id="motm-hof-wrap" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:1rem .5rem .5rem;margin-top:.9rem;border-top:1px solid rgba(255,255,255,.08);min-height:60vh">';
-  h += '<div class="stats-header"><span>🏅</span><span style="color:#FFE49B">Hommes du match</span>'+_stScopeTag(_scope)+'</div>';
+  h += '<div class="stats-header"><span>Hommes du match</span>'+_stScopeTag(_scope)+'</div>';
   h += '<div id="motm-hof-inner" style="text-align:center;color:rgba(255,255,255,.3);font-size:.72rem;padding:1rem 0">Chargement…</div>';
   h += '</div>';
 
@@ -4743,7 +4788,7 @@ function buildStatsView(){
           var ml = wi === 1 ? '-6px' : '0';
           var zi = wi === 0 ? '2' : '1';
           if (ph) mh += '<img src="'+ph+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #FFE49B;margin-left:'+ml+';position:relative;z-index:'+zi+'">';
-          else mh += '<div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:rgba(255,255,255,.4);margin-left:'+ml+';position:relative;z-index:'+zi+'">'+w.slice(0,2).toUpperCase()+'</div>';
+          else mh += '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#164a2c,#0a2214);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:rgba(255,228,155,.85);font-family:Saira Condensed,sans-serif;font-weight:700;margin-left:'+ml+';position:relative;z-index:'+zi+'">'+w.slice(0,2).toUpperCase()+'</div>';
         });
         mh += '<div style="position:absolute;bottom:-4px;right:-4px;font-size:.8rem">🤝</div>';
         mh += '</div>';
@@ -4754,7 +4799,7 @@ function buildStatsView(){
         var medal = totalTitles >= 3 ? '🥇' : totalTitles === 2 ? '🥈' : '🏅';
         mh += '<div style="position:relative">';
         if (photo) mh += '<img src="'+photo+'" style="width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #FFE49B">';
-        else mh += '<div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,255,255,.4)">'+d.winner.slice(0,2).toUpperCase()+'</div>';
+        else mh += '<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(160deg,#164a2c,#0a2214);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(255,228,155,.85);font-family:Saira Condensed,sans-serif;font-weight:700">'+d.winner.slice(0,2).toUpperCase()+'</div>';
         mh += '<div style="position:absolute;bottom:-4px;right:-4px;font-size:.85rem">'+medal+'</div>';
         mh += '</div>';
         mh += '<div style="font-family:Saira Condensed,sans-serif;font-size:.62rem;font-weight:700;color:#FFE49B;text-transform:uppercase;text-align:center;line-height:1.1">'+d.winner+'</div>';
@@ -6504,7 +6549,7 @@ function renderPresence(s) {
     /* Bouton d'inscription en tête de la feuille de match, plus au-dessus du terrain :
        complet, il ne sert qu'au banc et passait avant la compo (décembre 2026). Il vit
        dans #presence-section, donc chaque vue qui masque la feuille le masque aussi. */
-    wrap.innerHTML = '<div class="ins-cta-in">' + _insCtaHtml(s) + '</div><div class="presence-title">📋 Feuille de match</div><div class="presence-summary" id="presence-summary"></div><div class="presence-grid" id="presence-grid">' + (locked ? '<div class="presence-locked">Les présences sont verrouillées pour ce match.</div>' : '') + '</div>';
+    wrap.innerHTML = '<div class="ins-cta-in">' + _insCtaHtml(s) + '</div><div class="presence-title">Feuille de match</div><div class="presence-summary" id="presence-summary"></div><div class="presence-grid" id="presence-grid">' + (locked ? '<div class="presence-locked">Les présences sont verrouillées pour ce match.</div>' : '') + '</div>';
   }
   // Grid content is replaced directly by the fetch result — no pre-clear to avoid scroll jump
 
@@ -9924,19 +9969,19 @@ function renderPresseView(){
 
   /* Section 1 : comptes rendus de match */
   h += '<section id="pr-matches" class="st-sec">';
-  h += '<div class="pr-sec-h"><span>📰</span><span>Comptes rendus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-h"><span>Comptes rendus</span>' + _stScopeTag(scope) + '</div>';
   h += '<div class="pr-sec-d">Le récit de chaque lundi, écrit au débrief.</div>';
   h += '<div id="pr-list"></div></section>';
 
   /* Section 2 : focus (portraits courts d'un joueur ou d'un duo) */
   h += '<section id="pr-focus-sec" class="st-sec">';
-  h += '<div class="pr-sec-h" style="color:#b9a4ff"><span>🔎</span><span>Focus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-h"><span>Focus</span>' + _stScopeTag(scope) + '</div>';
   h += '<div class="pr-sec-d">Des portraits courts : un joueur, une série, un chiffre. Ici, ceux dont la série court encore.</div>';
   h += '<div id="pr-flist"></div></section>';
 
   /* Section 3 : archives des focus — la série racontée s'est arrêtée */
   h += '<section id="pr-arch-sec" class="st-sec">';
-  h += '<div class="pr-sec-h"><span>🗄</span><span>Archives Focus</span>' + _stScopeTag(scope) + '</div>';
+  h += '<div class="pr-sec-h"><span>Archives Focus</span>' + _stScopeTag(scope) + '</div>';
   h += '<div class="pr-sec-d">Les focus dont la série s’est terminée depuis.</div>';
   h += '<div id="pr-alist"></div></section>';
 
@@ -12395,6 +12440,7 @@ function updateCountdown() {
   function uCard(a,size){
     var el=h('uc '+size), sc, sl=a.noScope?[null]:scopes();
     el.setAttribute('data-k',KIND[a.type]||'press'); el.tabIndex=0; el.setAttribute('role','link');
+    if(a===PRESS){ var _ps=SESSIONS.filter(function(x){return ARTICLES[x.id];})[0]; if(_ps) el.setAttribute('data-sid',_ps.id); }
     function content(x){ try{ return a.gen(x); }catch(e){ return null; } }
     function pick(){ for(var i=0;i<sl.length;i++) if(content(sl[i])) return sl[i]; return undefined; }
     function photos(c){
@@ -12486,6 +12532,7 @@ function updateCountdown() {
     function el(sp,size){ if(!sp._el||sp._size!==size){ sp._el=uCard(sp,size); sp._size=size; } return sp._el; }
     uneBox.appendChild(el(hero,'hero'));
     if(rail.length){ var r=h('une-rail'); rail.forEach(function(sp){ r.appendChild(el(sp,'sm')); }); uneBox.appendChild(r); }
+    _uneHideRead();
   }
   mountUne();
   /* Titres des cartes : jamais coupés au milieu d'un mot (« INSÉPARABL-ES » à 390 px).
