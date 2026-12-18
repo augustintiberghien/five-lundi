@@ -35,6 +35,7 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
 1. **`together`** (par créneau, ex. `together:[['Invité','Landry'],['Michael','Samba']]`) : exclut les splits
    qui séparent un groupe ; ne porte que sur les présents.
 2. **Pool à notes égales** : ΔNote ajustée ≤ minimum + 0,5.
+   Note ajustée = `PLAYER_NOTES[n].note` + forme (`_getPlayerForm` : ±0,5, ±1 après 3 d'affilée, ±1,5 après 5).
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique, jamais par ordre du
    roster) : filtre strict ; si rien ne les sépare à min + 0,5, tolérance min + 1, puis abandon du filtre.
 4. **Tri** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
