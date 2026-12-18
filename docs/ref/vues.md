@@ -138,8 +138,10 @@ Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste
     Reste : le soir du match, la carte du vote pousse encore le terrain (~0,5, voir plus bas).
   - Inscriptions : `_REGS_SEEN` (dernière lecture de `sbGetRegistrations`) affichée d'emblée, puis relue.
   - Vote **clos** : votes en `localStorage` `mvp_votes_v1_<id>`, carte du résultat d'emblée à la visite suivante ;
-    une lecture ratée (`[]`) n'écrase jamais le cache. Première visite d'un match joué : la carte arrive encore
-    après le terrain (pas de hauteur fiable à réserver, elle varie de 400 à 780 px).
+    une lecture ratée (`[]`) n'écrase jamais le cache. Première visite d'un match joué : depuis le 18 décembre
+    2026, le premier rendu attend les votes derrière l'écran de chargement (`_prefetchVotes`, 2,5 s au plus,
+    gardés dans `_VOTES_SEEN` pour la visite) : la carte arrive pleine, d'un bloc, avec le terrain. La mesure
+    affiche encore ~0,48 : c'est le bloc du terrain, passé hors écran sous la carte ; image par image, rien ne saute.
 - **Cohérence** (`impeccable critique`, propositions validées par l'utilisateur ; bloc CSS « Revue de cohérence »
   en fin de `<style>`) :
   - une seule commande de période dans Stats / Joueurs / Presse : `body.tab-view` (posée par `setActiveTab`) masque
@@ -153,6 +155,13 @@ Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste
     affiché (`data-sid`, `_uneHideRead`).
   - Gardé tel quel (choix de l'utilisateur) : « À la une », pubs et pied de page en bas de chaque vue.
 
+
+### Bulles balayables (18 décembre 2026)
+`_swipeAway(el, gone)` : `.fa-toast` (fausses notifs et invitation 🔔), `.link-toast`, `.push-nudge`. Suivi 1:1
+au doigt par la propriété `translate` (le `transform` reste au centrage), sortie vers le bord d'origine ou sur le
+côté, élastique à 0,2 dans l'autre sens ; partie au-delà de 40 % de la largeur / max(30 px, 60 % de la hauteur),
+ou d'un coup sec (> 0,45 px/ms et > 12 px). Un balayage n'est jamais un clic ; `el._held` retient les fermetures
+automatiques. Toute nouvelle bulle : l'appeler juste après `appendChild`.
 
 ### Revue des animations (17 décembre 2026)
 - **Badges du terrain** : la carte porte une ombre fixe ; la pulsation vit sur `<span class="badge-glow">`
