@@ -11408,7 +11408,6 @@ function buildTabs(){
 // Purge des anciens caches de compo locaux (remplacés par la compo partagée Supabase)
 try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf('ins_teams_')===0) localStorage.removeItem(k); }); }catch(e){}
 
-buildTabs();
 _syncLoadingPhrases();
 /* Premier rendu : ne peindre la session `current` que si c'est bien celle sur laquelle on
    va atterrir. Sinon on affichait le match précédent le temps que Supabase réponde, puis
@@ -11421,6 +11420,11 @@ var defaultSession = SESSIONS.find(function(s){ return s.current; });
    finiraient par diverger, et le premier rendu peindrait une session que
    l'atterrissage remplace aussitôt. */
 var _curIsLanding = _sessionStillLanding(defaultSession);
+/* Le calendrier aussi (18 décembre 2026) : construit d'emblée avec les seuls matchs joués, il
+   s'ouvrait sur le dernier (« Lun 14 ✦ ») sans le créneau suivant, qui n'existe qu'après la réponse
+   de Supabase, puis sautait dessus. Si l'on n'atterrit pas sur la session current, on garde le
+   cadre réservé (.tabs:empty) : _loadInscriptionSessions le construit, le secours de 12 s aussi. */
+if(_curIsLanding) buildTabs();
 _loaderShownAt = Date.now();   /* l'écran de chargement est montré, on lui garantit _LOADING_MIN_MS */
 if(defaultSession && _curIsLanding){
   /* Rien n'est attendu ici — la compo est dans les données statiques — mais on retient
@@ -11446,6 +11450,7 @@ var _insLoadDone=false;
 var _insLoadTimer=setTimeout(function(){
   if(_insLoadDone) return;
   _insLoadDone=true;
+  var _tb0=document.getElementById('tabs'); if(_tb0 && !_tb0.children.length) buildTabs();
   var _cur0=SESSIONS.find(function(s){return s.current;});
   if(_cur0){
     /* Rendu retenu plus haut parce que cette session n'était pas celle d'atterrissage :
