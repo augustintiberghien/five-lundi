@@ -108,6 +108,9 @@ pas de match. Ses winrates partent de `PLAYER_STATS` (tournoi compris). Données
 ajouter une ligne suffit. On ne voit qu'une paire par chargement. **Contrainte : la largeur**, ~28 caractères
 (~290 px, ~262 px utiles à 320 px) : mesurer une nouvelle phrase avec un `<span>` sonde. Le même texte et son CSS
 sont en dur dans `<div id="forming-banner">` (affichage d'avant le JS) : les tenir alignés.
+Le ballon est **en haut** de la place réservée (centré, il tombait en bas de l'écran du téléphone) et l'en-tête
+d'attente `.sh-wait` montre un squelette (deux barres et le bloc du score, opacité qui pulse) au lieu de deux « — »
+qui faisaient page cassée (18 décembre 2026). Hauteurs inchangées : pas de décalage à l'arrivée du terrain.
 
 ## Icônes
 `manifest.json`, `manifest-ios.json`, `icon-192.png` (aussi pour `sw.js`), `icon-512.png`, `apple-touch-icon.png`.

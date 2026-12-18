@@ -113,10 +113,20 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 /* Écran de chargement à la hauteur du terrain qui le remplace (mêmes formules que .pitch-wrap),
    et en-tête d'attente à sa hauteur finale (86 px, 79 px à 320 px) : le terrain arrivait plus
    grand que le ballon et repoussait « À la une ». Mesuré le 17 décembre 2026. */
-#forming-banner:has(> .loading-banner){min-height:calc(min(100vw - 2rem,480px) * 1.5);display:flex;align-items:center;justify-content:center}
+#forming-banner:has(> .loading-banner){min-height:calc(min(100vw - 2rem,480px) * 1.5);display:flex;align-items:flex-start;justify-content:center}
 @media (max-width:420px){#forming-banner:has(> .loading-banner){min-height:max(480px,calc((100vw - 1rem) * 13 / 8))}}
 .session-header.sh-wait{min-height:86px}
 @media (max-width:359px){.session-header.sh-wait{min-height:79px}}
+/* 18 décembre 2026 : ballon en haut de la place réservée (centré, il tombait en bas de l'écran du
+   téléphone, loin de tout), et en-tête d'attente en squelette plutôt que deux « — » qui faisaient
+   page cassée. Seule l'opacité pulse ; coupée avec prefers-reduced-motion. */
+.session-header.sh-wait .team-pill{color:transparent;display:inline-block;width:5.2rem;height:.85rem;padding:0;
+  border-radius:.3rem;background:rgba(255,228,155,.1);animation:shSkel 1.2s ease-in-out infinite alternate}
+.session-header.sh-wait .pill-b{background:rgba(120,180,255,.1)}
+.session-header.sh-wait #score-block:empty{display:inline-block;width:2.6rem;height:1.6rem;border-radius:.4rem;
+  background:rgba(255,228,155,.07);animation:shSkel 1.2s ease-in-out .2s infinite alternate}
+@keyframes shSkel{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.session-header.sh-wait .team-pill,.session-header.sh-wait #score-block:empty{animation:none}}
 .tabs:empty{min-height:160px;border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
   background:linear-gradient(135deg,#0d2418,#07120c)}
 @media (max-width:359px){.tabs:empty{min-height:196px}}
