@@ -77,7 +77,8 @@ reste à `null` hors trêve.
 - **Un compteur couvre toujours la période affichée à côté de lui** : `_computeMotmTitles(allVotes, season)`
   (seule source des titres, pour Stats et Joueurs). Courbes de duos du terrain : en all-time (`getPairWinRate`).
 - Forme (`_getPlayerForm`) et badges (`getPlayerForm`, 2ᵉ argument `season`) : saison en cours seulement ; ±0,5
-  au dernier résultat avant 3 matchs, ±1 ensuite ; badges à partir de 3 matchs (5 pour Invincible).
+  au dernier résultat, ±1 après 3 victoires / défaites d'affilée, ±1,5 après 5 (palier ajouté pour janvier 2027 ;
+  à 4, rejoué sur l'historique, il se trompait 9 fois sur 14) ; badges à partir de 3 matchs (5 pour Invincible).
 
 ## Stats
 - Barre collante `#st-bar` (`_stBarHtml`) : période `26-27 / 25-26 / Toujours` et raccourcis Classement / Duos /
