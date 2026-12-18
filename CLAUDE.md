@@ -48,7 +48,8 @@ Supabase pour le vivant, GitHub Actions pour le lock et le score. Ici, les règl
 ## Après un score
 Demander la compo exacte si elle n'a pas été confirmée. `SESSIONS` (`score`, `scoreWinner` `'A'`/`'B'`), puis
 `update_stats.py`. Ne toucher ni `players` ni `PLAYER_NOTES`. Ajouter la ligne au tableau de `docs/journal.md`.
-La saisie normale passe par le site (lien perso) → `submit-score` → `set-score.yml`.
+La saisie normale passe par le site (lien perso) → `submit-score` → `set-score.yml`. Ce workflow recalcule ensuite les
+compos publiées des créneaux à venir (`republish_open_slots.py`) ; un score saisi à la main : lancer ce script.
 
 ## Articles
 Relire `docs/contexte_groupe.md`, demander le film du match et les échanges d'avant-match, attendre l'homme du

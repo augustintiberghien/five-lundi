@@ -72,6 +72,8 @@ def main():
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--blue', metavar='JOUEUR',
                     help="force l'équipe de ce joueur à porter le bleu 🔵")
+    ap.add_argument('--if-changed', action='store_true',
+                    help="n'écrit rien si la répartition et les couleurs sont déjà celles publiées")
     args = ap.parse_args()
 
     html = open('index.html', encoding='utf-8').read()
@@ -179,6 +181,11 @@ def main():
         sys.exit(1)
 
     roster_key = ','.join(sorted(effective))
+    if args.if_changed and announced and row.get('roster_key') == roster_key:
+        white_old = {p['name'] for p in announced if p['teamA']}
+        if {p['name'] for p in players if p['teamA']} == white_old:
+            print('\n= compo inchangée — rien à republier.')
+            return
     if args.dry_run:
         print('\n(dry-run : rien n\'a été écrit — roster_key aurait été « %s »)' % roster_key)
         return

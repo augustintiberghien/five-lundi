@@ -59,3 +59,10 @@ jobs:
           if [ -n "$BY" ]; then MSG="$MSG · saisi par $BY"; fi
           git commit -m "$MSG"
           git push origin HEAD:main
+
+      # Le score a fait bouger les notes ajustées : les compos déjà publiées des créneaux
+      # à venir sont recalculées (couleurs réancrées, jour du match exclu). Après le push,
+      # pour ne jamais retenir le score ; une republication ratée n'échoue pas le job.
+      - name: Recalculer les compos publiées des créneaux à venir
+        continue-on-error: true
+        run: python3 .github/scripts/republish_open_slots.py

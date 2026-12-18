@@ -68,6 +68,11 @@ tous les invités ; demander le niveau à chaque nouvel invité. Un habitué re�
   `--blue <joueur>` impose la couleur (prime sur `_anchorColors`, mais n'est mémorisée nulle part : relancer si
   le roster bouge). **Lancer après le merge d'`index.html` et avant 21h30** (les navigateurs régénèrent avec la
   version déployée).
+- **Après chaque score**, `set-score.yml` lance `.github/scripts/republish_open_slots.py` : pour chaque créneau
+  ouvert hors tournoi, **jour du match exclu**, `republish_compo.py <slot> --if-changed` (rien n'est écrit si la
+  répartition ne bouge pas). Sans ça, une compo publiée avant le match précédent restait calculée sur les
+  anciennes notes ajustées (21 décembre 2026 : publiée le 12, écart de 8 sur les critères au lieu de 0).
+  Un score saisi le jour même du match ne touche donc pas la compo du soir.
 - `flip_slot_colors.py <slot> [--dry-run]` : mêmes équipes, couleurs échangées (bascule `teamA` et `y`, échange
   les notes, laisse `roster_key` intact pour que le lock reprenne la ligne).
 - Consigne de compo ambiguë : calculer les deux lectures et faire trancher sur l'écart d'équilibre.
