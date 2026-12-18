@@ -124,6 +124,9 @@ Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste
   plus son hexagone (`.player:hover` collant malgré le retrait de `hex-active`). Base tactile en tête du CSS
   (`touch-action:manipulation`, pas de flash, libellés de boutons non sélectionnables) ; fenêtres en `dvh` et
   `overscroll-behavior:contain`.
+  Même piège pour le zoom ×1,3 des cartes (tilt) : Safari simule `mouseenter` au toucher, jamais le `mouseleave`
+  au 2ᵉ toucher — la carte restait agrandie. Depuis le 18 décembre 2026 le tilt n'écoute que `pointerType ===
+  'mouse'`, et au doigt `_cardZoom(player, on)` suit `hex-active`.
 - **Chargement** (`fix-layout-shift`, 4G lente, cache vide, 390 et 1440 px) : décalage cumulé de l'accueil
   0,63 → 0,04 (téléphone), 0,20 → 0,01 (ordinateur) ; onglet Inscriptions 0,145 → 0.
   - Filet de secours (Supabase muet) à **12 s** : à 6 s il peignait le match précédent avant l'atterrissage.
