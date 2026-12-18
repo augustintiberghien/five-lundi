@@ -47,6 +47,9 @@ nouvelle vue plein écran : l'ajouter à sa table et aux masquages des autres `s
   ne ramène pas au lundi) ; entre les deux, un article publié laisse **4 h de lecture** (`_ARTICLE_READ_MS`,
   compté depuis `ARTICLES[id].publishedAt`) avant de basculer. Sans `publishedAt`, la deadline.
 - Sinon, le premier créneau ouvert non passé. Lock raté : la session du jour s'affiche quand même.
+- Le calendrier suit la même règle au premier rendu : `buildTabs()` d'emblée seulement si `_curIsLanding` ; sinon
+  cadre réservé jusqu'à `_loadInscriptionSessions` (ou le secours de 12 s). Avant le 18 décembre 2026 il s'ouvrait
+  sur le dernier match joué, sans le créneau suivant, puis sautait dessus.
 - La clôture à 10 votes ne déplace pas l'atterrissage.
 - `publishedAt` marque le début de la fenêtre de lecture : on peut le reculer pour basculer plus tôt, en disant
   pourquoi dans un commentaire à côté.
