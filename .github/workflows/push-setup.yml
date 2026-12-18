@@ -24,7 +24,7 @@ on:
       migration_file:
         description: Fichier de migration à appliquer
         type: string
-        default: supabase/migrations/20261215_push_phase3.sql
+        default: supabase/migrations/20261218_push_complet.sql
       regenerate_keys:
         description: Recréer les clés VAPID (désabonne tout le monde)
         type: boolean
