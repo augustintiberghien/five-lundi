@@ -127,9 +127,15 @@ Skills de design dans `.claude/skills/` : emilkowalski/skills, impeccable, taste
 - **Chargement** (`fix-layout-shift`, 4G lente, cache vide, 390 et 1440 px) : décalage cumulé de l'accueil
   0,63 → 0,04 (téléphone), 0,20 → 0,01 (ordinateur) ; onglet Inscriptions 0,145 → 0.
   - Filet de secours (Supabase muet) à **12 s** : à 6 s il peignait le match précédent avant l'atterrissage.
-  - Places réservées : `.tabs:empty` (160 px, 196 px sous 360 px — **à remesurer si le calendrier change**),
-    `#countdown-timer` (28 × 118 px), `.session-header.sh-wait` (retirée par `renderSession`), écran de chargement
-    à la hauteur du terrain (mêmes formules que `.pitch-wrap`).
+  - Places réservées : `.tabs:empty` (163 px, 199 px sous 360 px depuis le 18 décembre — **à remesurer si le
+    calendrier change**), `#countdown-timer` (28 × 118 px), `.session-header.sh-wait` (retirée par `renderSession` ;
+    86 px pour un match joué, 97 px avec `.sh-slot` quand on atterrit sur un créneau), écran de chargement à la
+    hauteur **et à la largeur** du terrain (mêmes formules que `.pitch-wrap` : sur téléphone il déborde sur la marge
+    du corps, et `<body>` centré faisait glisser tout le bloc de 8 px).
+  - **18 décembre 2026** : `_loadInscriptionSessions` ne lit que les créneaux ouverts et les fermés sans match joué
+    le même jour (`_tabDateKey`) — 54 → 8 requêtes, calendrier en ~1,9 s au lieu de ~6,7 s. Une ancre vers un
+    créneau ignoré (`#ins_dec_14`) ouvre le match joué du même jour. Décalage de l'accueil 0,21 → 0,02 (téléphone).
+    Reste : le soir du match, la carte du vote pousse encore le terrain (~0,5, voir plus bas).
   - Inscriptions : `_REGS_SEEN` (dernière lecture de `sbGetRegistrations`) affichée d'emblée, puis relue.
   - Vote **clos** : votes en `localStorage` `mvp_votes_v1_<id>`, carte du résultat d'emblée à la visite suivante ;
     une lecture ratée (`[]`) n'écrase jamais le cache. Première visite d'un match joué : la carte arrive encore

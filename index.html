@@ -114,9 +114,16 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
    et en-tête d'attente à sa hauteur finale (86 px, 79 px à 320 px) : le terrain arrivait plus
    grand que le ballon et repoussait « À la une ». Mesuré le 17 décembre 2026. */
 #forming-banner:has(> .loading-banner){min-height:calc(min(100vw - 2rem,480px) * 1.5);display:flex;align-items:flex-start;justify-content:center}
-@media (max-width:420px){#forming-banner:has(> .loading-banner){min-height:max(480px,calc((100vw - 1rem) * 13 / 8))}}
+@media (max-width:420px){#forming-banner:has(> .loading-banner){min-height:max(480px,calc((100vw - 1rem) * 13 / 8));width:calc(100vw - 1rem)}}
+/* …et à sa largeur sur téléphone (le terrain déborde sur la marge du corps) : sinon tout le bloc
+   s'élargissait de 16 px et glissait de 8 px à l'arrivée du terrain, 0,21 de décalage (18 décembre 2026). */
 .session-header.sh-wait{min-height:86px}
 @media (max-width:359px){.session-header.sh-wait{min-height:79px}}
+/* Atterrissage sur un créneau à venir (date + heure, gros VS) : 97 px, 96 sous 360 px, mesuré
+   le 18 décembre 2026 ; les 86 px du match joué laissaient le terrain descendre de 11 px (0,21 de
+   décalage). sh-slot est posée au démarrage quand _curIsLanding est faux. */
+.session-header.sh-wait.sh-slot{min-height:97px}
+@media (max-width:359px){.session-header.sh-wait.sh-slot{min-height:96px}}
 /* 18 décembre 2026 : ballon en haut de la place réservée (centré, il tombait en bas de l'écran du
    téléphone, loin de tout), et en-tête d'attente en squelette plutôt que deux « — » qui faisaient
    page cassée. Seule l'opacité pulse ; coupée avec prefers-reduced-motion. */
@@ -127,9 +134,9 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
   background:rgba(255,228,155,.07);animation:shSkel 1.2s ease-in-out .2s infinite alternate}
 @keyframes shSkel{from{opacity:.45}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.session-header.sh-wait .team-pill,.session-header.sh-wait #score-block:empty{animation:none}}
-.tabs:empty{min-height:160px;border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
+.tabs:empty{min-height:163px;border:1px solid rgba(255,228,155,.12);border-radius:.9rem;
   background:linear-gradient(135deg,#0d2418,#07120c)}
-@media (max-width:359px){.tabs:empty{min-height:196px}}
+@media (max-width:359px){.tabs:empty{min-height:199px}}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
   padding:0 .25rem .5rem}
 .cal-title{font-family:'Saira Condensed',sans-serif;font-size:.58rem;font-weight:700;
@@ -3093,7 +3100,7 @@ function renderTournament(s) {
 }
 
 function renderSession(s){
-  var _shw=document.getElementById('session-header'); if(_shw) _shw.classList.remove('sh-wait');
+  var _shw=document.getElementById('session-header'); if(_shw) _shw.classList.remove('sh-wait','sh-slot');
   // Tournoi avant le check formation (un tournoi a s.players=[] mais s.tournamentTeams défini)
   if(s.fromInscription && s.tournamentTeams){ renderTournament(s); return; }
   // Sessions d'inscription en formation (< 10 joueurs)
@@ -10835,9 +10842,33 @@ function _landingSession(){
   return next || cur || _INS_SESSIONS[0] || null;
 }
 
+/* Clé d'un lundi dans le calendrier (et dans le tri des créneaux à charger) : une date
+   jouée et le créneau du même jour partagent la même clé. Sortie de buildTabs le 18 décembre 2026. */
+function _tabDateKey(str){
+  /* Le libelle d'un creneau porte prefixe et suffixe ('Lundi 31 aout 2026 ·
+     Reprise 🔥') : normalise en chaine, sa cle differe de celle de la session
+     promue le meme jour ('31 aout 2026') et l'onglet apparait en double.
+     On lit donc la date explicitement, jamais par decoupage de la chaine. */
+  var d=_matchDayFromLabel(str);
+  if(d) return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+  /* Date illisible : on retombe sur la normalisation texte plutot que sur une
+     cle vide, qui fusionnerait entre eux tous les libelles non parses. */
+  return (str||'').toLowerCase()
+    .replace(/[ᵉʳˢⁱᵒ]+/g,'')
+    .replace(/lundi/g,'')
+    .replace(/\([^)]*\)/g,'')
+    .replace(/\s+/g,' ').trim();
+}
+
 async function _loadInscriptionSessions(){
+  /* Seuls les créneaux ouverts, et les fermés sans match joué le même jour (le tournoi du
+     22 juin) : pour une même date, buildTabs garde la session de SESSIONS, donc lire les
+     vingt autres créneaux fermés (~50 requêtes) ne servait qu'à retarder la page, qui attend
+     la plus lente. Mesuré le 18 décembre 2026 : 64 requêtes Supabase par visite. */
+  var _played={}; SESSIONS.forEach(function(x){ _played[_tabDateKey(x.date)]=1; });
+  var _slots=INSCRIPTION_SLOTS.filter(function(sl){ return sl.open || !_played[_tabDateKey(sl.label)]; });
   _INS_SESSIONS=[];
-  var promises=INSCRIPTION_SLOTS.map(function(slot){
+  var promises=_slots.map(function(slot){
     /* Seuls les créneaux ouverts : sur un créneau fermé la compo est figée et
        syncSharedTeams sort avant même de lire la feuille de match.
        `undefined` en cas d'échec — jamais {} — pour ne pas faire passer une lecture
@@ -10913,6 +10944,12 @@ async function _loadInscriptionSessions(){
   var _hashS = _hid ? (SESSIONS.find(function(x){ return x.id === _hid; })
     || (typeof _INS_SESSIONS !== 'undefined' && _INS_SESSIONS.find(function(x){ return x.id === _hid; })) || null) : null;
   var _hash = !!_hashS;
+  /* Ancre d'un créneau fermé qu'on ne charge plus (lien partagé avant le match) : le match
+     joué du même jour. */
+  if(_hid && !_hashS){
+    var _hSl = INSCRIPTION_SLOTS.find(function(x){ return x.id === _hid; });
+    if(_hSl){ var _hk=_tabDateKey(_hSl.label); _hashS = SESSIONS.find(function(x){ return _tabDateKey(x.date)===_hk; }) || null; _hash = !!_hashS; }
+  }
   var _land = _hashS || _landingSession();
   /* _visibleViewTab() est relu APRES l'await : entre-temps le visiteur a pu ouvrir un
      onglet, et l'atterrissage n'a pas à le lui reprendre. Sans ce garde-fou, cliquer
@@ -11228,24 +11265,9 @@ function buildTabs(){
   /* Source unique : fusion SESSIONS (matchs joues) + inscriptions, dedupliquee par date.
      Pour une meme date, la session jouee prime sur le creneau d'inscription
      (= une inscription qui a "evolue" en session). Garantit 1 onglet par date. */
-  function _dateKey(str){
-    /* Le libelle d'un creneau porte prefixe et suffixe ('Lundi 31 aout 2026 ·
-       Reprise 🔥') : normalise en chaine, sa cle differe de celle de la session
-       promue le meme jour ('31 aout 2026') et l'onglet apparait en double.
-       On lit donc la date explicitement, jamais par decoupage de la chaine. */
-    var d=_matchDayFromLabel(str);
-    if(d) return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
-    /* Date illisible : on retombe sur la normalisation texte plutot que sur une
-       cle vide, qui fusionnerait entre eux tous les libelles non parses. */
-    return (str||'').toLowerCase()
-      .replace(/[ᵉʳˢⁱᵒ]+/g,'')
-      .replace(/lundi/g,'')
-      .replace(/\([^)]*\)/g,'')
-      .replace(/\s+/g,' ').trim();
-  }
   var _seen={}, _allSessions=[];
-  SESSIONS.forEach(function(s){ var dk=_dateKey(s.date); if(!_seen[dk]){_seen[dk]=1;_allSessions.push(s);} });
-  _INS_SESSIONS.forEach(function(s){ var dk=_dateKey(s.shortDate||s.date); if(!_seen[dk]){_seen[dk]=1;_allSessions.push(s);} });
+  SESSIONS.forEach(function(s){ var dk=_tabDateKey(s.date); if(!_seen[dk]){_seen[dk]=1;_allSessions.push(s);} });
+  _INS_SESSIONS.forEach(function(s){ var dk=_tabDateKey(s.shortDate||s.date); if(!_seen[dk]){_seen[dk]=1;_allSessions.push(s);} });
 
   /* Saison affichee. Par defaut la plus recente : c'est la ou se joue
      l'actualite (creneaux ouverts de la reprise, puis les journees). */
@@ -11425,6 +11447,7 @@ var _curIsLanding = _sessionStillLanding(defaultSession);
    de Supabase, puis sautait dessus. Si l'on n'atterrit pas sur la session current, on garde le
    cadre réservé (.tabs:empty) : _loadInscriptionSessions le construit, le secours de 12 s aussi. */
 if(_curIsLanding) buildTabs();
+else { var _shw0=document.getElementById('session-header'); if(_shw0) _shw0.classList.add('sh-slot'); }
 _loaderShownAt = Date.now();   /* l'écran de chargement est montré, on lui garantit _LOADING_MIN_MS */
 if(defaultSession && _curIsLanding){
   /* Rien n'est attendu ici — la compo est dans les données statiques — mais on retient
