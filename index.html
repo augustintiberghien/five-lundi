@@ -91,6 +91,8 @@ header{text-align:center;margin-bottom:0;width:100%;padding-top:2.4rem;padding-b
 .link-toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:9999;width:min(92vw,360px);background:#0f2418;border:1px solid rgba(74,222,128,.45);border-radius:14px;padding:.8rem 1rem;color:#e7f5ec;font-family:'Saira Condensed',sans-serif;font-size:.95rem;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .5s}
 .link-toast small{color:rgba(231,245,236,.7);font-size:.82rem}
 .link-toast.out{opacity:0}
+/* Bulles balayables au doigt (_swipeAway) : le geste appartient à la bulle, pas au défilement. */
+.swipeable{touch-action:none;-webkit-user-select:none;user-select:none}
 .brand-sub{font-family:'Saira Condensed',sans-serif;font-size:clamp(.68rem,1.9vw,.8rem);font-weight:600;color:rgba(255,228,155,.62);letter-spacing:.34em;text-transform:uppercase;margin-top:.3rem;padding-left:.34em}
 
 /* ONGLETS SESSION */
@@ -4942,6 +4944,77 @@ async function _sbProtectedError(r) {
   var err = await r.json().catch(function(){ return {}; });
   return (err.message || '').indexOf('nom_protege') === 0 ? err : null;
 }
+/* ── Balayer une bulle pour la fermer (18 décembre 2026, demandé sur iPhone) ──
+   Fausses notifs et invitation 🔔 (.fa-toast), accueil du lien perso (.link-toast), « Être
+   prévenu ? » (.push-nudge). Doigt posé : la bulle suit 1:1 (propriété `translate`, qui s'ajoute
+   au transform de centrage), sans transition, et pâlit en s'éloignant. Elle part vers le bord
+   d'où elle vient (haut ou bas) ou sur le côté ; tirée dans l'autre sens, elle résiste.
+   Lâchée : partie si tirée assez loin OU d'un coup sec, à la vitesse du geste ; sinon retour
+   rapide. Un balayage ne vaut jamais un toucher (l'invitation n'ouvre pas la fenêtre 🔔).
+   el._held reste vrai tant que le doigt est posé : les fermetures automatiques attendent. */
+function _swipeAway(el, gone) {
+  var id = null, sx = 0, sy = 0, dx = 0, dy = 0, axis = null, up = false, hist = [], done = false;
+  var base = getComputedStyle(el).transition;
+  base = (!base || /^all 0s/.test(base)) ? '' : base + ', ';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.classList.add('swipeable');
+  function eat(e) { if (el._swiped && el.contains(e.target)) { e.stopPropagation(); e.preventDefault(); el._swiped = false; } }
+  window.addEventListener('click', eat, true);
+  function finish() { window.removeEventListener('click', eat, true); gone(); }
+  function put(x, y) {
+    el.style.translate = x + 'px ' + y + 'px';
+    var f = axis === 'x' ? Math.abs(x) / el.offsetWidth : Math.abs(y) / Math.max(90, el.offsetHeight * 2);
+    el.style.opacity = String(Math.max(.25, 1 - f * .75));
+  }
+  el.addEventListener('pointerdown', function(e) {
+    if (done || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    id = e.pointerId; sx = e.clientX; sy = e.clientY; dx = dy = 0; axis = null; el._swiped = false;
+    var r = el.getBoundingClientRect(); up = r.top + r.height / 2 < innerHeight / 2;
+    hist = [[e.timeStamp, 0, 0]]; el._held = true;
+    var cs = getComputedStyle(el).translate;   /* rattrapée en plein retour : on repart d'où elle est */
+    if (cs && cs !== 'none') { var m = cs.split(' ') /*split-ok: valeur CSS « 12px 0px », pas une date*/; dx = parseFloat(m[0]) || 0; dy = parseFloat(m[1]) || 0; sx -= dx; sy -= dy; }
+    el.style.transition = base.replace(/, $/, '');
+  });
+  el.addEventListener('pointermove', function(e) {
+    if (e.pointerId !== id) return;
+    var mx = e.clientX - sx, my = e.clientY - sy;
+    if (!axis) {
+      if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+      axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y'; el._swiped = true;
+      try { el.setPointerCapture(id); } catch (_) {}
+    }
+    if (axis === 'x') { dx = mx; dy = 0; }
+    else { dx = 0; dy = (up ? my < 0 : my > 0) ? my : my * .2; }
+    put(dx, dy);
+    hist.push([e.timeStamp, dx, dy]);
+    while (hist.length > 2 && e.timeStamp - hist[0][0] > 100) hist.shift();
+  });
+  function end(e) {
+    if (e.pointerId !== id) return;
+    id = null; el._held = false;
+    if (!axis) return;
+    var d = axis === 'x' ? dx : dy;
+    var sign = axis === 'x' ? (d >= 0 ? 1 : -1) : (up ? -1 : 1);
+    var h0 = hist[0], h1 = hist[hist.length - 1], k = axis === 'x' ? 1 : 2;
+    var v = (h1[k] - h0[k]) / Math.max(1, h1[0] - h0[0]) * sign;   /* px/ms, vers la sortie */
+    var size = axis === 'x' ? el.offsetWidth : el.offsetHeight;
+    var far = axis === 'x' ? size * .4 : Math.max(30, size * .6);
+    if (d * sign > 0 && (Math.abs(d) > far || (v > .45 && Math.abs(d) > 12))) {
+      done = true;
+      var to = axis === 'x' ? sign * innerWidth : sign * (innerHeight / 2 + size);
+      var ms = reduce ? 0 : Math.round(Math.min(320, Math.max(140, Math.abs(to - d) / Math.max(v, 1.2))));
+      el.style.transition = base + 'translate ' + ms + 'ms cubic-bezier(.2,.7,.3,1), opacity ' + ms + 'ms';
+      el.style.translate = axis === 'x' ? to + 'px 0px' : '0px ' + to + 'px';
+      el.style.opacity = '0';
+      setTimeout(finish, ms + 20);
+    } else {
+      el.style.transition = base + 'translate ' + (reduce ? 0 : 200) + 'ms cubic-bezier(.2,.8,.2,1), opacity 200ms';
+      el.style.translate = '0px 0px'; el.style.opacity = '';
+    }
+  }
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
 function _linkToast(html) {
   function go() {
     var el = document.createElement('div');
@@ -4949,8 +5022,9 @@ function _linkToast(html) {
     el.innerHTML = html;
     el.onclick = function(){ el.remove(); };
     document.body.appendChild(el);
-    setTimeout(function(){ el.classList.add('out'); }, 6000);
-    setTimeout(function(){ el.remove(); }, 6600);
+    _swipeAway(el, function(){ el.remove(); });
+    function fade(){ if (el._held) return setTimeout(fade, 800); el.classList.add('out'); setTimeout(function(){ el.remove(); }, 600); }
+    setTimeout(fade, 6000);
   }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 }
@@ -7251,6 +7325,7 @@ function _pushNudge() {
   el.querySelector('.later').onclick = function() { el.remove(); };
   el.querySelector('.go').onclick = function() { el.remove(); openPushModal('proposition_inscription'); if (!ios) pushEnable(); };
   document.body.appendChild(el);
+  _swipeAway(el, function(){ el.remove(); });
 }
 /* Clic sur une notification alors que le site est déjà ouvert : sw.js demande
    d'aller à la session concernée (ancre lue au chargement). */
@@ -7617,6 +7692,23 @@ function mvpRefreshCards(sid) {
   if (btn) btn.textContent = _mvpBtnLabel(voter);
 }
 
+/* Votes déjà lus pendant cette visite (18 décembre 2026). Le soir du match, la carte arrivait
+   vide (« Chargement… », ~100 px), puis pleine (~740 px) : le terrain descendait deux fois,
+   0,5 de décalage. Le premier rendu attend maintenant les votes derrière l'écran de chargement
+   (_prefetchVotes, 2,5 s au plus) et la carte s'affiche d'un bloc. Une lecture ratée rend [] :
+   on ne la garde que pendant le vote ouvert, où [] est un état réel. */
+var _VOTES_SEEN = {};
+function _keepVotes(s, v) {
+  if (v && (v.length || mvpIsOpen(s))) _VOTES_SEEN[s.id] = v;
+}
+function _prefetchVotes(s, ms) {
+  if (!s || !s.players || !s.players.length || (!mvpIsOpen(s) && !mvpIsClosed(s)) || _VOTES_SEEN[s.id]) return Promise.resolve();
+  return Promise.race([
+    sbGetVotes(s.id).then(function(v){ _keepVotes(s, v); }, function(){}),
+    new Promise(function(r){ setTimeout(r, ms || 2500); })
+  ]);
+}
+
 /* ── Rendu principal ── */
 function renderMvpSection(s) {
   var wrap = document.getElementById('mvp-section');
@@ -7631,8 +7723,10 @@ function renderMvpSection(s) {
      l'écran. Une lecture ratée rend [] : on ne l'enregistre pas, on ne repeint pas dessus. */
   var _vk = 'mvp_votes_v1_' + s.id, _vc = null, _closed = mvpIsClosed(s);
   if (_closed) { try { _vc = JSON.parse(localStorage.getItem(_vk) || 'null'); } catch(e) {} }
-  if (_vc && _vc.length) _renderMvpInner(s, _vc); else _vc = null;
+  if (!(_vc && _vc.length)) _vc = _VOTES_SEEN[s.id] || null;
+  if (_vc) _renderMvpInner(s, _vc);
   sbGetVotes(s.id).then(function(votes) {
+    _keepVotes(s, votes);
     if (_vc && (!votes.length || JSON.stringify(votes) === JSON.stringify(_vc))) return;
     if (_closed && votes.length) { try { localStorage.setItem(_vk, JSON.stringify(votes)); } catch(e) {} }
     _renderMvpInner(s, votes);
@@ -10959,7 +11053,7 @@ async function _loadInscriptionSessions(){
     /* Sur une bonne connexion la réponse arrive en quelques dizaines de millisecondes :
        sans ce délai, les phrases clignotent sans être lisibles. Ne coûte rien quand le
        chargement a déjà pris plus d'une seconde, ni quand l'écran n'a pas été montré. */
-    await _loadingMinWait();
+    await Promise.all([_loadingMinWait(), _prefetchVotes(_land)]);
     showPitch();
     renderSession(_land);
     setActiveTab(_land.id);
@@ -11452,7 +11546,7 @@ _loaderShownAt = Date.now();   /* l'écran de chargement est montré, on lui gar
 if(defaultSession && _curIsLanding){
   /* Rien n'est attendu ici — la compo est dans les données statiques — mais on retient
      quand même le premier rendu le temps que les phrases se lisent (cf. _LOADING_MIN_MS). */
-  _loadingMinWait().then(function(){
+  Promise.all([_loadingMinWait(), _prefetchVotes(defaultSession)]).then(function(){
     /* Pendant cette seconde le visiteur a pu ouvrir un onglet, ou une autre date :
        on ne lui reprend pas son écran. Même garde-fou que l'atterrissage. */
     if(_visibleViewTab()) return;
@@ -12131,8 +12225,9 @@ function updateCountdown() {
         else rich(txt,'Sois prévenu quand *tu passes titulaire*, quand il manque un joueur, quand l’article sort.');
         txt.appendChild(h('fa-toast-s','🔔 Toucher pour activer · pour de vrai','span'));
         t.appendChild(face(who||me)); t.appendChild(txt); document.body.appendChild(t);
-        function close(){t.classList.remove('show');setTimeout(function(){t.remove();},reduce?0:500);}
+        function close(){if(t._held)return setTimeout(close,800);t.classList.remove('show');setTimeout(function(){t.remove();},reduce?0:500);}
         t.onclick=function(){close(); if(typeof openPushModal==='function') openPushModal('bulle');};
+        _swipeAway(t,function(){t.remove();});
         requestAnimationFrame(function(){requestAnimationFrame(function(){t.classList.add('show');});});
         try{localStorage.setItem(REAL_KEY,new Date().toDateString());}catch(e){}
         shown++; setTimeout(close,7000); later();
@@ -12147,8 +12242,9 @@ function updateCountdown() {
       var txt=h('fa-toast-t'); txt.appendChild(h('',n[0],'b')); txt.appendChild(document.createTextNode(' ')); rich(txt,n[1]);
       txt.appendChild(h('fa-toast-s','il y a '+(1+Math.floor(Math.random()*58))+' min · pour de faux','span'));
       t.appendChild(face(n[0])); t.appendChild(txt); document.body.appendChild(t);
-      function close(){t.classList.remove('show');setTimeout(function(){t.remove();},reduce?0:500);}
+      function close(){if(t._held)return setTimeout(close,800);t.classList.remove('show');setTimeout(function(){t.remove();},reduce?0:500);}
       t.onclick=close;
+      _swipeAway(t,function(){t.remove();});
       requestAnimationFrame(function(){requestAnimationFrame(function(){t.classList.add('show');});});
       shown++; seen.push(idx); saveSeen(seen);
       setTimeout(close,4200); later();
