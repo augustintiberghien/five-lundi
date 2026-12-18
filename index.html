@@ -2285,6 +2285,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if (!e.target.closest('.player')) {
       document.querySelectorAll('.player.hex-active').forEach(function(p) {
         p.classList.remove('hex-active');
+        if (window._cardZoom) _cardZoom(p, false);
       });
     }
   }, {passive: true});
@@ -3506,10 +3507,12 @@ function addHexOverlays(playerDiv, name, isA) {
     var isActive = playerDiv.classList.contains('hex-active');
     document.querySelectorAll('.player.hex-active').forEach(function(p) {
       p.classList.remove('hex-active');
+      if (window._cardZoom) _cardZoom(p, false);
     });
     if (!isActive) {
       playerDiv.classList.add('hex-active');
       reposition();
+      if (window._cardZoom) _cardZoom(playerDiv, true);
     }
     e.stopPropagation();
   }, {passive: true});
@@ -12003,16 +12006,26 @@ function updateCountdown() {
     }
   }
 
+  /* Souris seulement (18 décembre 2026) : sur iPhone, Safari simule un mouseenter au toucher
+     mais pas le mouseleave quand on retouche le même joueur — la carte restait à ×1,3 alors que
+     l'hexagone se refermait. Au doigt, le zoom suit l'hexagone : window._cardZoom, appelé par
+     le toucher qui ouvre ou ferme hex-active. */
+  function mouseOnly(fn) { return function(e) { if (e.pointerType === 'mouse') fn(e); }; }
+  var _pMove = mouseOnly(onMove), _pEnter = mouseOnly(onEnter), _pLeave = mouseOnly(onLeave);
   function attachListeners() {
     document.querySelectorAll('.card').forEach(function(card) {
-      card.removeEventListener('mousemove', onMove);
-      card.removeEventListener('mouseenter', onEnter);
-      card.removeEventListener('mouseleave', onLeave);
-      card.addEventListener('mousemove', onMove);
-      card.addEventListener('mouseenter', onEnter);
-      card.addEventListener('mouseleave', onLeave);
+      card.removeEventListener('pointermove', _pMove);
+      card.removeEventListener('pointerenter', _pEnter);
+      card.removeEventListener('pointerleave', _pLeave);
+      card.addEventListener('pointermove', _pMove);
+      card.addEventListener('pointerenter', _pEnter);
+      card.addEventListener('pointerleave', _pLeave);
     });
   }
+  window._cardZoom = function(player, on) {
+    var card = player && player.querySelector('.card');
+    if (card) (on ? onEnter : onLeave)({ target: card });
+  };
 
   // Hook après renderSession
   var _origRender = window.renderSession;
