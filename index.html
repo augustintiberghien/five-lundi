@@ -2086,7 +2086,7 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 </div>
 
 <!-- Carte du joueur connecté, juste sous l'en-tête du match (16 décembre 2026). Sur une ligne
-     (« Tu joues · 4 sur 5 confirmés »), elle se soude à l'en-tête et en devient le pied. -->
+     (« Tu joues · 7/10 confirmés », puis « Match complet »), elle se soude à l'en-tête et en devient le pied. -->
 <div id="me-card" aria-live="polite"></div>
 
 <div id="score-form-wrap" style="display:none"></div>
@@ -10607,9 +10607,13 @@ function _meSlotHtml(s, me){
 
   var mates = s.players.filter(function(p){ return p.teamA === mine.teamA; });
   var conf = mates.filter(function(p){ return by[p.name] === 'playing'; }).length;
-  /* Confirmé : une ligne */
-  if(st === 'playing' && !_meOpen[s.id])
-    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier', 'Tu joues en ' + _meTeamWord(mine.teamA), '<span class="mc-wide">' + conf + ' sur 5 confirmés</span><span class="mc-narrow">' + conf + '/5 ✓</span>');
+  /* Confirmé : une ligne. Le compte porte sur les dix, pas sur sa couleur : c'est quand les dix ont
+     confirmé que le match et les équipes ne bougent plus (sauf forfait) — on l'écrit alors en clair. */
+  if(st === 'playing' && !_meOpen[s.id]){
+    var all = s.players.length, allConf = s.players.filter(function(p){ return by[p.name] === 'playing'; }).length;
+    var full = allConf >= all;
+    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + (full ? 'match complet' : allConf + ' sur ' + all + ' confirmés'), 'open', 'Modifier', 'Tu joues en ' + _meTeamWord(mine.teamA), '<span class="mc-wide">' + (full ? 'Match complet' : allConf + '/' + all + ' confirmés') + '</span><span class="mc-narrow">' + allConf + '/' + all + ' ✓</span>');
+  }
 
   /* Titulaire à confirmer — ou appelé du banc : son rang d'inscription le place au-delà des dix premiers */
   var called = st !== 'playing' && _rosterOrder(slot, s.regs || []).indexOf(me) >= 10;

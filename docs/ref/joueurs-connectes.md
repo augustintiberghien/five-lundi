@@ -38,7 +38,7 @@ lundi 14 décembre », pas de titre générique). Sur tout créneau ouvert affic
 s'il est la session d'arrivée (`_meSession`).
 - États : `_meSlotHtml` (créneau) — pas inscrit (« Tu joues lundi 14 ? », « Pas cette fois » →
   `me_skip_<créneau>`), inscrit sans compo, titulaire à confirmer (couleur, coéquipiers, « 3 sur 5 ont
-  confirmé »), appelé du banc (en doré), confirmé ou banc en une ligne (« ✓ TU JOUES EN BLEU », 🪑), absent
+  confirmé »), appelé du banc (en doré), confirmé ou banc en une ligne (« ✓ TU JOUES EN BLEU · 7/10 confirmés », puis « Match complet » ; 🪑), absent
   (« Je peux finalement ») ; « ⚽ Ce soir · cinq blanc » de 21h30 à 22h30 (`_meTonight`). `_meMatchHtml`
   (session) — **score** (deux cases au clavier numérique, `_meScoreInput` ; tout lien perso, `_meOwnsScore`,
   « Pas au match ? Masquer », « Voter d'abord » → `me_skipscore_<id>`), **vote** (pas pour soi ; « Vote réservé
