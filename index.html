@@ -5594,9 +5594,14 @@ function _genBalancedTeams(names10, together) {
   /* Tolerance de notes (21 decembre 2026, regle du groupe) : notes egales d'abord ; si la
      compo retenue laisse plus de 6 points de SM d'ecart, on accepte 1 point d'ecart de notes.
      Pas de palier a 0,5 : la somme des notes des dix est fixe, l'ecart avance par pas de 1
-     (0, 1, 2… ou 0,5, 1,5…), un palier 0,5 ne trouverait jamais rien. */
+     (0, 1, 2… ou 0,5, 1,5…), un palier 0,5 ne trouverait jamais rien. Le point de note
+     n'est cede que s'il ramene l'ecart de SM a 4 ou moins : le 4 mai, il ne faisait passer
+     que de 8 a 6, pas assez pour payer un point. */
   var best = _pickAt(0);
-  if (best.dSM > 6) best = _pickAt(1);
+  if (best.dSM > 6) {
+    var wider = _pickAt(1);
+    if (wider.dSM <= 4) best = wider;
+  }
 
   /* Orientation des couleurs. Sans arbitrage explicite, c'est l'énumération qui tranchait :
      chaque split apparaît deux fois dans allCombos (une moitié, puis son complément), les
