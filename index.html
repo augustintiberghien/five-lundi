@@ -5591,13 +5591,12 @@ function _genBalancedTeams(names10, together) {
     pool.sort(function(a, b){ return _score(a) - _score(b); });
     return pool[0];
   };
-  /* Paliers de tolerance (21 decembre 2026, regle du groupe) : notes egales d'abord ; si la
-     compo retenue laisse plus de 5 points de SM d'ecart, on accepte 0,5 d'ecart de notes ;
-     au-dela de 8, on accepte 1. Les notes sont la resolution du systeme : on ne cede de la
-     note que pour un vrai desequilibre de criteres. */
+  /* Tolerance de notes (21 decembre 2026, regle du groupe) : notes egales d'abord ; si la
+     compo retenue laisse plus de 6 points de SM d'ecart, on accepte 1 point d'ecart de notes.
+     Pas de palier a 0,5 : la somme des notes des dix est fixe, l'ecart avance par pas de 1
+     (0, 1, 2… ou 0,5, 1,5…), un palier 0,5 ne trouverait jamais rien. */
   var best = _pickAt(0);
-  if (best.dSM > 5) best = _pickAt(0.5);
-  if (best.dSM > 8) best = _pickAt(1);
+  if (best.dSM > 6) best = _pickAt(1);
 
   /* Orientation des couleurs. Sans arbitrage explicite, c'est l'énumération qui tranchait :
      chaque split apparaît deux fois dans allCombos (une moitié, puis son complément), les
