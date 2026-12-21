@@ -35,9 +35,10 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
 1. **`together`** (par créneau, ex. `together:[['Invité','Landry'],['Michael','Samba']]`) : exclut les splits
    qui séparent un groupe ; ne porte que sur les présents.
 2. **Pool à notes égales** (règle du groupe, 21 décembre 2026) : ΔNote ajustée = minimum ; si la compo retenue
-   laisse ΔSM > 6, tolérance min + 1. Pas de palier 0,5 : la somme des notes étant fixe, ΔNote avance par pas de
-   1. Rejoué sur 26 soirées : 4 compos changent (23 novembre ΔSM 12 → 2, 19 octobre et 7 septembre 7 → 1,
-   4 mai 8 → 6), toutes pour 1 point de note.
+   laisse ΔSM > 6, tolérance min + 1, **retenue seulement si elle ramène ΔSM à 4 ou moins**. Pas de palier 0,5 :
+   la somme des notes étant fixe, ΔNote avance par pas de 1. Rejoué sur 26 soirées (notes d'aujourd'hui) :
+   3 compos changent, chacune pour 1 point de note (23 novembre ΔSM 12 → 2, 19 octobre et 7 septembre 7 → 1) ;
+   le 4 mai (8 → 6) garde ses notes égales.
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique, jamais par ordre du
    roster) : filtre strict ; si rien ne les sépare dans le pool, tolérance min + 1, puis abandon du filtre.
 4. **Tri** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
