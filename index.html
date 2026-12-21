@@ -5440,12 +5440,18 @@ function _getPlayerForm(name) {
     if (!pdata) continue;
     var won = (pdata.teamA && s.scoreWinner === 'A') || (!pdata.teamA && s.scoreWinner === 'B');
     results.push(won);
-    if (results.length >= 3) break;
+    if (results.length >= 5) break;
   }
   if (results.length === 0) return 0;
-  // +1.0 / -1.0 uniquement si les 3 dernières sessions jouées sont ALL V ou ALL D
-  if (results.length >= 3 && results[0] && results[1] && results[2]) return 1.0;
-  if (results.length >= 3 && !results[0] && !results[1] && !results[2]) return -1.0;
+  /* Paliers (decembre 2026, pour janvier) : +1,5 / -1,5 apres 5 victoires / 5 defaites d'affilee
+     (series de la saison en cours). Seuil 5 et non 4 : rejoue sur 33 matchs, le palier a 4
+     se trompait 9 fois sur 14 (une serie de 4 se brise souvent au match suivant). */
+  function _streak(r, n) { return results.length >= n && results.slice(0, n).every(function(x){ return x === r; }); }
+  if (_streak(true, 5)) return 1.5;
+  if (_streak(false, 5)) return -1.5;
+  // +1.0 / -1.0 si les 3 dernières sessions jouées sont ALL V ou ALL D
+  if (_streak(true, 3)) return 1.0;
+  if (_streak(false, 3)) return -1.0;
   // sinon ±0.5 selon la dernière session jouée
   return results[0] ? 0.5 : -0.5;
 }

@@ -39,6 +39,7 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
    la somme des notes étant fixe, ΔNote avance par pas de 1. Rejoué sur 26 soirées (notes d'aujourd'hui) :
    3 compos changent, chacune pour 1 point de note (23 novembre ΔSM 12 → 2, 19 octobre et 7 septembre 7 → 1) ;
    le 4 mai (8 → 6) garde ses notes égales.
+   Note ajustée = `PLAYER_NOTES[n].note` + forme (`_getPlayerForm` : ±0,5, ±1 après 3 d'affilée, ±1,5 après 5).
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique, jamais par ordre du
    roster) : filtre strict ; si rien ne les sépare dans le pool, tolérance min + 1, puis abandon du filtre.
 4. **Tri** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
