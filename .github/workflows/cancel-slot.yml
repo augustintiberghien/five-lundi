@@ -6,6 +6,10 @@ on:
       slot_id:
         description: 'ID du créneau à annuler (ex: ins_jul_13)'
         required: true
+      raison:
+        description: 'Raison, ajoutée à la notification (ex: pas assez d''inscrits). Facultatif.'
+        required: false
+        default: ''
 
 jobs:
   cancel:
@@ -20,6 +24,7 @@ jobs:
       - name: Supprimer les inscriptions et le créneau
         env:
           SLOT_ID: ${{ inputs.slot_id }}
+          REASON: ${{ inputs.raison }}
           SB_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 .github/scripts/cancel_slot.py
 
