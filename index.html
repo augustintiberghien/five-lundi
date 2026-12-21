@@ -1980,6 +1980,7 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 .mc-board .tm small{display:block;font-size:.62rem;letter-spacing:.18em;color:#4ade80}
 .mc-board .sc{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;letter-spacing:.04em;white-space:nowrap}
 .mc-board .sc span{opacity:.4}
+.mc-board .sc b{font-weight:inherit}.mc-board .sc b.b{color:#63B0FF}.mc-board .sc b.l{color:inherit;opacity:.45}
 .mc-done{display:flex;align-items:center;gap:.8rem;margin-top:.85rem;padding:.7rem .8rem;border-radius:12px;background:rgba(255,228,155,.07);box-shadow:inset 0 0 0 1px rgba(255,228,155,.22)}
 .mc-done .mc-av{width:46px;height:46px;flex:none}
 .mc-done .k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,228,155,.75);font-family:'Saira Condensed',sans-serif;font-weight:700}
@@ -2086,7 +2087,7 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 </div>
 
 <!-- Carte du joueur connecté, juste sous l'en-tête du match (16 décembre 2026). Sur une ligne
-     (« Tu joues · 4 sur 5 confirmés »), elle se soude à l'en-tête et en devient le pied. -->
+     (« Tu joues · 7/10 confirmés », puis « Match complet »), elle se soude à l'en-tête et en devient le pied. -->
 <div id="me-card" aria-live="polite"></div>
 
 <div id="score-form-wrap" style="display:none"></div>
@@ -2159,7 +2160,8 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 </div>
 
 <script>
-var SESSIONS = [{id:'s33',date:'14 décembre 2026',score:'10 – 7 (A)',scoreWinner:'A',balanceNoteA:73,balanceNoteB:73,current:true,bench:[],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:12,y:76,name:"Michael",teamA:false},{x:50,y:92,name:"Landry",teamA:false},{x:88,y:76,name:"Flo",teamA:false},{x:35,y:62,name:"Alex",teamA:false},{x:65,y:62,name:"Samba",teamA:false},{x:35,y:38,name:"Ibrahima",teamA:true},{x:50,y:8,name:"Edouard",teamA:true},{x:65,y:38,name:"Spy",teamA:true},{x:88,y:24,name:"Gugu",teamA:true},{x:12,y:24,name:"Johann",teamA:true}]},
+var SESSIONS = [{id:'s34',date:'21 décembre 2026',score:'8 – 9 (B)',scoreWinner:'B',balanceNoteA:71.5,balanceNoteB:72.5,current:true,bench:[],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:12,y:76,name:"Michael",teamA:false},{x:50,y:92,name:"Gugu",teamA:false},{x:88,y:76,name:"Johann",teamA:false},{x:65,y:62,name:"Alex",teamA:false},{x:35,y:62,name:"Invité",teamA:false},{x:50,y:8,name:"Rémi",teamA:true},{x:12,y:24,name:"Edouard",teamA:true},{x:88,y:24,name:"Ibrahima",teamA:true},{x:35,y:38,name:"Jack",teamA:true},{x:65,y:38,name:"Théo",teamA:true}]},
+{id:'s33',date:'14 décembre 2026',score:'10 – 7 (A)',scoreWinner:'A',balanceNoteA:73,balanceNoteB:73,current:false,bench:[],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:12,y:76,name:"Michael",teamA:false},{x:50,y:92,name:"Landry",teamA:false},{x:88,y:76,name:"Flo",teamA:false},{x:35,y:62,name:"Alex",teamA:false},{x:65,y:62,name:"Samba",teamA:false},{x:35,y:38,name:"Ibrahima",teamA:true},{x:50,y:8,name:"Edouard",teamA:true},{x:65,y:38,name:"Spy",teamA:true},{x:88,y:24,name:"Gugu",teamA:true},{x:12,y:24,name:"Johann",teamA:true}]},
 {id:'s32',date:'7 décembre 2026',score:'11 – 7 (A)',scoreWinner:'A',balanceNoteA:74.5,balanceNoteB:75,current:false,bench:[],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:92,name:"Rémi",teamA:false},{x:12,y:76,name:"Khalid",teamA:false},{x:35,y:62,name:"Landry",teamA:false},{x:88,y:76,name:"Dylan",teamA:false},{x:65,y:62,name:"Invité",teamA:false},{x:50,y:8,name:"Michael",teamA:true},{x:35,y:38,name:"Ibrahima",teamA:true},{x:65,y:38,name:"Jack",teamA:true},{x:12,y:24,name:"Henri",teamA:true},{x:88,y:24,name:"Samba",teamA:true}]},
 {id:'s31',date:'30 novembre 2026',score:'14 – 7 (A)',scoreWinner:'A',balanceNoteA:73,balanceNoteB:73,current:false,bench:["Jack"],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:8,name:"Cyril",teamA:true},{x:88,y:24,name:"Spy",teamA:true},{x:12,y:24,name:"Dylan",teamA:true},{x:65,y:38,name:"Gugu",teamA:true},{x:35,y:38,name:"Landry",teamA:true},{x:50,y:92,name:"Michael",teamA:false},{x:12,y:76,name:"Alex",teamA:false},{x:35,y:62,name:"Théo",teamA:false},{x:88,y:76,name:"Hugo",teamA:false},{x:65,y:62,name:"Thomas D",teamA:false}]},
 {id:'s30',date:'23 novembre 2026',score:'11 – 7 (A)',scoreWinner:'A',balanceNoteA:74,balanceNoteB:74,current:false,bench:["Ibrahima","Raphaël","Jack","Thomas D"],nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:8,name:"Rémi",teamA:true},{x:65,y:38,name:"Michael",teamA:true},{x:88,y:24,name:"Johann",teamA:true},{x:35,y:38,name:"Landry",teamA:true},{x:12,y:24,name:"Flo",teamA:true},{x:88,y:76,name:"Gugu",teamA:false},{x:65,y:62,name:"Edouard",teamA:false},{x:50,y:92,name:"Spy",teamA:false},{x:35,y:62,name:"Dylan",teamA:false},{x:12,y:76,name:"Hugo",teamA:false}]},
@@ -2228,7 +2230,7 @@ var SESSIONS = [{id:'s33',date:'14 décembre 2026',score:'10 – 7 (A)',scoreWin
 {id:'s3',date:'6 avril 2026',score:'14 – 10',scoreWinner:'A',balanceNoteA:70.5,balanceNoteB:73,current:false,nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:92,name:"Rémi",teamA:true},{x:12,y:76,name:"Michael",teamA:true},{x:88,y:76,name:"Alex",teamA:true},{x:35,y:62,name:"Dylan",teamA:true},{x:65,y:62,name:"Hugo",teamA:true},{x:50,y:8,name:"Gugu",teamA:false},{x:12,y:24,name:"Edouard",teamA:false},{x:88,y:24,name:"Ibrahima",teamA:false},{x:35,y:38,name:"Jack",teamA:false},{x:65,y:38,name:"Spy",teamA:false}]},
 {id:'s2',date:'30 mars 2026',score:'12 – 7',scoreWinner:'A',balanceNoteA:69,balanceNoteB:71,current:false,nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:92,name:"Gugu",teamA:true},{x:12,y:76,name:"Michael",teamA:true},{x:88,y:76,name:"Henri",teamA:true},{x:35,y:62,name:"Dylan",teamA:true},{x:65,y:62,name:"Spy",teamA:true},{x:50,y:8,name:"Rémi",teamA:false},{x:12,y:24,name:"Alex",teamA:false},{x:88,y:24,name:"Théo",teamA:false},{x:35,y:38,name:"Hugo",teamA:false},{x:65,y:38,name:"Khalid",teamA:false}]},
 {id:'s1',date:'23 mars 2026',score:'8 – 16',scoreWinner:'B',balanceNoteA:71.5,balanceNoteB:71,current:false,nameA:'Blanche ⚪',nameB:'Bleue 🔵',players:[{x:50,y:92,name:"Gugu",teamA:true},{x:12,y:76,name:"Khalid",teamA:true},{x:88,y:76,name:"Cyril",teamA:true},{x:35,y:62,name:"Dylan",teamA:true},{x:65,y:62,name:"Spy",teamA:true},{x:50,y:8,name:"Michael",teamA:false},{x:12,y:24,name:"Edouard",teamA:false},{x:88,y:24,name:"Ibrahima",teamA:false},{x:35,y:38,name:"Hugo",teamA:false},{x:65,y:38,name:"Johann",teamA:false}]}];
-var CRITERIA = {"Quentin": [9, 7, 4, 7, 8, 8, 4], "Jack": [10, 9, 10, 8, 9, 9, 7], "Dylan": [10, 8, 10, 8, 7, 7, 6], "Johann": [10, 9, 8, 9, 6, 6, 6], "Hugo": [7, 8, 6, 9, 5, 5, 5], "Samba": [8, 8, 7, 7, 9, 10, 5], "Raphaël": [8, 8, 8, 7, 6, 7, 5], "Khalid": [9, 7, 5, 6, 8, 8, 8], "Spy": [8, 8, 9, 8, 6, 7, 7], "Thomas D": [8, 7, 8, 6, 6, 6, 6], "Guilhem": [8, 7, 8, 7, 6, 6, 5], "Ibrahima": [6, 6, 5, 8, 6, 7, 5], "Flo": [6, 4, 6, 5, 6, 6, 4], "Michael": [6, 6, 6, 10, 7, 9, 8], "Cyril": [6, 7, 5, 4, 7, 8, 5], "Alex": [7, 3, 3, 8, 7, 9, 5], "Tim": [5, 7, 6, 5, 8, 8, 5], "Théo": [6, 6, 7, 7, 7, 7, 6], "Edouard": [6, 5, 6, 6, 4, 5, 6], "Gugu": [5, 7, 5, 6, 8, 7, 9], "Rémi": [6, 5, 4, 7, 7, 8, 10], "Landry": [7, 6, 7, 7, 7, 5, 6], "Henri": [7, 6, 7, 6, 2, 2, 6], "Samy": [10, 8, 7, 9, 8, 7, 6], "Invité": [6, 6, 6, 5, 5, 4, 6]};
+var CRITERIA = {"Quentin": [9, 7, 4, 7, 8, 8, 4], "Jack": [10, 9, 10, 8, 9, 9, 7], "Dylan": [10, 8, 10, 8, 7, 7, 6], "Johann": [10, 9, 8, 9, 6, 6, 6], "Hugo": [7, 8, 6, 9, 5, 5, 5], "Samba": [8, 8, 7, 7, 9, 10, 5], "Raphaël": [8, 8, 8, 7, 6, 7, 5], "Khalid": [9, 7, 5, 6, 8, 8, 8], "Spy": [8, 8, 9, 8, 6, 7, 7], "Thomas D": [8, 7, 8, 6, 6, 6, 6], "Guilhem": [8, 7, 8, 7, 6, 6, 5], "Ibrahima": [6, 6, 5, 8, 6, 7, 5], "Flo": [6, 4, 6, 5, 6, 6, 4], "Michael": [6, 6, 6, 10, 7, 9, 8], "Cyril": [6, 7, 5, 4, 7, 8, 5], "Alex": [7, 3, 3, 8, 7, 9, 5], "Tim": [5, 7, 6, 5, 8, 8, 5], "Théo": [6, 6, 7, 7, 7, 7, 6], "Edouard": [6, 5, 6, 6, 4, 5, 6], "Gugu": [5, 7, 5, 6, 8, 7, 9], "Rémi": [6, 5, 4, 7, 7, 8, 10], "Landry": [7, 6, 7, 7, 7, 5, 6], "Henri": [7, 6, 7, 6, 2, 2, 6], "Samy": [10, 8, 7, 9, 8, 7, 6], "Invité": [6, 7, 7, 6, 6, 8, 4]};
 var LABELS   = ["Tech", "Fin", "Vis", "Phy", "Vit", "End", "Gar"];
 
 /* ── RADAR ── */
@@ -3524,31 +3526,31 @@ function addHexOverlays(playerDiv, name, isA) {
 
 
 var PLAYER_STATS = {
-  'Alex': {played:20, wins:6},
+  'Alex': {played:21, wins:7},
   'Cyril': {played:15, wins:5},
   'Dylan': {played:19, wins:10},
-  'Edouard': {played:18, wins:9},
+  'Edouard': {played:19, wins:9},
   'Flo': {played:14, wins:6},
-  'Gugu': {played:30, wins:18},
+  'Gugu': {played:31, wins:19},
   'Henri': {played:11, wins:8},
   'Hugo': {played:24, wins:11},
-  'Ibrahima': {played:26, wins:14},
-  'Jack': {played:14, wins:9},
-  'Johann': {played:12, wins:6},
+  'Ibrahima': {played:27, wins:14},
+  'Jack': {played:15, wins:9},
+  'Johann': {played:13, wins:7},
   'Khalid': {played:19, wins:9},
   'LM': {played:2, wins:1},
   'Landry': {played:17, wins:8},
   'Marc': {played:1, wins:1},
-  'Michael': {played:33, wins:20},
+  'Michael': {played:34, wins:21},
   'Quentin': {played:13, wins:7},
   'Raphaël': {played:3, wins:1},
-  'Rémi': {played:22, wins:10},
+  'Rémi': {played:23, wins:10},
   'Samba': {played:2, wins:1},
   'Samy': {played:7, wins:4},
   'Spy': {played:28, wins:12},
   'Thibault': {played:1, wins:0},
   'Thomas D': {played:4, wins:1},
-  'Théo': {played:17, wins:10},
+  'Théo': {played:18, wins:10},
   'Tim': {played:7, wins:2},
 };
 
@@ -3559,7 +3561,7 @@ var PLAYER_NOTES = {
   'Dylan':    {note:18, sm:56},
   'Johann':   {note:17, sm:54},
   'Raphaël':  {note:16, sm:49},
-  'Invité':   {note:13, sm:38},
+  'Invité':   {note:15, sm:44},
   'Hugo':     {note:16, sm:45},
   'Samba':    {note:18, sm:54},
   'Thomas D': {note:15, sm:47},
@@ -3711,15 +3713,15 @@ var PAIR_STATS = [
   {p1:'Alex', p2:'Dylan', together:5, wins:3},
   {p1:'Alex', p2:'Edouard', together:1, wins:0},
   {p1:'Alex', p2:'Flo', together:6, wins:2},
-  {p1:'Alex', p2:'Gugu', together:7, wins:3},
+  {p1:'Alex', p2:'Gugu', together:8, wins:4},
   {p1:'Alex', p2:'Henri', together:1, wins:0},
   {p1:'Alex', p2:'Hugo', together:7, wins:3},
   {p1:'Alex', p2:'Ibrahima', together:3, wins:0},
   {p1:'Alex', p2:'Jack', together:2, wins:0},
-  {p1:'Alex', p2:'Johann', together:2, wins:0},
+  {p1:'Alex', p2:'Johann', together:3, wins:1},
   {p1:'Alex', p2:'Khalid', together:2, wins:0},
   {p1:'Alex', p2:'Landry', together:4, wins:1},
-  {p1:'Alex', p2:'Michael', together:10, wins:4},
+  {p1:'Alex', p2:'Michael', together:11, wins:5},
   {p1:'Alex', p2:'Quentin', together:1, wins:1},
   {p1:'Alex', p2:'Rémi', together:8, wins:3},
   {p1:'Alex', p2:'Samba', together:1, wins:0},
@@ -3764,16 +3766,16 @@ var PAIR_STATS = [
   {p1:'Edouard', p2:'Gugu', together:6, wins:2},
   {p1:'Edouard', p2:'Henri', together:5, wins:4},
   {p1:'Edouard', p2:'Hugo', together:6, wins:4},
-  {p1:'Edouard', p2:'Ibrahima', together:7, wins:4},
-  {p1:'Edouard', p2:'Jack', together:3, wins:2},
+  {p1:'Edouard', p2:'Ibrahima', together:8, wins:4},
+  {p1:'Edouard', p2:'Jack', together:4, wins:2},
   {p1:'Edouard', p2:'Johann', together:4, wins:2},
   {p1:'Edouard', p2:'Khalid', together:7, wins:4},
   {p1:'Edouard', p2:'Michael', together:9, wins:5},
   {p1:'Edouard', p2:'Quentin', together:2, wins:0},
-  {p1:'Edouard', p2:'Rémi', together:3, wins:1},
+  {p1:'Edouard', p2:'Rémi', together:4, wins:1},
   {p1:'Edouard', p2:'Spy', together:6, wins:2},
   {p1:'Edouard', p2:'Thomas D', together:1, wins:1},
-  {p1:'Edouard', p2:'Théo', together:5, wins:3},
+  {p1:'Edouard', p2:'Théo', together:6, wins:3},
   {p1:'Flo', p2:'Henri', together:2, wins:1},
   {p1:'Flo', p2:'Hugo', together:2, wins:1},
   {p1:'Flo', p2:'Ibrahima', together:3, wins:0},
@@ -3791,10 +3793,10 @@ var PAIR_STATS = [
   {p1:'Gugu', p2:'Hugo', together:8, wins:5},
   {p1:'Gugu', p2:'Ibrahima', together:5, wins:4},
   {p1:'Gugu', p2:'Jack', together:3, wins:2},
-  {p1:'Gugu', p2:'Johann', together:5, wins:4},
+  {p1:'Gugu', p2:'Johann', together:6, wins:5},
   {p1:'Gugu', p2:'Khalid', together:2, wins:1},
   {p1:'Gugu', p2:'Landry', together:4, wins:4},
-  {p1:'Gugu', p2:'Michael', together:11, wins:7},
+  {p1:'Gugu', p2:'Michael', together:12, wins:8},
   {p1:'Gugu', p2:'Quentin', together:8, wins:5},
   {p1:'Gugu', p2:'Raphaël', together:1, wins:1},
   {p1:'Gugu', p2:'Rémi', together:1, wins:0},
@@ -3825,7 +3827,7 @@ var PAIR_STATS = [
   {p1:'Hugo', p2:'Thomas D', together:1, wins:0},
   {p1:'Hugo', p2:'Théo', together:7, wins:4},
   {p1:'Hugo', p2:'Tim', together:4, wins:0},
-  {p1:'Ibrahima', p2:'Jack', together:6, wins:3},
+  {p1:'Ibrahima', p2:'Jack', together:7, wins:3},
   {p1:'Ibrahima', p2:'Johann', together:5, wins:3},
   {p1:'Ibrahima', p2:'Khalid', together:10, wins:6},
   {p1:'Ibrahima', p2:'LM', together:2, wins:1},
@@ -3834,26 +3836,26 @@ var PAIR_STATS = [
   {p1:'Ibrahima', p2:'Michael', together:6, wins:4},
   {p1:'Ibrahima', p2:'Quentin', together:5, wins:3},
   {p1:'Ibrahima', p2:'Raphaël', together:1, wins:0},
-  {p1:'Ibrahima', p2:'Rémi', together:7, wins:3},
+  {p1:'Ibrahima', p2:'Rémi', together:8, wins:3},
   {p1:'Ibrahima', p2:'Samba', together:1, wins:1},
   {p1:'Ibrahima', p2:'Samy', together:2, wins:1},
   {p1:'Ibrahima', p2:'Spy', together:4, wins:2},
   {p1:'Ibrahima', p2:'Thibault', together:1, wins:0},
   {p1:'Ibrahima', p2:'Thomas D', together:1, wins:0},
-  {p1:'Ibrahima', p2:'Théo', together:8, wins:5},
+  {p1:'Ibrahima', p2:'Théo', together:9, wins:5},
   {p1:'Ibrahima', p2:'Tim', together:4, wins:2},
   {p1:'Jack', p2:'Khalid', together:3, wins:2},
   {p1:'Jack', p2:'LM', together:1, wins:1},
   {p1:'Jack', p2:'Landry', together:1, wins:0},
   {p1:'Jack', p2:'Michael', together:6, wins:6},
-  {p1:'Jack', p2:'Rémi', together:4, wins:2},
+  {p1:'Jack', p2:'Rémi', together:5, wins:2},
   {p1:'Jack', p2:'Samba', together:1, wins:1},
   {p1:'Jack', p2:'Spy', together:5, wins:3},
-  {p1:'Jack', p2:'Théo', together:4, wins:3},
+  {p1:'Jack', p2:'Théo', together:5, wins:3},
   {p1:'Jack', p2:'Tim', together:2, wins:2},
   {p1:'Johann', p2:'Khalid', together:1, wins:0},
   {p1:'Johann', p2:'Landry', together:1, wins:1},
-  {p1:'Johann', p2:'Michael', together:6, wins:3},
+  {p1:'Johann', p2:'Michael', together:7, wins:4},
   {p1:'Johann', p2:'Quentin', together:2, wins:0},
   {p1:'Johann', p2:'Rémi', together:3, wins:1},
   {p1:'Johann', p2:'Samy', together:1, wins:0},
@@ -3901,7 +3903,7 @@ var PAIR_STATS = [
   {p1:'Raphaël', p2:'Tim', together:1, wins:0},
   {p1:'Rémi', p2:'Spy', together:2, wins:1},
   {p1:'Rémi', p2:'Thibault', together:1, wins:0},
-  {p1:'Rémi', p2:'Théo', together:3, wins:2},
+  {p1:'Rémi', p2:'Théo', together:4, wins:2},
   {p1:'Rémi', p2:'Tim', together:1, wins:1},
   {p1:'Samy', p2:'Spy', together:1, wins:0},
   {p1:'Samy', p2:'Thomas D', together:1, wins:0},
@@ -5559,25 +5561,6 @@ function _genBalancedTeams(names10, together) {
   var minDN = Infinity;
   allCombos.forEach(function(c){ if(c.dN < minDN) minDN = c.dN; });
 
-  // Pass 2 : parmi les splits dans la zone (tolérance = 0.5 = résolution du système),
-  //          choisir celui où les critères sont les plus équilibrés (ΔSM + pénalités)
-  var NOTE_TOL = 0.5;
-  var pool = allCombos.filter(function(c){ return c.dN <= minDN + NOTE_TOL; });
-  /* Filtre (22 novembre 2026), applique au pool a notes egales et abandonne s'il ne laisse
-     rien : les deux meilleurs joueurs separes. Il ne coute rien en equilibre de notes. */
-  var isTopSplit = function(c){
-    return (c.teamA.indexOf(top2[0]) !== -1) !== (c.teamA.indexOf(top2[1]) !== -1);
-  };
-  var topSplit = pool.filter(isTopSplit);
-  /* Tolerance elargie (11 decembre 2026) : si aucune compo a notes egales (min + 0,5) ne
-     separe les deux meilleurs, on accepte min + 1 avant de renoncer au filtre. L'ecart de
-     notes ne prend que des valeurs entieres ou demi-entieres : le 14 decembre, une seule
-     compo sur 126 tombait a 0 d'ecart, elle reunissait Johann et Spy et laissait 14 points
-     de mobilite d'ecart, et toutes les autres regles etaient sans effet. */
-  if (!topSplit.length) {
-    topSplit = allCombos.filter(function(c){ return c.dN <= minDN + 1 && isTopSplit(c); });
-  }
-  if (topSplit.length) pool = topSplit;
   /* Regle gardien (22 novembre 2026) : les deux meilleurs au critere Gardien (CRITERIA[n][6])
      devraient jouer dans des equipes differentes. PENALITE de 50 dans le tri final (= 5 points
      de SM), et non filtre : un filtre passait avant SM et mobilite et reduisait le pool de 6 a
@@ -5592,17 +5575,41 @@ function _genBalancedTeams(names10, together) {
   });
   var gk2 = [gkRank[0], gkRank[1]];
   var GK_TOGETHER_PEN = 50;
-  pool.forEach(function(c){
+  allCombos.forEach(function(c){
     var same = (c.teamA.indexOf(gk2[0]) !== -1) === (c.teamA.indexOf(gk2[1]) !== -1);
     if (same) c.pen += GK_TOGETHER_PEN;
   });
-  pool.sort(function(a, b){
-    var sA = a.dSM * 10 + a.dMob * 10 + a.pen + a.duoPen * 0.01;
-    var sB = b.dSM * 10 + b.dMob * 10 + b.pen + b.duoPen * 0.01;
-    return sA - sB;
-  });
-
-  var best = pool[0];
+  /* Filtre (22 novembre 2026), applique au pool et abandonne s'il ne laisse rien : les deux
+     meilleurs joueurs separes. */
+  var isTopSplit = function(c){
+    return (c.teamA.indexOf(top2[0]) !== -1) !== (c.teamA.indexOf(top2[1]) !== -1);
+  };
+  var _score = function(c){ return c.dSM * 10 + c.dMob * 10 + c.pen + c.duoPen * 0.01; };
+  /* Pool a une tolerance donnee (ecart de notes <= minimum + tol), filtre des deux meilleurs,
+     puis tri ΔSM / mobilite / penalites. */
+  var _pickAt = function(tol){
+    var pool = allCombos.filter(function(c){ return c.dN <= minDN + tol; });
+    var topSplit = pool.filter(isTopSplit);
+    /* Tolerance elargie (11 decembre 2026) : si rien ne separe les deux meilleurs dans le
+       pool, on accepte min + 1 avant de renoncer au filtre. */
+    if (!topSplit.length) {
+      topSplit = allCombos.filter(function(c){ return c.dN <= minDN + Math.max(tol, 1) && isTopSplit(c); });
+    }
+    if (topSplit.length) pool = topSplit;
+    pool.sort(function(a, b){ return _score(a) - _score(b); });
+    return pool[0];
+  };
+  /* Tolerance de notes (21 decembre 2026, regle du groupe) : notes egales d'abord ; si la
+     compo retenue laisse plus de 6 points de SM d'ecart, on accepte 1 point d'ecart de notes.
+     Pas de palier a 0,5 : la somme des notes des dix est fixe, l'ecart avance par pas de 1
+     (0, 1, 2… ou 0,5, 1,5…), un palier 0,5 ne trouverait jamais rien. Le point de note
+     n'est cede que s'il ramene l'ecart de SM a 4 ou moins : le 4 mai, il ne faisait passer
+     que de 8 a 6, pas assez pour payer un point. */
+  var best = _pickAt(0);
+  if (best.dSM > 6) {
+    var wider = _pickAt(1);
+    if (wider.dSM <= 4) best = wider;
+  }
 
   /* Orientation des couleurs. Sans arbitrage explicite, c'est l'énumération qui tranchait :
      chaque split apparaît deux fois dans allCombos (une moitié, puis son complément), les
@@ -6003,8 +6010,7 @@ var INSCRIPTION_SLOTS = [
   { id:'ins_nov_30', label:'Lundi 30 novembre 2026',  open:false },
   { id:'ins_dec_07', label:'Lundi 7 décembre 2026',   open:false, together:[['Invité','Landry'],['Michael','Samba']] },
   { id:'ins_dec_14', label:'Lundi 14 décembre 2026',  open:false },
-  { id:'ins_dec_21', label:'Lundi 21 décembre 2026',  open:true },
-  { id:'ins_dec_28', label:'Lundi 28 décembre 2026',  open:true },
+  { id:'ins_dec_21', label:'Lundi 21 décembre 2026',  open:false, together:[['Invité','Alex']] },
 ];
 
 /* ── COMPO PARTAGÉE (table Supabase slot_sessions) ──
@@ -6955,6 +6961,7 @@ var _PUSH_KINDS = [
   {g: 'Après le match', keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'À l\'ouverture, puis rappel le lendemain midi.'},
   {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article est publié.'},
   {g: 'Inscriptions', keys: ['slots'], label: 'Nouveaux créneaux', desc: 'Quand les inscriptions d\'un lundi ouvrent.'},
+  {keys: ['annule'],   label: 'Lundi annulé', desc: 'Le créneau où tu es inscrit n\'a pas lieu.'},
   {g: 'Admin', keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score absent à 23h30.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
@@ -10613,9 +10620,13 @@ function _meSlotHtml(s, me){
 
   var mates = s.players.filter(function(p){ return p.teamA === mine.teamA; });
   var conf = mates.filter(function(p){ return by[p.name] === 'playing'; }).length;
-  /* Confirmé : une ligne */
-  if(st === 'playing' && !_meOpen[s.id])
-    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + conf + ' sur 5 confirmés', 'open', 'Modifier', 'Tu joues en ' + _meTeamWord(mine.teamA), '<span class="mc-wide">' + conf + ' sur 5 confirmés</span><span class="mc-narrow">' + conf + '/5 ✓</span>');
+  /* Confirmé : une ligne. Le compte porte sur les dix, pas sur sa couleur : c'est quand les dix ont
+     confirmé que le match et les équipes ne bougent plus (sauf forfait) — on l'écrit alors en clair. */
+  if(st === 'playing' && !_meOpen[s.id]){
+    var all = s.players.length, allConf = s.players.filter(function(p){ return by[p.name] === 'playing'; }).length;
+    var full = allConf >= all;
+    return _meSlim('✓', '', 'Tu joues ' + _meEsc(_meDay(s, true)) + ' · ' + _mePill(mine.teamA), '21h30 · ' + (full ? 'match complet' : allConf + ' sur ' + all + ' confirmés'), 'open', 'Modifier', 'Tu joues en ' + _meTeamWord(mine.teamA), '<span class="mc-wide">' + (full ? 'Match complet' : allConf + '/' + all + ' confirmés') + '</span><span class="mc-narrow">' + allConf + '/' + all + ' ✓</span>');
+  }
 
   /* Titulaire à confirmer — ou appelé du banc : son rang d'inscription le place au-delà des dix premiers */
   var called = st !== 'playing' && _rosterOrder(slot, s.regs || []).indexOf(me) >= 10;
@@ -10691,7 +10702,7 @@ function _meMatchHtml(s, me){
   var board = a === null
     ? '<div class="mc-board"><span class="tbd">Score à venir' + (_myToken() ? _meLink('unskip', 'Rentrer le score ›', 'x') : '') + '</span></div>'
     : '<div class="mc-board"><div class="tm a' + (win === 'B' ? ' l' : '') + '">Blancs' + (win === 'A' ? '<small>Victoire</small>' : '') + '</div>'
-      + '<div class="sc">' + a + '<span> – </span>' + b + '</div>'
+      + '<div class="sc"><b class="a' + (win === 'B' ? ' l' : '') + '">' + a + '</b><span> – </span><b class="b' + (win === 'A' ? ' l' : '') + '">' + b + '</b></div>'
       + '<div class="tm' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
   if(mine || votedHere){
     var n = votes.length + (mine ? 0 : 1), when = _meVoteWhen(s);

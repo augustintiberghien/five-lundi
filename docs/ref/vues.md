@@ -18,7 +18,7 @@
 ## Haut de page
 - Trois blocs : **calendrier + sections** (`.cal-block`, la `.nav-row` ajoutée par `buildTabs`), **en-tête du
   match** (date `LUNDI 14 DÉCEMBRE · 21H30` par `_renderSessDate`, puis VS ou score ; perdant en gris neutre)
-  avec la carte perso d'une ligne en pied (« ✓ TU JOUES EN BLEU · 4 sur 5 confirmés »), puis le **terrain**.
+  avec la carte perso d'une ligne en pied (« ✓ TU JOUES EN BLEU · 7/10 confirmés », « · Match complet » quand les dix ont confirmé), puis le **terrain**.
 - Barre des sections : Inscriptions en tête (seule action), séparée de `📊 Stats · 👤 Joueurs · 📰 Presse`.
 - Compte à rebours sans secondes avant la dernière heure (`4 j 20 h 48 m` → `42 m 07 s` → « Ce soir ! »).
 - Ancre d'URL (`#s32`, `#ins_dec_14`) : ouvre cette session ; une ancre inconnue est ignorée.

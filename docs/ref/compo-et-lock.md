@@ -34,10 +34,14 @@ saisir un score, demander la composition exacte si elle n'a pas été confirmée
 Chaque niveau n'agit que dans ce que le précédent laisse :
 1. **`together`** (par créneau, ex. `together:[['Invité','Landry'],['Michael','Samba']]`) : exclut les splits
    qui séparent un groupe ; ne porte que sur les présents.
-2. **Pool à notes égales** : ΔNote ajustée ≤ minimum + 0,5.
+2. **Pool à notes égales** (règle du groupe, 21 décembre 2026) : ΔNote ajustée = minimum ; si la compo retenue
+   laisse ΔSM > 6, tolérance min + 1, **retenue seulement si elle ramène ΔSM à 4 ou moins**. Pas de palier 0,5 :
+   la somme des notes étant fixe, ΔNote avance par pas de 1. Rejoué sur 26 soirées (notes d'aujourd'hui) :
+   3 compos changent, chacune pour 1 point de note (23 novembre ΔSM 12 → 2, 19 octobre et 7 septembre 7 → 1) ;
+   le 4 mai (8 → 6) garde ses notes égales.
    Note ajustée = `PLAYER_NOTES[n].note` + forme (`_getPlayerForm` : ±0,5, ±1 après 3 d'affilée, ±1,5 après 5).
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique, jamais par ordre du
-   roster) : filtre strict ; si rien ne les sépare à min + 0,5, tolérance min + 1, puis abandon du filtre.
+   roster) : filtre strict ; si rien ne les sépare dans le pool, tolérance min + 1, puis abandon du filtre.
 4. **Tri** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
    - `SM` = somme des 7 critères de `CRITERIA` (Tech, Fin, Vis, Phy, Vit, End, Gardien), calculée ;
      `PLAYER_NOTES[n].sm` n'est qu'un repli.
@@ -48,7 +52,7 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
 Repères (300 tirages) : top-2 ensemble ~0, gardiens ensemble ~11 %, ΔNote 0,26–0,29, ΔSM ~3, ΔMob 3–4,7. Le
 poids 10 de la mobilité est le meilleur compromis mesuré ; seuil individuel et filtre de mobilité écartés.
 
-`Invité` : profil moyen du groupe (critères 7/7/6/7/7/7/6, note 15, SM 47). Nom générique : sa forme cumule
+`Invité` : profil de l'invité du 21 décembre 2026 (ses auto-notes 6/7/7/6/6/8/4, note 15, SM 44). Nom générique : sa forme cumule
 tous les invités ; demander le niveau à chaque nouvel invité. Un habitué reçoit son propre nom (cf. Samba).
 
 ## Couleurs

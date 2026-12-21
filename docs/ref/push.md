@@ -23,7 +23,7 @@
 |---|---|---|
 | `compo` | première compo d'un créneau (INSERT `slot_sessions`) | inscrits disponibles : « titulaire, cinq blanc ⚪ » ou « sur le banc » |
 | `sub_in` / `to_bench` | changement de `roster_key` (`push_on_compo`) | qui entre / qui sort en restant disponible ; un changement de couleurs seul ne dit rien |
-| `recompo` | même `roster_key`, équipes changées (`push_recompo`, geste manuel) | titulaires : « Vérifie ta couleur… » ; `ref` = `_compo_sig`, positions seules ignorées |
+| `recompo` | même `roster_key`, équipes changées (`push_recompo`, geste manuel) | titulaires : « Vérifie ta couleur… » ; `ref` = `_compo_sig`, positions seules ignorées ; **10 min de délai** (21h28 au plus tard le jour J) : plusieurs retouches de suite = un seul message, la dernière compo |
 | `manque` | créneau **avec compo** qui tombe sous 10 (absence, désinscription) | tout le monde, une fois par créneau, jamais l'auteur ni les absents, pas après 21h30 le jour J |
 | `complet` | les dix titulaires ont tous ✅ (`push_confirm_presence`, ou `push_complete_roster` quand un remplaçant déjà ✅ entre) | les dix, jamais le banc ni l'auteur du dernier ✅ ; une fois par créneau et par joueur, 2 min de délai, rien après 21h30 |
 | `relance` | `push_friday_nudge()`, vendredi 9h Paris (`0 7,8 * * 5` UTC) | titulaires des 6 jours à venir sans aucune réponse (❓ compte) ; `push_friday_nudge(true)` pour tester |
@@ -32,6 +32,7 @@
 | `vote_rappel` | lendemain midi, moins de 10 votes | non-votants |
 | `article` | nouvel article (`publishedAt` < 3 j) | tous : « 🏅 Homme du match : X · l'article est en ligne » |
 | `slots` | nouveaux créneaux ouverts hors tournoi, groupés 10 min | tous |
+| `annule` | `push_cancel_slot(slot, raison)`, appelée par `cancel_slot.py` (workflow « Cancel slot », champ `raison` facultatif) avant la suppression des inscriptions ; service_role seulement | inscrits abonnés : « ❌ Le five du lundi X est annulé » |
 | `admin_lock` / `admin_score` | 21h45 sans session / 23h30 sans score | admins |
 
 `push-watch` (pg_cron toutes les 5 min) lit l'`index.html` **déployé sur Pages** (`?t=` contre le cache) et passe
@@ -76,7 +77,7 @@ dépendance** (pour ne pas bloquer `deploy-functions.yml`). Ne jamais relayer le
 
 ## Mise en place et diagnostic
 - Workflow **« Notifications push · mise en place »** (`push-setup.yml`, champ `migration_file`) : applique une
-  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`), crée les clés VAPID
+  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`, `20261221_push_recompo_delay.sql`, `20261221_push_annule.sql`), crée les clés VAPID
   **seulement si elles n'existent pas** (en changer désabonne tout le monde), vérifie la clé publique servie.
   Migration en échec : la coller dans l'éditeur SQL.
 - `select kind, name, status, detail, send_after from push_outbox order by id desc limit 20;` — `stale` (plus vrai
