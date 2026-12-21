@@ -25,12 +25,15 @@ SB_KEY = re.search(r"var SB_KEY\s*=\s*'([^']+)'", content).group(1)
 # le script marche tant qu'aucun inscrit du créneau n'a activé son lien.
 SERVICE_KEY = os.environ.get('SB_SERVICE_KEY', '').strip()
 KEY = SERVICE_KEY or SB_KEY
+# Les nouvelles clés Supabase (sb_secret_…, sb_publishable_…) ne sont pas des JWT : elles vont
+# dans l'en-tête apikey seul. Les clés historiques (JWT) vont aussi dans Authorization.
+HEADERS = {'apikey': KEY} if KEY.startswith('sb_') else {'apikey': KEY, 'Authorization': 'Bearer ' + KEY}
 
 
 def sb_delete(path):
     req = urllib.request.Request(
         SB_URL + path,
-        headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Prefer': 'return=representation'},
+        headers={**HEADERS, 'Prefer': 'return=representation'},
         method='DELETE',
     )
     try:
