@@ -1977,7 +1977,8 @@ button.mc-sec,button.mc-x{cursor:pointer;text-decoration:underline;text-underlin
 .mc-board{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:.75rem 0 .2rem;padding:.55rem 0;border-radius:12px;background:rgba(0,0,0,.22)}
 .mc-board .tm{font-family:'Saira Condensed',sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;width:5.5rem}
 .mc-board .tm.a{text-align:right}.mc-board .tm.l{opacity:.45}
-.mc-board .tm small{display:block;font-size:.62rem;letter-spacing:.18em;color:#4ade80}
+.mc-board .tm small{display:block;font-size:.62rem;letter-spacing:.18em}
+.mc-board .tm.b:not(.l){color:#63B0FF}
 .mc-board .sc{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:2rem;line-height:1;letter-spacing:.04em;white-space:nowrap}
 .mc-board .sc span{opacity:.4}
 .mc-board .sc b{font-weight:inherit}.mc-board .sc b.b{color:#63B0FF}.mc-board .sc b.l{color:inherit;opacity:.45}
@@ -10704,7 +10705,7 @@ function _meMatchHtml(s, me){
     ? '<div class="mc-board"><span class="tbd">Score à venir' + (_myToken() ? _meLink('unskip', 'Rentrer le score ›', 'x') : '') + '</span></div>'
     : '<div class="mc-board"><div class="tm a' + (win === 'B' ? ' l' : '') + '">Blancs' + (win === 'A' ? '<small>Victoire</small>' : '') + '</div>'
       + '<div class="sc"><b class="a' + (win === 'B' ? ' l' : '') + '">' + a + '</b><span> – </span><b class="b' + (win === 'A' ? ' l' : '') + '">' + b + '</b></div>'
-      + '<div class="tm' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
+      + '<div class="tm b' + (win === 'A' ? ' l' : '') + '">Bleus' + (win === 'B' ? '<small>Victoire</small>' : '') + '</div></div>';
   if(mine || votedHere){
     var n = votes.length + (mine ? 0 : 1), when = _meVoteWhen(s);
     var who = mine ? mine.motm : '';
