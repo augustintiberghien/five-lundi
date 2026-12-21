@@ -6,7 +6,8 @@ les articles suivants). Les règles tirées des incidents sont dans `docs/ref/` 
 ## Sessions
 | ID | Date | Score | current |
 |----|------|-------|---------|
-| s33 | 14 décembre 2026 | 10 – 7 (A) | ✅ |
+| s34 | 21 décembre 2026 | 8 – 9 (B) | ✅ |
+| s33 | 14 décembre 2026 | 10 – 7 (A) | |
 | s32 | 7 décembre 2026 | 11 – 7 (A) | |
 | s31 | 30 novembre 2026 | 14 – 7 (A) | |
 | s30 | 23 novembre 2026 | 11 – 7 (A) | |
@@ -46,6 +47,13 @@ le terrain (chasubles, côté, engagement), à demander au groupe avant de touch
 
 ## Saison 26-27
 
+**s34 — 21 décembre.** ⚪ Rémi, Edouard, Ibrahima, Jack, Théo · 🔵 Michael, Gugu, Johann, Alex, Invité
+(Charles-Antoine). 9-8 bleu au but en or, 71,5 – 72,5, `together:[['Invité','Alex']]`. **Fin des neuf victoires
+blanches.** Lucarne d'Alex (deux buts), but en or de Johann juste après le raté de Gugu seul devant les cages.
+Homme du match **Johann** (6 ; Alex 3, Invité 1), cinquième titre. Débrief vocal de Gugu et Rémi. Focus
+`johann-s34`, `bleus-s34`, `alex-s34`. Dernier match de 2026 (28 décembre annulé) ; bilan de mi-saison à écrire
+pour Noël. Alex : garder un ton doux (ni « début de match cata », ni liste de défaites).
+
 **s33 — 14 décembre.** ⚪ Ibrahima, Edouard, Spy, Gugu, Johann · 🔵 Michael, Landry, Flo, Alex, Samba. 10-7
 blanc, 73 – 73, aucun banc. **Neuvième victoire blanche de rang, record.** 4-1 (but de la soirée de Samba), puis
 Samba touché au genou sur une faute d'Edouard, forfait jusqu'à fin décembre (il finit dans les cages), 8-3,
@@ -70,7 +78,7 @@ d'orchestre ; « 2 lucarnes de Flo » confirmées.
 un csc de Rémi), buteurs bleus flous. Homme du match **Spy** (7).
 
 **s27 — 2 novembre.** ⚪ Michael, Gugu, Spy, Johann, Théo · 🔵 Ibrahima, Khalid, Cyril, Landry, Jack. 10-7 blanc,
-72,5 – 73. Homme du match : **égalité Gugu, Spy, Johann**.
+72,5 – 73. Homme du match : **égalité Spy et Johann** (3-3 ; Gugu 2).
 
 **s26 — 26 octobre.** ⚪ Spy, Théo, Jack, Henri, Invité (Samba) · 🔵 Michael, Ibrahima, Dylan, Hugo, Quentin.
 12-11 blanc, 75 – 75. Débrief vocal de Michael et Spy. Homme du match : **égalité Jack et Samba** (4-4, titre de

@@ -8305,6 +8305,30 @@ async function submitTmotmVote(sid) {
    ARTICLES — DÉBRIEF SESSIONS
    ══════════════════════════════════════════ */
 var ARTICLES = {
+  's34': {
+    publishedAt: '2026-12-21T23:45:00Z',
+    kicker: 'Five Lundi · 21 décembre 2026',
+    quote: { text: 'Son golazo sublime, son match plein d’opiniâtreté. La comète de Halley version foot.', by: 'Rémi', ctx: 'vote pour Alex' },
+    headline: 'Johann en or, Alex en pleine lucarne : les Bleus finissent l’année en beauté, 9-8',
+    sub: 'Neuf victoires blanches de rang, et puis plus rien : pour le dernier lundi de 2026, le cinq bleu s’impose au but en or. Alex a signé le but de la soirée, Johann le dernier, et Gugu repart avec un coquard.',
+    body: [
+      { type: 'p', text: '<strong>71,5 contre 72,5</strong> à l’équilibrage, et un match serré jusqu’au bout. Les Bleus n’avaient plus gagné depuis le 12 octobre. Ce soir-là, l’homme du match s’appelait déjà <strong>Johann</strong>.' },
+      { type: 'h3', text: 'Un ballon en pleine figure' },
+      { type: 'p', text: 'Début de match, <strong>Gugu</strong> avance balle au pied, <strong>Rémi</strong> contre, et le ballon finit en pleine figure du coach. Bilan : un coquard pour les fêtes.' },
+      { type: 'h3', text: 'Alex sort du cercueil ⚰️' },
+      { type: 'p', text: 'Il n’avait plus gagné depuis le 7 septembre, et il a choisi son soir. <strong>Alex</strong> sort du cercueil d’une frappe majestueuse, en pleine lucarne : le but de la soirée. Il en ajoute un autre à un moment important et finit l’année avec les honneurs.' },
+      { type: 'p', text: 'Même en face, on applaudit. Rémi salue un « golazo sublime », un match « plein d’opiniâtreté » et baptise son auteur « la comète de Halley version foot » : quand elle passe, on ne la rate pas. Michael, lui, parle d’une « magnifique frappe qui a démoralisé les blancs ».' },
+      { type: 'h3', text: 'Le but en or' },
+      { type: 'p', text: '<strong>8-8</strong>, prochain but gagnant. <strong>Gugu</strong> se retrouve seul devant les cages, en déséquilibre… et l’envoie au-dessus. <strong>Johann</strong>, lui, ne tremble pas : <strong>9-8</strong>, rideau sur 2026. Le coach peut lui dire merci.' },
+      { type: 'h3', text: 'Le bulletin' },
+      { type: 'p', text: '<strong>Côté bleu.</strong> <strong>Johann</strong> sort l’un de ses meilleurs matchs de la saison : quatre buts, peut-être cinq, et de gros efforts défensifs. <strong>Michael</strong>, robuste derrière, n’a pas marqué, mais son ouverture monstrueuse trouve la tête de Gugu, que Rémi détourne sur le poteau. <strong>Gugu</strong> : dix actions, un but, et trois duels perdus contre Rémi. L’invité, <strong>Charles-Antoine</strong>, a été précieux : « partout en défense et en attaque », selon Johann, qui a voté pour lui.' },
+      { type: 'p', text: '<strong>Côté blanc.</strong> <strong>Jack</strong> et <strong>Théo</strong> ont mis du mouvement et créé. <strong>Rémi</strong> a écœuré Gugu dans les cages, mais s’est montré plus timide dans le jeu, comme <strong>Ibrahima</strong>. <strong>Edouard</strong> a été plus discret que d’habitude. Notre reporter tient l’explication : il étrennait de nouvelles chaussures.' },
+      { type: 'h3', text: 'Le vote' },
+      { type: 'p', text: '<strong>Johann</strong>, <strong>6 voix sur 10</strong>, devant <strong>Alex</strong> (3) et <strong>Charles-Antoine</strong> (1). Théo : « Buteur en or + pas mal d’arrêts au gardien, il nous a fait mal ». Edouard : « encore été décisif devant et dans le but ». C’est son cinquième titre, le quatrième cette saison, dont un partagé avec Spy.' },
+      { type: 'p', text: 'Les chiffres : la série blanche s’arrête à <strong>neuf victoires</strong>, et Johann, lui, en est à <strong>cinq de suite</strong>. Tout le monde a fini autour de la bière de Noël.' },
+      { type: 'footer', text: 'Rendez-vous en 2027.' }
+    ]
+  },
   's33': {
     publishedAt: '2026-12-15T08:47:00Z',
     kicker: 'Five Lundi · 14 décembre 2026',
@@ -9276,6 +9300,153 @@ function renderArticle(s) {
    vraies données à chaque ouverture (_focusRows) : il ne peut pas dire autre chose que le site.
    `session` = dernier match pris en compte. `draft:true` = brouillon, jamais affiché. */
 var FOCUS = [
+ {
+  "id": "johann-s34",
+  "cond": {
+   "run": "V",
+   "min": 5
+  },
+  "session": "s34",
+  "who": [
+   "Johann"
+  ],
+  "kind": "streak",
+  "kicker": "Homme de la mi-saison",
+  "publishedAt": "2026-12-21T23:45:00Z",
+  "headline": "Johann, la couleur du maillot n’y change rien",
+  "sub": "Deux défaites pour commencer, cinq victoires depuis, et quatre titres d’homme du match en sept soirées. Personne n’a fait mieux cette saison.",
+  "quote": {
+   "text": "Mobile. Précis. Tueur.",
+   "by": "Gugu",
+   "ctx": "vote pour Johann, 23 novembre"
+  },
+  "body": [
+   {
+    "type": "p",
+    "text": "La saison avait pourtant mal démarré. 31 août, <strong>10-9</strong>. 7 septembre, <strong>9-8</strong>. Deux soirées en bleu, deux défaites d’un but. <strong>Johann</strong> disparaît ensuite des feuilles de match pendant un mois."
+   },
+   {
+    "type": "h3",
+    "text": "Le retour"
+   },
+   {
+    "type": "p",
+    "text": "Le 12 octobre, il revient, toujours en bleu, et tout bascule : <strong>12-4</strong>, premier titre de la saison. Dylan en tire la conclusion qui s’impose : « L’Urban a augmenté de 50 centimes pour payer des nouveaux filets… »"
+   },
+   {
+    "type": "p",
+    "text": "Depuis, il n’a plus perdu : <strong>cinq matchs, cinq victoires</strong>, trois en blanc et deux en bleu. Les Bleus n’ont gagné que trois fois cette saison. Johann était là pour deux d’entre elles, élu homme du match à chaque fois."
+   },
+   {
+    "type": "h3",
+    "text": "Quatre titres"
+   },
+   {
+    "type": "p",
+    "text": "<strong>12 octobre</strong>, en bleu : six voix. <strong>2 novembre</strong>, en blanc : trois voix, titre partagé avec Spy, qui a voté pour lui : « Presque aussi fort que moi sur le match. » <strong>23 novembre</strong>, en blanc : six voix. <strong>21 décembre</strong>, en bleu : six voix, et le but en or."
+   },
+   {
+    "type": "h3",
+    "text": "Pas seulement un buteur"
+   },
+   {
+    "type": "p",
+    "text": "Ce qui revient dans les votes, c’est l’autre moitié du terrain. Ibrahima le voyait déjà « présent défensivement et offensivement » en octobre. Dylan, en novembre : il « a défendu comme un chien et allumé nos cages ». Et lundi, Edouard : « encore été décisif devant et dans le but »."
+   },
+   {
+    "type": "p",
+    "text": "Le 23 novembre, Rémi avait donné sa voix à Flo, avec cette explication : « Johann en aura d’autres. » Il n’a pas fallu un mois."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 21 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
+ {
+  "id": "bleus-s34",
+  "cond": {
+   "run": "V",
+   "min": 1
+  },
+  "session": "s34",
+  "team": "B",
+  "who": [],
+  "kind": "streak",
+  "kicker": "Fin de série",
+  "publishedAt": "2026-12-21T23:45:00Z",
+  "headline": "Soixante-dix jours plus tard, les Bleus regagnent",
+  "sub": "Neuf lundis de suite, le cinq bleu était rentré battu. Le dixième, il s’est imposé 9-8 au but en or, juste à temps pour finir l’année du bon côté.",
+  "body": [
+   {
+    "type": "p",
+    "text": "Il fallait remonter au <strong>12 octobre</strong> et à un 12-4 pour trouver une victoire bleue. Depuis, neuf soirs, neuf succès blancs, un record. Le <strong>21 décembre</strong>, la série s’est arrêtée sur une frappe de <strong>Johann</strong> : <strong>9-8</strong>."
+   },
+   {
+    "type": "h3",
+    "text": "La barre des huit buts"
+   },
+   {
+    "type": "p",
+    "text": "La semaine dernière, le journal donnait la marche à suivre : le premier cinq bleu à passer la barre des huit buts aurait fait la moitié du chemin. Les Bleus restaient sur sept matchs à sept buts ou moins. Lundi, ils en ont mis <strong>neuf</strong>, et il les fallait tous."
+   },
+   {
+    "type": "h3",
+    "text": "Cinq hommes en bleu"
+   },
+   {
+    "type": "p",
+    "text": "<strong>Johann</strong> et <strong>Gugu</strong> étaient déjà du succès du 12 octobre, <strong>Michael</strong> de celui du 14 septembre. Pour <strong>Alex</strong>, c’est la première victoire en bleu de la saison. Et <strong>Charles-Antoine</strong>, l’invité du soir, repart avec 100 % de réussite : le meilleur taux du terrain."
+   },
+   {
+    "type": "p",
+    "text": "Le compte reste sévère : <strong>trois victoires bleues, quatorze blanches</strong> en dix-sept journées. Mais les Bleus passent la trêve sur une victoire, et ça, personne ne pourra le leur reprendre avant 2027."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 21 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
+ {
+  "id": "alex-s34",
+  "cond": {
+   "run": "V",
+   "min": 1
+  },
+  "session": "s34",
+  "who": [
+   "Alex"
+  ],
+  "kind": "streak",
+  "kicker": "Sortie de crise",
+  "publishedAt": "2026-12-21T23:45:00Z",
+  "headline": "Alex, la lucarne et la lumière",
+  "sub": "La victoire qu’il attendait depuis septembre est arrivée au dernier lundi de l’année, avec le but de la soirée en prime.",
+  "quote": {
+   "text": "Encore un gros match ponctué par une magnifique frappe.",
+   "by": "Michael",
+   "ctx": "vote pour Alex"
+  },
+  "body": [
+   {
+    "type": "p",
+    "text": "Le journal l’avait écrit : une série est faite pour être cassée. <strong>Alex</strong> a choisi la manière : une frappe en pleine lucarne, un deuxième but à un moment important, et une victoire <strong>9-8</strong> au but en or."
+   },
+   {
+    "type": "p",
+    "text": "Il n’avait pas eu la couleur de son côté. Les deux soirs où les Bleus avaient gagné cette saison, il jouait en blanc. Lundi, le bleu et la victoire sont enfin tombés le même soir."
+   },
+   {
+    "type": "p",
+    "text": "Le vestiaire a apprécié : <strong>trois voix</strong> d’homme du match, dont celles de Rémi et d’Ibrahima, deux adversaires. Rémi parle même d’un « golazo sublime ». Il aborde 2027 sur une victoire, et la trêve va lui paraître longue."
+   },
+   {
+    "type": "footer",
+    "text": "Chiffres arrêtés au 21 décembre. Le bandeau en haut de page, lui, se met à jour tout seul."
+   }
+  ]
+ },
  {
   "id": "ibrahima-s33",
   "cond": {
