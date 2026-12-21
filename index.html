@@ -6953,6 +6953,7 @@ var _PUSH_KINDS = [
   {g: 'Après le match', keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'À l\'ouverture, puis rappel le lendemain midi.'},
   {keys: ['article'],  label: 'Homme du match et article', desc: 'Dès que l\'article est publié.'},
   {g: 'Inscriptions', keys: ['slots'], label: 'Nouveaux créneaux', desc: 'Quand les inscriptions d\'un lundi ouvrent.'},
+  {keys: ['annule'],   label: 'Lundi annulé', desc: 'Le créneau où tu es inscrit n\'a pas lieu.'},
   {g: 'Admin', keys: ['admin_lock', 'admin_score'], admin: true, label: 'Alertes admin', desc: 'Lock pas fait à 21h45, score absent à 23h30.'}
 ];
 function _pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }

@@ -32,6 +32,7 @@
 | `vote_rappel` | lendemain midi, moins de 10 votes | non-votants |
 | `article` | nouvel article (`publishedAt` < 3 j) | tous : « 🏅 Homme du match : X · l'article est en ligne » |
 | `slots` | nouveaux créneaux ouverts hors tournoi, groupés 10 min | tous |
+| `annule` | `push_cancel_slot(slot, raison)`, appelée par `cancel_slot.py` (workflow « Cancel slot », champ `raison` facultatif) avant la suppression des inscriptions ; service_role seulement | inscrits abonnés : « ❌ Le five du lundi X est annulé » |
 | `admin_lock` / `admin_score` | 21h45 sans session / 23h30 sans score | admins |
 
 `push-watch` (pg_cron toutes les 5 min) lit l'`index.html` **déployé sur Pages** (`?t=` contre le cache) et passe
@@ -76,7 +77,7 @@ dépendance** (pour ne pas bloquer `deploy-functions.yml`). Ne jamais relayer le
 
 ## Mise en place et diagnostic
 - Workflow **« Notifications push · mise en place »** (`push-setup.yml`, champ `migration_file`) : applique une
-  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`, `20261221_push_recompo_delay.sql`), crée les clés VAPID
+  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`, `20261221_push_recompo_delay.sql`, `20261221_push_annule.sql`), crée les clés VAPID
   **seulement si elles n'existent pas** (en changer désabonne tout le monde), vérifie la clé publique servie.
   Migration en échec : la coller dans l'éditeur SQL.
 - `select kind, name, status, detail, send_after from push_outbox order by id desc limit 20;` — `stale` (plus vrai
