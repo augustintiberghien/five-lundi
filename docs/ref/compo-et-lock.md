@@ -47,7 +47,7 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
 Repères (300 tirages) : top-2 ensemble ~0, gardiens ensemble ~11 %, ΔNote 0,26–0,29, ΔSM ~3, ΔMob 3–4,7. Le
 poids 10 de la mobilité est le meilleur compromis mesuré ; seuil individuel et filtre de mobilité écartés.
 
-`Invité` : profil moyen du groupe (critères 7/7/6/7/7/7/6, note 15, SM 47). Nom générique : sa forme cumule
+`Invité` : profil de l'invité du 21 décembre 2026 (ses auto-notes 6/7/7/6/6/8/4, note 15, SM 44). Nom générique : sa forme cumule
 tous les invités ; demander le niveau à chaque nouvel invité. Un habitué reçoit son propre nom (cf. Samba).
 
 ## Couleurs
