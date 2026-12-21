@@ -34,9 +34,12 @@ saisir un score, demander la composition exacte si elle n'a pas été confirmée
 Chaque niveau n'agit que dans ce que le précédent laisse :
 1. **`together`** (par créneau, ex. `together:[['Invité','Landry'],['Michael','Samba']]`) : exclut les splits
    qui séparent un groupe ; ne porte que sur les présents.
-2. **Pool à notes égales** : ΔNote ajustée ≤ minimum + 0,5.
+2. **Pool à notes égales, par paliers** (règle du groupe, 21 décembre 2026) : ΔNote ajustée = minimum ; si la
+   compo retenue laisse ΔSM > 5, tolérance min + 0,5 ; si ΔSM > 8, min + 1. La somme des notes étant fixe, ΔNote
+   avance par pas de 1 : le palier 0,5 ne trouve presque jamais rien, seul celui de 8 change une compo (sur 26
+   soirées rejouées, une seule : le 23 novembre, ΔSM 12 → 2 pour ΔNote 0 → 1).
 3. **Les deux meilleurs joueurs séparés** (note ajustée, égalités par ordre alphabétique, jamais par ordre du
-   roster) : filtre strict ; si rien ne les sépare à min + 0,5, tolérance min + 1, puis abandon du filtre.
+   roster) : filtre strict ; si rien ne les sépare dans le pool, tolérance min + 1, puis abandon du filtre.
 4. **Tri** : `ΔSM × 10 + ΔMobilité × 10 + pen + duoPen × 0,01`.
    - `SM` = somme des 7 critères de `CRITERIA` (Tech, Fin, Vis, Phy, Vit, End, Gardien), calculée ;
      `PLAYER_NOTES[n].sm` n'est qu'un repli.

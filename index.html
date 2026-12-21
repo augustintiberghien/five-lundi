@@ -5553,25 +5553,6 @@ function _genBalancedTeams(names10, together) {
   var minDN = Infinity;
   allCombos.forEach(function(c){ if(c.dN < minDN) minDN = c.dN; });
 
-  // Pass 2 : parmi les splits dans la zone (tolérance = 0.5 = résolution du système),
-  //          choisir celui où les critères sont les plus équilibrés (ΔSM + pénalités)
-  var NOTE_TOL = 0.5;
-  var pool = allCombos.filter(function(c){ return c.dN <= minDN + NOTE_TOL; });
-  /* Filtre (22 novembre 2026), applique au pool a notes egales et abandonne s'il ne laisse
-     rien : les deux meilleurs joueurs separes. Il ne coute rien en equilibre de notes. */
-  var isTopSplit = function(c){
-    return (c.teamA.indexOf(top2[0]) !== -1) !== (c.teamA.indexOf(top2[1]) !== -1);
-  };
-  var topSplit = pool.filter(isTopSplit);
-  /* Tolerance elargie (11 decembre 2026) : si aucune compo a notes egales (min + 0,5) ne
-     separe les deux meilleurs, on accepte min + 1 avant de renoncer au filtre. L'ecart de
-     notes ne prend que des valeurs entieres ou demi-entieres : le 14 decembre, une seule
-     compo sur 126 tombait a 0 d'ecart, elle reunissait Johann et Spy et laissait 14 points
-     de mobilite d'ecart, et toutes les autres regles etaient sans effet. */
-  if (!topSplit.length) {
-    topSplit = allCombos.filter(function(c){ return c.dN <= minDN + 1 && isTopSplit(c); });
-  }
-  if (topSplit.length) pool = topSplit;
   /* Regle gardien (22 novembre 2026) : les deux meilleurs au critere Gardien (CRITERIA[n][6])
      devraient jouer dans des equipes differentes. PENALITE de 50 dans le tri final (= 5 points
      de SM), et non filtre : un filtre passait avant SM et mobilite et reduisait le pool de 6 a
@@ -5586,17 +5567,37 @@ function _genBalancedTeams(names10, together) {
   });
   var gk2 = [gkRank[0], gkRank[1]];
   var GK_TOGETHER_PEN = 50;
-  pool.forEach(function(c){
+  allCombos.forEach(function(c){
     var same = (c.teamA.indexOf(gk2[0]) !== -1) === (c.teamA.indexOf(gk2[1]) !== -1);
     if (same) c.pen += GK_TOGETHER_PEN;
   });
-  pool.sort(function(a, b){
-    var sA = a.dSM * 10 + a.dMob * 10 + a.pen + a.duoPen * 0.01;
-    var sB = b.dSM * 10 + b.dMob * 10 + b.pen + b.duoPen * 0.01;
-    return sA - sB;
-  });
-
-  var best = pool[0];
+  /* Filtre (22 novembre 2026), applique au pool et abandonne s'il ne laisse rien : les deux
+     meilleurs joueurs separes. */
+  var isTopSplit = function(c){
+    return (c.teamA.indexOf(top2[0]) !== -1) !== (c.teamA.indexOf(top2[1]) !== -1);
+  };
+  var _score = function(c){ return c.dSM * 10 + c.dMob * 10 + c.pen + c.duoPen * 0.01; };
+  /* Pool a une tolerance donnee (ecart de notes <= minimum + tol), filtre des deux meilleurs,
+     puis tri ΔSM / mobilite / penalites. */
+  var _pickAt = function(tol){
+    var pool = allCombos.filter(function(c){ return c.dN <= minDN + tol; });
+    var topSplit = pool.filter(isTopSplit);
+    /* Tolerance elargie (11 decembre 2026) : si rien ne separe les deux meilleurs dans le
+       pool, on accepte min + 1 avant de renoncer au filtre. */
+    if (!topSplit.length) {
+      topSplit = allCombos.filter(function(c){ return c.dN <= minDN + Math.max(tol, 1) && isTopSplit(c); });
+    }
+    if (topSplit.length) pool = topSplit;
+    pool.sort(function(a, b){ return _score(a) - _score(b); });
+    return pool[0];
+  };
+  /* Paliers de tolerance (21 decembre 2026, regle du groupe) : notes egales d'abord ; si la
+     compo retenue laisse plus de 5 points de SM d'ecart, on accepte 0,5 d'ecart de notes ;
+     au-dela de 8, on accepte 1. Les notes sont la resolution du systeme : on ne cede de la
+     note que pour un vrai desequilibre de criteres. */
+  var best = _pickAt(0);
+  if (best.dSM > 5) best = _pickAt(0.5);
+  if (best.dSM > 8) best = _pickAt(1);
 
   /* Orientation des couleurs. Sans arbitrage explicite, c'est l'énumération qui tranchait :
      chaque split apparaît deux fois dans allCombos (une moitié, puis son complément), les
