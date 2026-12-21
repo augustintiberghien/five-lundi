@@ -59,6 +59,8 @@ cond?, draft?}`. Écrit **seulement à la demande de l'utilisateur**, texte **va
 - Bandeau de stats recalculé à l'ouverture (`_focusRows`). Lecture dans `#focus-modal` (`openFocus`).
 - Dans le rail tant que `session` est parmi les 3 derniers matchs et que `cond:{run:'D'|'V',min:N}` tient
   (`_focusLive`) ; sinon archive (« série terminée »). Toujours renseigner `cond` pour une série.
+- **`ended:true` archive pour de bon.** Sans lui, un `cond.min` à 1 ressort dès la victoire suivante, avec des
+  chiffres périmés (Michael, 21 décembre 2026).
 - Focus d'équipe : `team:'A'|'B'`, `who:[]`, nom par `_focusName`. Une série se **met à jour** (nouvel id,
   nouveau `session`, `cond.min` relevé) au lieu de s'empiler.
 - Faits tirés des données uniquement ; idées : séries, montagnes russes, duo sorti de la zone rouge.

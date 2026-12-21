@@ -9414,7 +9414,7 @@ var FOCUS = [
 },
 {
  "id": "michael-s32",
- "cond": {
+ "ended": true, "cond": {
   "run": "V",
   "min": 1
  },
@@ -9636,6 +9636,7 @@ function _focusPublished(){
    qu'on parlait de ses défaites), le focus quitte le rail et passe en « archive » dans la Presse.
    Une absence ne casse pas la série (seuls les matchs joués comptent). */
 function _focusLive(f){
+  if(f.ended) return false;   /* archivé à la main : une nouvelle série ne le ressort pas */
   if(!f.cond) return true;
   var st=_focusSummary(f);
   return st.last===f.cond.run && st.streak>=f.cond.min;
