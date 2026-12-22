@@ -2013,6 +2013,11 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 @keyframes badge-glow{50%{opacity:1}}
 .mc-btn,.wa-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
 .mc-btn:active,.wa-btn:active,.pbtn:active{transform:scale(.97)}
+/* Onglets, dates, saisons : le flash du toucher est coupé, ils s'enfoncent comme les boutons. */
+.tab,.season-btn,.tab-month,.st-seg button,.st-jump button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.tab:active,.season-btn:active,.tab-month:active,.st-seg button:active,.st-jump button:active{transform:scale(.97)}
+.tab-month:disabled:active{transform:none}
+@media (prefers-reduced-motion:reduce){.tab:active,.season-btn:active,.tab-month:active,.st-seg button:active,.st-jump button:active{transform:none}}
 @media (prefers-reduced-motion:reduce){
   .badge-glow{animation:none;opacity:.5}
   .fire-layer,.badge-invincible .card::after,.badge-down .cphoto,.card::after{animation:none}
