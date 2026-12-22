@@ -84,4 +84,4 @@ modifie ou efface tout profil depuis la carte ouverte (`_openFut`). Pas de profi
 - **Affichage seulement** : `_getPhotoSrc`, `_applyProfilePhoto` (avant `_addClubBadge`), `_clubOf` (`''` = aucun
   club), `_roleOf`, `_clubLabel` (« Autre club… » : `club='autre'` + `club_autre`, sans écusson ; l'ajouter à
   `CLUBS` pour lui donner un logo). **`PLAYER_ROLES`, `PLAYER_PHOTOS`, `PLAYER_CLUBS` ne sont jamais modifiés** :
-  placement et équilibrage n'en dépendent pas. Texte échappé (`_profEsc`) et nettoyé côté serveur.
+  placement et équilibrage n'en dépendent pas. Texte échappé (`_esc`) et nettoyé côté serveur.
