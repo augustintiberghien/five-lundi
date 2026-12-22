@@ -2265,7 +2265,7 @@ function renderScoreForm(s) {
       '<input class="score-input" id="sc-b" type="number" min="0" max="30" placeholder="0">' +
       '<span style="font-size:.7rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em">' + bLabel + '</span>' +
     '</div>' +
-        '<button class="score-submit-btn" id="sc-btn">Valider le score</button>' +
+        '<button class="score-submit-btn" id="sc-btn">Envoyer le score</button>' +
     '<div id="score-form-status">' + (expired ? '⚠️ Le score envoyé n\'est toujours pas apparu — tu peux le renvoyer (sans risque : un score déjà enregistré n\'est jamais écrasé).' : '') + '</div>';
 
   document.getElementById('sc-btn').addEventListener('click', function() {
@@ -2381,7 +2381,7 @@ async function _postScore(sessionId, a, b) {
     try { localStorage.setItem('score_pending_' + sessionId, JSON.stringify({a: a, b: b, t: Date.now()})); } catch(e) {}
     return '';
   } catch(e) {
-    return 'Erreur réseau.';
+    return 'Pas de réponse du serveur : vérifie ta connexion et réessaie.';
   }
 }
 
@@ -7567,7 +7567,7 @@ function _renderMvpInner(s, votes) {
     if (_youHtml) html += _youHtml;
     if (big) html += '</div></div>';
   } else if (isClosed) {
-    html += '<div class="mvp-closed">Aucun vote enregistré pour cette session.</div>';
+    html += '<div class="mvp-closed">Personne n\'a voté pour ce match.</div>';
   }
 
   /* ── Formulaire de vote ── */
@@ -7682,8 +7682,8 @@ function _renderMvpInner(s, votes) {
 /* Envoi d'un vote, partagé par le formulaire et la carte du joueur connecté :
    mêmes contrôles, mêmes messages. Renvoie true si le vote est parti. */
 async function _mvpCast(sid, voter, motm, comment) {
-  if (!voter) { alert('Sélectionne ton nom !'); return false; }
-  if (!motm)  { alert('Clique sur un joueur pour voter !'); return false; }
+  if (!voter) { alert('Choisis ton prénom avant de voter.'); return false; }
+  if (!motm)  { alert('Choisis un joueur avant de voter.'); return false; }
   if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return false; }
   if (!_guardName(voter, 'voter')) return false;
 
@@ -7692,7 +7692,7 @@ async function _mvpCast(sid, voter, motm, comment) {
   var proxyVote = _IS_ADMIN && voter !== _myLinked();
   if (proxyVote) lsKey = 'mvp_proxy_' + sid + '_' + voter;
   if (localStorage.getItem(lsKey) && !proxyVote) {
-    alert('Tu as déjà voté pour cette session !');
+    alert('Tu as déjà voté pour ce match.');
     return false;
   }
   try {
@@ -7703,7 +7703,7 @@ async function _mvpCast(sid, voter, motm, comment) {
   } catch(e) {
     if (e.message === 'already_voted') {
       localStorage.setItem(lsKey, voter); // stocker quand même
-      alert('Tu as déjà voté pour cette session !');
+      alert('Tu as déjà voté pour ce match.');
       if (typeof _meCardSync === 'function') _meCardSync();
     } else if (e.message === 'protected') {
       _PROTECTED[voter] = true;
@@ -7955,8 +7955,8 @@ async function submitTmotmVote(sid) {
   var comment = commentEl ? commentEl.value.trim() : '';
   var teams = _tmotmTeams[sid] || [];
 
-  if (!voter) { alert('Sélectionne ton nom !'); return; }
-  if (!motm) { alert('Clique sur un joueur pour voter !'); return; }
+  if (!voter) { alert('Choisis ton prénom avant de voter.'); return; }
+  if (!motm) { alert('Choisis un joueur avant de voter.'); return; }
   if (voter === motm) { alert('Tu ne peux pas voter pour toi-même !'); return; }
   var vteam = tmotmTeamOf(voter, teams);
   if (vteam && vteam === tmotmTeamOf(motm, teams)) { alert('Tu ne peux pas voter pour un joueur de ton équipe !'); return; }
@@ -10051,7 +10051,7 @@ function renderInscriptions(){
       _updateSlotUI(slot, results[0], myName, results[1]);
     }).catch(function(){
       var el=document.getElementById('ins-list-'+slot.id);
-      if(el) el.innerHTML='<div class="ins-empty">Erreur de chargement</div>';
+      if(el) el.innerHTML='<div class="ins-empty">Impossible de charger les inscriptions. Recharge la page.</div>';
     });
   });
 }
