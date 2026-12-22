@@ -55,7 +55,9 @@
 
 ## Focus
 `FOCUS` (dernier `<script>`) : `{id, session, who, team?, kind, kicker, headline, sub, body, quote?, publishedAt,
-cond?, draft?}`. Écrit **seulement à la demande de l'utilisateur**, texte **validé avant publication**.
+cond?, draft?}`. Écrit à la demande de l'utilisateur, texte validé avant publication, **sauf la tâche planifiée du mardi**
+(10h37 et 22h37, depuis le 22 décembre 2026) qui archive et publie seule : 0 à 3 focus par semaine selon les
+angles, voix d'un reporter extérieur au five, aucune citation inventée (seuls les vrais commentaires de votes clos).
 - Bandeau de stats recalculé à l'ouverture (`_focusRows`). Lecture dans `#focus-modal` (`openFocus`).
 - Dans le rail tant que `session` est parmi les 3 derniers matchs et que `cond:{run:'D'|'V',min:N}` tient
   (`_focusLive`) ; sinon archive (« série terminée »). Toujours renseigner `cond` pour une série.
