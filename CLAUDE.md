@@ -55,6 +55,7 @@ compos publiées des créneaux à venir (`republish_open_slots.py`) ; un score s
 Relire `docs/contexte_groupe.md`, demander le film du match et les échanges d'avant-match, attendre l'homme du
 match. Vocabulaire de sport (« le cinq blanc / bleu », jamais « la Blanche »), drôle sans être cruel. Renseigner
 `ARTICLES[id].publishedAt`. Toute phrase prêtée à un vrai joueur (pubs, focus) est validée par l'utilisateur.
+Exception : la tâche du mardi publie les focus sans relecture, sans citation inventée (`presse-et-articles.md`).
 
 ## Code et design
 - Une seule définition par règle (pas de copie locale), jamais deux globales du même nom, jamais une locale `_me`.
