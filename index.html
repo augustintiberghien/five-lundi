@@ -5373,11 +5373,35 @@ function _tokenFromText(t) {
   _activateToken(tok);
 })();
 
+/* La base est écrite par n'importe qui (la clé anon est dans cette page) : un prénom
+   qui contient du HTML ou un guillemet est ignoré à la lecture, partout. Même règle que
+   safe_name dans .github/scripts/db_input.py. */
+function _dbName(n) {
+  return typeof n === 'string' && n.length > 0 && n.length <= 24 && n === n.trim() && !/[<>"'`\\&\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(n);
+}
+function _dbVotes(rows) {
+  return (rows || []).filter(function(v){ return v && _dbName(v.voter) && _dbName(v.motm); });
+}
+/* Compo publiée : dix prénoms valides et distincts, positions numériques, sinon rien. */
+function _dbCompo(row) {
+  if (!row || !Array.isArray(row.players) || row.players.length !== 10) return null;
+  var seen = {}, ok = row.players.every(function(p){
+    if (!p || !_dbName(p.name) || seen[p.name]) return false;
+    seen[p.name] = true;
+    return typeof p.teamA === 'boolean' && typeof p.x === 'number' && typeof p.y === 'number';
+  });
+  if (!ok) return null;
+  return {slot_id: row.slot_id, roster_key: row.roster_key,
+    players: row.players.map(function(p){ return {x:p.x, y:p.y, name:p.name, teamA:p.teamA}; }),
+    note_a: typeof row.note_a === 'number' ? row.note_a : null,
+    note_b: typeof row.note_b === 'number' ? row.note_b : null};
+}
+
 async function sbGetVotes(sessionId) {
   try {
     var r = await fetch(SB_URL + '/rest/v1/votes?session_id=eq.' + encodeURIComponent(sessionId) + '&select=voter,motm,comment', {headers: sbHeaders()});
     if (!r.ok) return [];
-    return await r.json();
+    return _dbVotes(await r.json());
   } catch(e) { return []; }
 }
 
@@ -5385,7 +5409,7 @@ async function sbGetAllVotes() {
   try {
     var r = await fetch(SB_URL + '/rest/v1/votes?select=session_id,voter,motm,comment&order=created_at.asc', {headers: sbHeaders()});
     if (!r.ok) return [];
-    return await r.json();
+    return _dbVotes(await r.json());
   } catch(e) { return []; }
 }
 
@@ -5932,7 +5956,7 @@ async function sbGetPresenceMap(sessionId) {
   var r = await fetch(SB_URL + '/rest/v1/presences?session_id=eq.' + encodeURIComponent(sessionId) + '&select=name,status', {headers: sbHeaders()});
   if (!r.ok) throw new Error('presences ' + r.status);
   var out = {};
-  (await r.json()).forEach(function(p) { out[p.name] = p.status; });
+  (await r.json()).forEach(function(p) { if (_dbName(p.name)) out[p.name] = p.status; });
   return out;
 }
 
@@ -5940,7 +5964,7 @@ async function sbGetPresences(sessionId) {
   try {
     var r = await fetch(SB_URL + '/rest/v1/presences?session_id=eq.' + encodeURIComponent(sessionId) + '&select=name,status', {headers: sbHeaders()});
     if (!r.ok) return [];
-    return await r.json();
+    return (await r.json()).filter(function(p){ return _dbName(p.name); });
   } catch(e) { return []; }
 }
 
@@ -6118,7 +6142,7 @@ async function sbGetSharedCompo(slotId) {
   var r = await fetch(SB_URL + '/rest/v1/slot_sessions?slot_id=eq.' + encodeURIComponent(slotId) + '&select=slot_id,roster_key,players,note_a,note_b', {headers: sbHeaders()});
   if (!r.ok) throw new Error('sbGetSharedCompo ' + r.status);
   var rows = await r.json();
-  return rows[0] || null;
+  return _dbCompo(rows[0]);
 }
 async function sbUpsertSharedCompo(slotId, rosterKey, players, noteA, noteB) {
   var r = await fetch(SB_URL + '/rest/v1/slot_sessions?on_conflict=slot_id', {
@@ -6299,7 +6323,7 @@ var _REGS_SEEN = {};
 async function sbGetRegistrations(slotId) {
   var r = await fetch(SB_URL + '/rest/v1/registrations?slot_id=eq.' + encodeURIComponent(slotId) + '&order=registered_at.asc&select=player_name', {headers: sbHeaders()});
   if (!r.ok) throw new Error('sbGetReg ' + r.status);
-  var d = await r.json();
+  var d = (await r.json()).filter(function(x){ return _dbName(x.player_name); });
   _REGS_SEEN[slotId] = d;
   return d;
 }
@@ -7863,7 +7887,7 @@ function _renderMvpInner(s, votes) {
       _yl += _yp.join(' · ');
       if (winners.indexOf(_meV) === -1) {
         votes.filter(function(v){ return v.motm === _meV && v.comment && v.comment.trim(); }).forEach(function(v){
-          _yl += '<div class="mvp-comment-item" style="margin-top:.35rem"><div class="mvp-comment-text">' + v.comment.trim() + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
+          _yl += '<div class="mvp-comment-item" style="margin-top:.35rem"><div class="mvp-comment-text">' + _meEsc(v.comment.trim()) + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
         });
       }
       _youHtml = _yp.length ? _yl + '</div>' : '';
@@ -7877,7 +7901,7 @@ function _renderMvpInner(s, votes) {
         if (winners.length === 1) html += '<div class="mvp-lbl">Ce qu\'ils en disent</div>';
         html += '<div class="mvp-comments-list">';
         wComments.forEach(function(v) {
-          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">' + v.comment.trim() + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
+          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">' + _meEsc(v.comment.trim()) + '</div><div class="mvp-comment-author">— ' + v.voter + '</div></div>';
         });
         html += '</div>';
       }
@@ -7990,7 +8014,7 @@ function _renderMvpInner(s, votes) {
     if (allComments.length && summaryEl) {
       var ch = '';
       allComments.forEach(function(c){
-        ch += '<div class="mvp-comment-item"><div class="mvp-comment-text">"' + c.comment.trim() + '"</div><div class="mvp-comment-author">— ' + c.voter + '</div></div>';
+        ch += '<div class="mvp-comment-item"><div class="mvp-comment-text">"' + _meEsc(c.comment.trim()) + '"</div><div class="mvp-comment-author">— ' + c.voter + '</div></div>';
       });
       summaryEl.innerHTML = ch;
     }
@@ -8202,7 +8226,7 @@ function _renderTmotmInner(s, votes) {
       if (withComments.length) {
         html += '<div class="mvp-comments-list">';
         withComments.forEach(function(v) {
-          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">"' + v.comment.trim() + '"</div><div class="mvp-comment-author">— ' + v.voter + ' (pour ' + v.motm + ')</div></div>';
+          html += '<div class="mvp-comment-item"><div class="mvp-comment-text">"' + _meEsc(v.comment.trim()) + '"</div><div class="mvp-comment-author">— ' + v.voter + ' (pour ' + v.motm + ')</div></div>';
         });
         html += '</div>';
       }
@@ -11242,7 +11266,9 @@ async function _loadInscriptionSessions(){
      onglet, et l'atterrissage n'a pas à le lui reprendre. Sans ce garde-fou, cliquer
      sur Stats / Joueurs / Presse pendant le chargement rouvrait le terrain, en
      empilant en-tête de session et « Homme du match » par-dessus la vue ouverte. */
-  if(_land && (_hash || _land !== _curS) && !_visibleViewTab()){
+  /* !_curIsLanding && !window._cur : le dernier match n'est plus l'atterrissage et
+     aucune inscription n'est ouverte, rien n'a encore été peint. */
+  if(_land && (_hash || _land !== _curS || (!_curIsLanding && !window._cur)) && !_visibleViewTab()){
     /* Sur une bonne connexion la réponse arrive en quelques dizaines de millisecondes :
        sans ce délai, les phrases clignotent sans être lisibles. Ne coûte rien quand le
        chargement a déjà pris plus d'une seconde, ni quand l'écran n'a pas été montré. */
