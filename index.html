@@ -1367,7 +1367,7 @@ footer{margin-top:2.5rem;margin-bottom:1.5rem;font-size:.58rem;color:rgba(255,25
 .mvp-bar-count{min-width:22px;text-align:right;color:rgba(255,255,255,.35)}
 .mvp-comments-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.5rem;border-top:1px solid rgba(255,255,255,.07);padding-top:.5rem}
 .mvp-comment-item{background:rgba(255,255,255,.04);border-radius:6px;padding:.4rem .6rem;border-left:3px solid rgba(255,228,155,.5)}
-.mvp-comment-text{font-size:.72rem;color:rgba(255,255,255,.8);font-style:italic;line-height:1.4}
+.mvp-comment-text{overflow-wrap:anywhere;font-size:.72rem;color:rgba(255,255,255,.8);font-style:italic;line-height:1.4}
 .mvp-comment-author{font-style:normal;font-weight:700;color:rgba(255,228,155,.8);font-size:.65rem;margin-top:.3rem;text-transform:uppercase;letter-spacing:.06em}
 .mvp-closed{font-size:.72rem;color:rgba(255,255,255,.3);font-style:italic;text-align:center;padding:.3rem 0}
 .mvp-voted-ok{font-size:.75rem;color:#4ade80;text-align:center;padding:.4rem 0;font-weight:600}
@@ -1804,7 +1804,7 @@ header{padding-top:.7rem}
 .presence-row .presence-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .presence-btns{flex-shrink:0}
 .pn-wrap{display:flex;align-items:center;flex:1;min-width:0}
-.pn-wrap .presence-name{flex:0 1 auto;margin-right:auto}
+.pn-wrap .presence-name{flex:0 1 auto;margin-right:auto;max-width:100%}
 @media(max-width:360px){.pn-wrap{flex-direction:column;align-items:flex-start;justify-content:center}
   .pn-wrap .presence-name+span{margin:.05rem 0 0!important;line-height:1}}
 /* Ligne du joueur connecté, remontée en tête (refaite le 13 décembre 2026) : une carte, la
@@ -2013,6 +2013,11 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 @keyframes badge-glow{50%{opacity:1}}
 .mc-btn,.wa-btn{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
 .mc-btn:active,.wa-btn:active,.pbtn:active{transform:scale(.97)}
+/* Onglets, dates, saisons : le flash du toucher est coupé, ils s'enfoncent comme les boutons. */
+.tab,.season-btn,.tab-month,.st-seg button,.st-jump button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.tab:active,.season-btn:active,.tab-month:active,.st-seg button:active,.st-jump button:active{transform:scale(.97)}
+.tab-month:disabled:active{transform:none}
+@media (prefers-reduced-motion:reduce){.tab:active,.season-btn:active,.tab-month:active,.st-seg button:active,.st-jump button:active{transform:none}}
 @media (prefers-reduced-motion:reduce){
   .badge-glow{animation:none;opacity:.5}
   .fire-layer,.badge-invincible .card::after,.badge-down .cphoto,.card::after{animation:none}
@@ -7630,7 +7635,7 @@ function _renderMvpInner(s, votes) {
     html += '</div>';
 
     // Commentaire
-    html += '<div class="mvp-comment-row"><textarea id="mvp-comment-' + s.id + '" placeholder="Pourquoi ? (optionnel)"></textarea></div>';
+    html += '<div class="mvp-comment-row"><textarea id="mvp-comment-' + s.id + '" placeholder="Pourquoi ? (optionnel)" maxlength="500"></textarea></div>';
 
     // Bouton
     html += '<div style="text-align:center"><button class="mvp-btn" id="mvp-submit-' + s.id + '" onclick="submitMvpVote(\'' + s.id + '\')">' + _mvpBtnLabel(_meIn ? _myN : '') + '</button></div>';
@@ -7921,7 +7926,7 @@ function _renderTmotmInner(s, votes) {
       html += '<div class="mvp-card-name">' + p + '</div></div>';
     });
     html += '</div>';
-    html += '<div class="mvp-comment-row"><textarea id="tmotm-comment-' + s.id + '" placeholder="Pourquoi ? (optionnel)"></textarea></div>';
+    html += '<div class="mvp-comment-row"><textarea id="tmotm-comment-' + s.id + '" placeholder="Pourquoi ? (optionnel)" maxlength="500"></textarea></div>';
     html += '<div style="text-align:center"><button class="mvp-btn" id="tmotm-submit-' + s.id + '" onclick="submitTmotmVote(&quot;' + s.id + '&quot;)">' + _mvpBtnLabel('') + '</button></div>';
     if (dl) {
       var diffMs = dl - new Date();
