@@ -154,3 +154,12 @@ ajout. Ne jamais agrandir, ne pas ré-encoder si ça ne fait pas gagner d'octets
 Les notifications push étaient cochées au backlog alors que trois verrous les
 empêchaient de partir (clé VAPID vide, table absente, icône manquante). Une case cochée
 sur une fonction jamais branchée fait croire pendant des mois qu'elle marche.
+
+## 12. La base est une saisie publique
+
+La clé anon est dans `index.html` : n'importe qui écrit dans les votes, les inscriptions, la
+feuille de match et la compo partagée. Tout ce qui en vient passe par `_dbName` / `_dbVotes` /
+`_dbCompo` (site) ou `.github/scripts/db_input.py` (scripts), et un texte libre (commentaire de
+vote) est échappé avant `innerHTML`. Une nouvelle lecture de la base suit la même règle. Reste
+ouvert : changer les équipes en douce ou ajouter de faux votes, qui demande de restreindre
+l'écriture dans Supabase.

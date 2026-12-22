@@ -16,6 +16,9 @@ import urllib.request
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+sys.dont_write_bytecode = True
+from db_input import SLOTS_A, SLOTS_B, safe_compo, safe_name, safe_note
+
 TRIGGER = os.environ.get('TRIGGER', 'schedule')
 PARIS = ZoneInfo('Europe/Paris')
 now = datetime.now(PARIS)
@@ -111,7 +114,9 @@ def sb_get(path):
 
 sid_q = urllib.parse.quote(today_slot['id'])
 regs = sb_get(f'/rest/v1/registrations?slot_id=eq.{sid_q}&order=registered_at.asc&select=player_name')
-names = [r['player_name'] for r in regs]
+names = [r['player_name'] for r in regs if safe_name(r['player_name'])]
+if len(names) != len(regs):
+    print(f'⚠️ {len(regs) - len(names)} inscription(s) au prénom invalide ignorée(s)')
 
 # Titulaires effectifs : ordre d'inscription, banc trié par priorité, absents (feuille de match) exclus
 try:
@@ -194,8 +199,10 @@ def generate_compo(html, roster, together):
 # Compo : la ligne slot_sessions si elle correspond aux 10 effectifs, sinon régénération
 rows = sb_get(f'/rest/v1/slot_sessions?slot_id=eq.{sid_q}')
 row = rows[0] if rows else {}
-players = row.get('players') or []
-note_a, note_b = row.get('note_a'), row.get('note_b')
+players = safe_compo(row.get('players'))
+note_a, note_b = safe_note(row.get('note_a')), safe_note(row.get('note_b'))
+if row.get('players') and not players:
+    print('⚠️ Compo publiée inexploitable — ignorée')
 
 stale = {p['name'] for p in players} != set(effective)
 report(published=bool(players), stale=stale)
@@ -225,7 +232,7 @@ elif DRY_RUN:
 # finale recoupe surtout la moitié « blanche » annoncée, on échange les deux équipes
 # (couleur + côté du terrain) pour que chaque joueur conserve la couleur sous laquelle il a
 # été annoncé.
-announced = row.get('players') or []
+announced = safe_compo(row.get('players'))
 if announced:
     announced_blue = {p['name'] for p in announced if not p['teamA']}
     announced_white = {p['name'] for p in announced if p['teamA']}
@@ -247,8 +254,6 @@ if announced:
 # de l'ordre du roster. Une régénération peut ainsi déplacer un joueur déjà annoncé, y
 # compris le sortir des buts. On restitue à chacun la place qu'il occupait dans la compo
 # annoncée ; seuls les nouveaux venus prennent les emplacements restés libres.
-SLOTS_A = [(50, 8), (12, 24), (88, 24), (35, 38), (65, 38)]
-SLOTS_B = [(50, 92), (12, 76), (88, 76), (35, 62), (65, 62)]
 if announced:
     ref_pos = {p['name']: (p['x'], p['y']) for p in announced if p.get('x') is not None}
     moved = []

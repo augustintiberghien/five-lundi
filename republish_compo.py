@@ -26,8 +26,12 @@ couleur ne tient que par `_anchorColors`, à la majorité des rescapés.
 ⚠️ À lancer **avant 21h30**. Après le lock le créneau passe `open:false` et la compo est
 figée dans `SESSIONS` : republier ne servirait plus à rien.
 """
-import argparse, json, re, subprocess, sys, tempfile, urllib.request, urllib.error
+import argparse, json, os, re, subprocess, sys, tempfile, urllib.request, urllib.error
 from datetime import datetime, timezone
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '.github', 'scripts'))
+from db_input import safe_compo, safe_name, safe_note
 
 SB_URL = 'https://fewbqcbzlmanmidvrxhs.supabase.co'
 SB_KEY = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZld2'
@@ -91,7 +95,7 @@ def main():
     pres = json.loads(_req('/rest/v1/presences?session_id=eq.%s&select=name,status' % sid))
     absents = {p['name'] for p in pres if p['status'] == 'absent'}
 
-    names = [r['player_name'] for r in regs]
+    names = [r['player_name'] for r in regs if safe_name(r['player_name'])]
     starters, bench = names[:10], names[10:]
     m_bp = re.search(r"benchPriority:\[([^\]]*)\]", line)
     if m_bp:
@@ -109,9 +113,9 @@ def main():
 
     rows = json.loads(_req('/rest/v1/slot_sessions?slot_id=eq.%s&select=*' % sid))
     row = rows[0] if rows else {}
-    announced = row.get('players') or []
+    announced = safe_compo(row.get('players'))
     if announced:
-        _show('\nAVANT ', announced, row.get('note_a'), row.get('note_b'))
+        _show('\nAVANT ', announced, safe_note(row.get('note_a')), safe_note(row.get('note_b')))
 
     def sl(a, b):
         i = html.index(a)
