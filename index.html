@@ -4436,7 +4436,7 @@ function buildStatsView(){
   h+='</div>';
   h+='<div id="duo-sec" class="st-sec" style="width:min(calc(100vw - 2rem),480px);padding:1rem .5rem .5rem;margin-top:.9rem;border-top:1px solid rgba(255,255,255,.08)">';
   h+='<div class="stats-header"><span>Avec qui je gagne</span>'+_stScopeTag(_scope)+'</div>';
-  h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Touche un joueur pour voir ses partenaires</div>';
+  h+='<div style="font-size:.6rem;color:rgba(255,255,255,.3);font-family:Saira,sans-serif;text-transform:uppercase;letter-spacing:.1em;padding:0 .4rem .6rem">Choisis un joueur pour voir ses partenaires</div>';
   h+='<div class="dq-chips">'+_duoData.names.map(function(n,i){
     var src=_getPhotoSrc(n);
     var face=src?'<img src="'+src+'" alt="">':_escHtmlDuo(n.charAt(0));
@@ -10014,7 +10014,7 @@ function renderInscriptions(){
   /* Direction « À la une » (15 décembre 2026) : en-tête de rubrique, une carte .fm par
      créneau (même famille que « la compo se monte »), joueurs en médaillons. */
   var html='<div class="une-h ins-h">Inscriptions</div>';
-  html+='<div class="ins-subtitle">Lundis 21h30 · Urban Five · touche ton nom pour te désinscrire</div>';
+  html+='<div class="ins-subtitle">Lundis 21h30 · Urban Five · appuie sur ton prénom pour te désinscrire</div>';
   html+='<div class="ins-indoor"><span class="ins-indoor-ico">🏠</span><div><b>Matchs en intérieur</b><br>Les prochains matchs se jouent en intérieur, pour protéger les corps de chacun.</div></div>';
 
   INSCRIPTION_SLOTS.filter(function(slot){ return slot.open; }).forEach(function(slot){
@@ -10257,7 +10257,7 @@ function doRegister(slotId, forced){
     return sbGetRegistrations(slotId).then(function(regs){
       var still=regs.some(function(r){return r.player_name===_mine;});
       if(still){
-        alert('Tu es déjà inscrit comme '+_mine+' sur ce créneau.\nDésinscris-toi d\'abord (touche ton nom dans la liste) si tu veux changer.');
+        alert('Tu es déjà inscrit comme '+_mine+' sur ce créneau.\nDésinscris-toi d\'abord (appuie sur ton prénom dans la liste) si tu veux changer.');
         if(input) input.value='';
       } else {
         try{ localStorage.removeItem(_regKey); }catch(e){}
