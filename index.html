@@ -12756,9 +12756,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
 /* Photos de l'équipe : pêle-mêle en trois colonnes, agrandies au toucher. */
 #hs-galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem .55rem;padding:.3rem 0}
-.hs-polaroid{display:block;min-width:0;padding:4px 4px 2px;background:#fff;border:0;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(-2deg);cursor:pointer;touch-action:manipulation}
-.hs-polaroid:nth-child(3n+2){transform:rotate(1.8deg)}
-.hs-polaroid:nth-child(3n){transform:rotate(-.8deg)}
+.hs-polaroid{display:block;min-width:0;padding:4px 4px 2px;background:#FFE49B;border:0;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(-2deg);cursor:pointer;touch-action:manipulation}
+.hs-polaroid:nth-child(3n+2){background:#f3ead2;transform:rotate(1.8deg)}
+.hs-polaroid:nth-child(3n){background:#1a6b41;transform:rotate(-.8deg)}
+.hs-polaroid:nth-child(3n) span{color:#fff}
 .hs-polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .hs-polaroid span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#14241b;font:700 .75rem/1.8 'Saira Condensed',sans-serif;text-transform:uppercase}
 #hs-zoom{position:fixed;inset:0;z-index:4050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem;background:rgba(0,0,0,.93)}
