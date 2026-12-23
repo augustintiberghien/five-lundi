@@ -12771,6 +12771,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-lien{display:block;margin:-1.4rem auto 1.6rem;min-height:44px;background:none;border:0;color:#FFE49B;font:700 .95rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .hs-carte{margin:3rem 0 0;padding:1.8rem 1.1rem;text-align:center;border:2px solid #FFE49B;border-radius:18px;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 65%)}
 .hs-carte .hs-send{background:#FFE49B}
+.hs-lien-pronos{margin:0 auto}
 .hs-w .hs-bar{gap:.5rem}
 .hs-w .hs-bar button{min-height:44px;flex:none;touch-action:manipulation}
 #hs-chap{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.08em}
@@ -12821,7 +12822,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
   /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
   var GUEST = {s20:1, s26:1};
-  var votes = null, built = false, pick = '', etat = null, Q = [];
+  var votes = null, built = false, pick = '', etat = null, Q = [], modif = false;
 
   function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -13048,6 +13049,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     i.onload = function(){ if(i.naturalWidth < 200) ask(); else el.innerHTML = P_('Ta photo de profil est nette. Rien à faire, tu peux frimer.'); };
     i.src = src;
   }
+  /* push_on ne connaît que ce navigateur : la base, elle, sait si le joueur a un appareil abonné. */
+  function checkNotifs(){
+    if(!_myLinked() || !document.getElementById('hs-notifs')) return;
+    sbRpc('push_my_settings').then(function(st){
+      var el = document.getElementById('hs-notifs');
+      if(!el || !st || !(st.devices > 0)) return;
+      el.innerHTML = '<div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'
+        + P_('✅ '+esc(_myLinked())+', tes notifs sont déjà actives'+(st.devices > 1 ? ' sur '+st.devices+' appareils' : '')+'.')
+        + '<button type="button" class="hs-lien hs-lien-pronos" data-notif>Pas sur ce téléphone ? L’ajouter</button>';
+    }).catch(function(){});
+  }
   function outro(){
     var me = _myLinked();
     var on = typeof _pushIsOn === 'function' && _pushIsOn();
@@ -13057,7 +13069,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
             : P_('<b>Ouvre ton lien perso</b> pour déposer ta photo.'))
       + '</div>';
     if(on) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'+P_('✅ C’est déjà fait sur cet appareil.')+'</div>';
-    else if(me) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">'+esc(me)+', active tes notifs</div>'
+    else if(me) h += '<div class="hs-card" id="hs-notifs"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">'+esc(me)+', active tes notifs</div>'
       + P_('Ta compo, ta couleur, le vote et les nouveaux créneaux, directement sur ton téléphone.')
       + '<button type="button" class="hs-send" data-notif>🔔 Activer mes notifications</button></div>';
     else h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
@@ -13125,8 +13137,11 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     if(Q.some(function(q){ return !mem[q[0]]; })){ msg.textContent = 'Réponds aux quatre questions.'; return; }
     msg.textContent = 'Envoi…';
     sbRpc('prono_save', {p_player:who, p_mvp:mem.mvp, p_premier:mem.premier, p_serie:mem.serie, p_bleus:mem.bleus}).then(function(){
+      mem.who = who;
       try { localStorage.setItem('hs_pronos', JSON.stringify(mem)); } catch(e){}
-      msg.textContent = '✓ C’est noté, '+who+'. Résultats le 4 janvier au coup d’envoi.';
+      msg.textContent = '✓ C’est noté, '+who+'.';
+      modif = false; render();
+      var s = document.getElementById('hs-pronos'); if(s) s.scrollIntoView();
     }).catch(function(e){
       msg.textContent = / 40[13]$/.test(e.message) ? 'Ce prénom est protégé : passe par ton lien perso.' : 'Envoi impossible pour le moment. Réessaie plus tard.';
     });
@@ -13245,6 +13260,12 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     var form = (_myLinked() ? '' : '<label class="hs-m" for="hs-p-who">Ton prénom</label><select class="hs-sel" id="hs-p-who"><option value="">Choisis ton prénom…</option>'+opts(names, me)+'</select>')
       + Q.map(function(q){ return '<label class="hs-m" for="hs-p-'+q[0]+'">'+q[1]+'</label><select class="hs-sel" id="hs-p-'+q[0]+'">'+none+opts(q[2], mem[q[0]])+'</select>'; }).join('')
       + '<button type="button" class="hs-send" id="hs-send">Valider mes pronos</button><p class="hs-p" id="hs-p-msg" role="status"></p>';
+    /* Pronos déjà envoyés depuis cet appareil : on les rappelle à la place du formulaire. */
+    if(!modif && (!mem.who || mem.who === me) && Q.every(function(q){ return mem[q[0]]; })){
+      form = '<div class="hs-card"><div class="hs-k">✓ C’est noté'+(me ? ', '+esc(me) : '')+'</div>'
+        + Q.map(function(q){ return '<p class="hs-p"><span class="hs-m">'+q[1]+'</span><br><b>'+esc(mem[q[0]])+'</b></p>'; }).join('')
+        + P_('Résultats le 4 janvier au coup d’envoi.')+'<button type="button" class="hs-lien hs-lien-pronos" data-pronos>Modifier mes pronos</button></div>';
+    }
     add('fin','La plume du reporter','Le mot de la fin',
       P_('Voilà, le dossier est presque refermé. Dix-sept lundis, des bulletins sévères mais justes, et pas une seule réclamation recevable. Le service client, saisi par Hugo, étudiera les autres à la rentrée.')
       + P_('La rédaction part en vacances avec quelques affaires non classées. Khalid n’a toujours pas fait la paix avec le poteau de droite. Cyril cherchait un short, on lui proposait un slip. Jack n’a pas fini de se battre avec l’A86. Ibrahima pensait qu’il était blanc. Et Rémi continue d’appeler sa bière une préparation physique, ce que la science, prudente, refuse de commenter.')
@@ -13280,7 +13301,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b>'+(i+1)+'</b>'+t[1]+'</a>'; }).join('')+'</nav>'
       + S.join('')+'</div>';
     box.scrollTop = keep;
-    checkProfile();
+    checkProfile(); checkNotifs();
     var empty = document.getElementById('hs-photos'), line = document.querySelector('#hs-toc [data-to="photos"]');
     if(empty) empty.hidden = true;
     if(line) line.hidden = true;
@@ -13329,7 +13350,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],[data-notif],#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],[data-notif],[data-pronos],#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.dataset.zoom) return zoom(t);
     if(t.hasAttribute('data-ferme')){ if(e.target.tagName !== 'IMG') unzoom(); return; }
@@ -13339,6 +13360,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
     if(t.hasAttribute('data-notif')) return openPushModal('hors-serie');
+    if(t.hasAttribute('data-pronos')){ modif = true; return render(); }
     if(t.id === 'hs-myprof'){ close(); return _openMyProfile(); }
     document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
   });
