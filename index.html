@@ -2028,15 +2028,23 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 </style>
 </head>
 <body>
-<!-- Hors-série : page à part. Posé avant tout le reste pour que la soirée ne s'affiche jamais derrière
-     (bornes en UTC du 24 décembre 0h au 2 janvier 0h, heure de Paris). Filet : rendu au site après 8 s. -->
-<style>html.hs-page,html.hs-page body{background:#06150e}html.hs-page body>*:not(#hs):not(#cer){display:none!important}</style>
+<!-- Hors-série : une page du site, sous l'en-tête et les onglets (rien à fermer). La classe posée ici
+     évite que la soirée s'affiche d'abord (24 décembre 0h → 2 janvier 0h, Paris, en UTC). Filet : 8 s. -->
+<style>
+html.hs-early body>*:not(header):not(#tabs):not(#view-hs):not(#cer){display:none!important}
+#view-hs{display:none}
+html.hs-early #view-hs,html.hs-page #view-hs{display:block}
+html.hs-page body>.hs-off{display:none!important}
+/* Sur cette page, aucune date ni onglet n'apparaît sélectionné. */
+html.hs-page .day-row .tab.active{background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.12);font-weight:600}
+html.hs-page .nav-row .tab.active{background:none;color:rgba(255,255,255,.82);border-color:transparent}
+</style>
 <script>
 (function(){
   var h = location.hash, t = Date.now();
   if(h !== '#horsserie' && (h || t < Date.UTC(2026,11,23,23) || t >= Date.UTC(2027,0,1,23))) return;
-  document.documentElement.classList.add('hs-page');
-  setTimeout(function(){ var e = document.getElementById('hs'); if(!e || !e.classList.contains('on')) document.documentElement.classList.remove('hs-page'); }, 8000);
+  document.documentElement.classList.add('hs-early');
+  setTimeout(function(){ document.documentElement.classList.remove('hs-early'); }, 8000);
 })();
 </script>
 
@@ -2108,6 +2116,7 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 <div id="view-recap"></div>
 <div id="view-joueurs"></div>
 <div id="view-presse"></div>
+<div id="view-hs"><div id="hs" aria-label="Hors-série La mi-temps"></div></div>
 <div id="balance-explain" style="display:none"></div>
 <div class="gap-m"></div>
 <div class="presence-section" id="presence-section" style="display:none"></div>
@@ -3377,6 +3386,7 @@ patchRoles();
    qui finirait par diverger. Renvoie l'id d'onglet correspondant, ou null si on est
    sur le terrain. */
 function _visibleViewTab(){
+  if(document.documentElement.classList.contains('hs-page')) return 'hs';
   var map = [['view-recap','recap'], ['view-joueurs','joueurs'], ['view-presse','presse'],
              ['view-stats','stats'], ['view-inscriptions','ins']];
   for(var i=0;i<map.length;i++){
@@ -12700,10 +12710,9 @@ function updateCountdown() {
 .hs-av{display:inline-block;width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #FFE49B;background:#14532d;flex:none}
 span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;color:#FFE49B}
 .hs-go{display:inline-block;margin-top:.3rem;background:#FFE49B;color:#0b1f15;border-radius:999px;padding:.5rem 1.2rem;font:700 .95rem 'Saira Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
-#hs{position:fixed;inset:0;z-index:4000;background:#06150e;color:#fff;overflow-y:auto;overscroll-behavior:contain;display:none;font-family:'Source Serif 4',serif;-webkit-overflow-scrolling:touch}
-#hs.on{display:block}
+#hs{color:#fff;font-family:'Source Serif 4',serif}
 .hs-w{width:min(100vw,480px);margin:0 auto;padding:0 1rem 3rem;box-sizing:border-box}
-.hs-bar{position:sticky;top:0;z-index:2;background:#06150e;display:flex;justify-content:space-between;align-items:center;padding:calc(.5rem + env(safe-area-inset-top)) 0 .5rem;border-bottom:1px solid rgba(255,228,155,.25)}
+.hs-bar{position:sticky;top:0;z-index:20;background:#060D09;display:flex;justify-content:space-between;align-items:center;padding:calc(.5rem + env(safe-area-inset-top)) 0 .5rem;border-bottom:1px solid rgba(255,228,155,.25)}
 .hs-bar button{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:.3rem .8rem;font:600 .8rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 .hs-sec{padding-top:2.2rem;scroll-margin-top:3rem}
 .hs-h{font:900 1.75rem/1.1 'Playfair Display',serif;margin:.25rem 0 .5rem}
@@ -12765,7 +12774,6 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-pod .p1 .m{min-height:150px}.hs-pod .p3 .m{min-height:102px}
 .hs-pod .m b{display:block;font:700 1.9rem 'Saira Condensed',sans-serif;color:#FFE49B}
 </style>
-<div id="hs" role="dialog" aria-modal="true" aria-label="Hors-série de la mi-saison"></div>
 <script>
 /* ══ HORS-SÉRIE DE LA MI-SAISON 26-27 ══
    Figé sur s18 → s34. Les chiffres sont recalculés depuis SESSIONS et les votes (jamais
@@ -12775,7 +12783,6 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
   /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
   var GUEST = {s20:1, s26:1};
-  var landed = false;
   var votes = null, built = false, pick = '', etat = null, Q = [];
 
   function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
@@ -13193,7 +13200,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     add('avant','Avant de partir','Trois petites choses', outro() + P_('Bonnes fêtes, et rendez-vous en 2027.'));
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
-    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><button type="button" data-hs="close">Fermer ✕</button></div>'
+    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><span style="width:5.5rem"></span></div>'
       + '<div class="hs-hero"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
       + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
       + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
@@ -13208,18 +13215,23 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     gallery();
   }
 
+  /* Une page du site : on masque le reste (sauf en-tête, onglets et fenêtres flottantes), sans rien fermer. */
+  var root = document.documentElement;
   function open(){
     var box = document.getElementById('hs');
-    box.classList.add('on'); document.body.style.overflow = 'hidden'; document.documentElement.classList.add('hs-page');
-    if(!built){ render(); built = true; box.scrollTop = 0; }
+    [].forEach.call(document.body.children, function(e){
+      if(e.id !== 'view-hs' && e.id !== 'tabs' && e.tagName !== 'HEADER' && getComputedStyle(e).position !== 'fixed') e.classList.add('hs-off');
+    });
+    root.classList.add('hs-page'); root.classList.remove('hs-early');
+    box.classList.add('on');
+    if(!built){ render(); built = true; }
+    window.scrollTo(0,0);
     loadPronos();
     sbGetAllVotes().then(function(v){ if(v.length && JSON.stringify(v) !== JSON.stringify(votes)){ votes = v; render(); } });
   }
   function close(){
-    document.getElementById('hs').classList.remove('on'); document.body.style.overflow = ''; document.documentElement.classList.remove('hs-page');
+    document.getElementById('hs').classList.remove('on'); root.classList.remove('hs-page','hs-early');
     if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
-    /* Arrivé directement dessus : on referme sur la Presse, où il reste à la une. */
-    if(landed){ landed = false; showPresse(); }
   }
   window._openHorsSerie = open;
   var preview = location.hash === '#horsserie';
@@ -13233,11 +13245,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   box.addEventListener('click', function(e){
     var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-cer],#hs-notif,#hs-myprof'); if(!t) return;
     e.preventDefault();
-    if(t.dataset.hs === 'close') return close();
     if(t.hasAttribute('data-cer')) return _openCeremonie();
     if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
-    if(t.id === 'hs-notif'){ close(); return openPushModal('hors-serie'); }
+    if(t.id === 'hs-notif') return openPushModal('hors-serie');
     if(t.id === 'hs-myprof'){ close(); return _openMyProfile(); }
     document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
   });
@@ -13246,13 +13257,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     if(e.target.id === 'hs-p-who') pick = e.target.value;
     if(e.target.id === 'hs-who'){ pick = e.target.value; document.getElementById('hs-mine').innerHTML = mine(compute()); }
   });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && box.classList.contains('on')) close(); });
+  /* Un onglet ou le badge du lien perso : on quitte la page (en capture, avant que la vue demandée s'affiche). */
+  document.addEventListener('click', function(e){
+    if(box.classList.contains('on') && e.target.closest('#tabs .tab, #link-badge')) close();
+  }, true);
 
   /* Du 24 décembre au 1er janvier, on arrive directement dessus. Une adresse qui vise
      autre chose (soirée, onglet) passe avant : on ne gêne ni inscription ni vote. */
   var now = _parisNow();
-  if(preview || (!location.hash && now >= FROM && now < HOME_END)){ landed = true; open(); }
-  window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); });
+  if(preview || (!location.hash && now >= FROM && now < HOME_END)) open();
+  else root.classList.remove('hs-early');
+  window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); else if(location.hash) close(); });
 })();
 </script>
 <!-- HORS-SERIE:fin -->
@@ -13288,8 +13303,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 <div id="cer" role="dialog" aria-modal="true" aria-label="La cérémonie de la mi-saison"><div id="cer-app"><div id="cer-bars"></div><div id="cer-top"><span class="cer-k">La cérémonie</span><button type="button" id="cer-skip">Passer ✕</button></div><div id="cer-stage" aria-live="polite"></div><div class="cer-k" id="cer-hint"></div></div></div>
 <script>
 (function(){
-  /* La cérémonie de la mi-saison : stories à toucher, jouée une fois avant le hors-série. */
-  var SEEN = 'cer2627_vue';
+  /* La cérémonie de la mi-saison : stories à toucher, jouée à chaque arrivée devant le hors-série. */
 var T = [
  ['🪑','La présence d’or','Il a fait du lundi soir son domicile.','Michael','16 lundis sur 17. Le lundi soir a son meuble.'],
  ['⏳','L’abonné du banc','La patience faite homme.','Thomas D','6 soirs à attendre un désistement. Et toujours disponible.'],
@@ -13391,9 +13405,8 @@ var T = [
   function open(){ i = 0; me = ''; file = null; el.classList.add('on'); document.body.style.overflow = 'hidden'; show(); }
   function close(){
     el.classList.remove('on');
-    try { localStorage.setItem(SEEN,'1'); } catch(e) {}
-    var hs = document.getElementById('hs');
-    if(hs.classList.contains('on')) hs.scrollTop = 0; else document.body.style.overflow = '';
+    document.body.style.overflow = '';
+    window.scrollTo(0,0);
   }
   window._openCeremonie = open;
   el.addEventListener('click', function(e){
@@ -13411,9 +13424,8 @@ var T = [
     if(e.key==='ArrowRight') go(1);
     if(e.key==='ArrowLeft') go(-1);
   }, true);
-  /* Arrivée directe sur le hors-série : la cérémonie passe devant, la première fois. */
-  var seen = false; try { seen = !!localStorage.getItem(SEEN); } catch(e) {}
-  if(!seen && document.getElementById('hs').classList.contains('on')) open();
+  /* Arrivée directe sur le hors-série : la cérémonie passe devant, « Passer » est là pour sauter. */
+  if(document.getElementById('hs').classList.contains('on')) open();
 })();
 </script>
 <!-- CEREMONIE:fin -->
