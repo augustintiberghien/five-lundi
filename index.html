@@ -12754,6 +12754,8 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+.hs-ballon{width:74%;margin:.6rem auto 1.2rem}.hs-ballon img{display:block;width:100%;height:auto;border-radius:14px;border:2px solid #FFE49B;box-sizing:border-box}
+.hs-ballon figcaption{margin-top:.4rem;text-align:center;font:600 .75rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#FFE49B;opacity:.8}
 .hs-toc{counter-reset:hs-ch}.hs-toc a:not([hidden]){counter-increment:hs-ch}.hs-toc b:before{content:counter(hs-ch)}
 .hs-esp{width:5.5rem;flex:none}@media (max-width:360px){.hs-esp{display:none}}
 .hs-duo>span{flex:none;white-space:nowrap}
@@ -13222,6 +13224,7 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     add('trophees','Hors classement','Les trophées d’hiver',
       P_('Le cinq récompense les victoires. Voici ceux qui se sont distingués autrement : au vote, à la présence et sur le banc.')
       + card(roi.n,'Ballon d’hiver · le plus de voix', roi.voix+' voix, '+roi.titres+' fois homme du match, et '+current(roi.seq).length+' victoires de rang au moment de partir en vacances.')
+      + (roi.n === 'Johann' ? '<figure class="hs-ballon"><img src="img/mi-saison/ballon-hiver.jpg" alt="Johann en smoking avec le Ballon d’hiver (photomontage)" width="800" height="800" loading="lazy"><figcaption>La remise du trophée · photomontage</figcaption></figure>' : '')
       + card(assidu.n,'Présence d’or · le plus de matchs', assidu.m+' matchs sur '+ms.length+'. Le lundi soir a son meuble.')
       + card(abo,'Abonné du banc · le plus de soirs remplaçant', C.bench[abo]+' soirs à attendre un désistement. Une fidélité qui force le respect.'));
 
