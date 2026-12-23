@@ -13245,17 +13245,8 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     var form = (_myLinked() ? '' : '<label class="hs-m" for="hs-p-who">Ton prénom</label><select class="hs-sel" id="hs-p-who"><option value="">Choisis ton prénom…</option>'+opts(names, me)+'</select>')
       + Q.map(function(q){ return '<label class="hs-m" for="hs-p-'+q[0]+'">'+q[1]+'</label><select class="hs-sel" id="hs-p-'+q[0]+'">'+none+opts(q[2], mem[q[0]])+'</select>'; }).join('')
       + '<button type="button" class="hs-send" id="hs-send">Valider mes pronos</button><p class="hs-p" id="hs-p-msg" role="status"></p>';
-    add('pronos','Rendez-vous le 4 janvier','La suite, et tes pronos',
-      P_('<b>La course au Ballon d’Or</b> reste ouverte : '+voix[1].n+' ('+voix[1].voix+' voix) et '+voix[2].n+' ('+voix[2].voix+') sont en embuscade.')
-      + P_('<b>Premier titre de la saison :</b> Michael, Gugu, Alex, Théo et Flo ont déjà récolté des voix. Il ne leur manque qu’un soir.')
-      + P_('<b>Les Bleus</b> ont gagné le dernier. Déclic ou accident ?')
-      + (etat && etat.clos ? results()
-        : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
-      );
-    add('photos','En images','Les photos de l’équipe','<div id="hs-galerie"></div>');
-    add('avant','Avant de partir','Trois petites choses', outro()
-      + '<h3 class="hs-h" style="margin-top:4rem">Le mot de la fin</h3>'
-      + P_('Voilà, le dossier est refermé. Dix-sept lundis, des bulletins sévères mais justes, et pas une seule réclamation recevable. Le service client, saisi par Hugo, étudiera les autres à la rentrée.')
+    add('fin','La plume du reporter','Le mot de la fin',
+      P_('Voilà, le dossier est refermé. Dix-sept lundis, des bulletins sévères mais justes, et pas une seule réclamation recevable. Le service client, saisi par Hugo, étudiera les autres à la rentrée.')
       + P_('La rédaction part en vacances avec quelques affaires non classées. Khalid n’a toujours pas fait la paix avec le poteau de droite. Cyril cherchait un short, on lui proposait un slip. Jack n’a pas fini de se battre avec l’A86. Ibrahima pensait qu’il était blanc. Et Rémi continue d’appeler sa bière une préparation physique, ce que la science, prudente, refuse de commenter.')
       + P_('Le 4 janvier, tout ce petit monde reviendra avec une résolution. Il y aura du « je me remets au cardio », du « cette fois je vote avant de dormir », et au moins un « je serai là à l’heure ». On les note. On ressortira le carnet en juin.')
       + P_('On ne les compte pas, ces lundis. On arrive avec la journée dans les jambes, on râle sur la compo, on jure qu’on est cuit, et à 21h30 on court quand même comme si ça comptait.')
@@ -13266,7 +13257,16 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('Joyeux Noël, joyeuses fêtes de fin d’année et belle nouvelle année. Gugu a demandé de nouvelles chaussures au Père Noël, inutile de dire que le prochain match sera disputé. Coup d’envoi à 21h30 : celui qui arrive à 21h35 ira dans les buts.')
       + P_('Un soir, on ne sait pas encore lequel, chacun jouera son dernier five sans le savoir. Il aura l’air d’un lundi ordinaire, sauf qu’il ne le sera pas. C’est pour ça qu’il faut venir à tous les prochains (le banc, ça marche aussi).')
       + P_('D’ici là, on se retrouve le 4 janvier, qu’on ait 46 ans et des épaules en béton ou 23 ans et une finition en acier.')
-      + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>')
+      + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>'));
+    add('pronos','Rendez-vous le 4 janvier','La suite, et tes pronos',
+      P_('<b>La course au Ballon d’Or</b> reste ouverte : '+voix[1].n+' ('+voix[1].voix+' voix) et '+voix[2].n+' ('+voix[2].voix+') sont en embuscade.')
+      + P_('<b>Premier titre de la saison :</b> Michael, Gugu, Alex, Théo et Flo ont déjà récolté des voix. Il ne leur manque qu’un soir.')
+      + P_('<b>Les Bleus</b> ont gagné le dernier. Déclic ou accident ?')
+      + (etat && etat.clos ? results()
+        : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
+      );
+    add('photos','En images','Les photos de l’équipe','<div id="hs-galerie"></div>');
+    add('avant','Avant de partir','Trois petites choses', outro()
       + '<div class="hs-carte"><div class="hs-k">Avant de refermer</div><h3 class="hs-h">Emporte ton trophée</h3>'
       + P_('Ta carte de la mi-saison, à garder ou à envoyer au groupe.')+'<button type="button" class="hs-send" data-carte>🏆 Voir ma carte</button></div>');
 
