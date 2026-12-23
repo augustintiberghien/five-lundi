@@ -12754,6 +12754,18 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+/* Photos de l'équipe : pêle-mêle en trois colonnes, agrandies au toucher. */
+#hs-galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem .55rem;padding:.3rem 0}
+.hs-polaroid{display:block;min-width:0;padding:4px 4px 2px;background:#fff;border:0;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(-2deg);cursor:pointer;touch-action:manipulation}
+.hs-polaroid:nth-child(3n+2){transform:rotate(1.8deg)}
+.hs-polaroid:nth-child(3n){transform:rotate(-.8deg)}
+.hs-polaroid img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.hs-polaroid span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#14241b;font:700 .75rem/1.8 'Saira Condensed',sans-serif;text-transform:uppercase}
+#hs-zoom{position:fixed;inset:0;z-index:4050;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem;background:rgba(0,0,0,.93)}
+#hs-zoom img{max-width:min(100%,480px);max-height:68vh;min-height:0;border-radius:8px}
+#hs-zoom p{margin:0;font:700 1rem 'Saira Condensed',sans-serif;text-transform:uppercase;color:#FFE49B}
+#hs-zoom .hs-lien{margin:0}
+#hs-zoom .hs-send{max-width:20rem}
 /* Téléphone : barre avec chapitre et progression, cibles de 44 px. Accès à la carte en début et en fin. */
 .hs-lien{display:block;margin:-1.4rem auto 1.6rem;min-height:44px;background:none;border:0;color:#FFE49B;font:700 .95rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .hs-carte{margin:3rem 0 0;padding:1.8rem 1.1rem;text-align:center;border:2px solid #FFE49B;border-radius:18px;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 65%)}
@@ -13003,12 +13015,23 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       sec.hidden = a.hidden = !l.length;
       var slug = function(n){ return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); };
       var names = {}; Object.keys(PLAYER_NOTES).forEach(function(n){ names[slug(n)] = n; });
+      /* Pêle-mêle : des vignettes, on touche pour voir en grand (et retirer, si c'est la sienne). */
       document.getElementById('hs-galerie').innerHTML = l.map(function(x){
-        return '<figure style="margin:0 0 1rem"><img src="'+esc(x.url)+'" alt="" loading="lazy" style="width:100%;border-radius:12px;display:block"><figcaption class="hs-m">'+esc(names[x.name] || x.name)+'</figcaption>'
-          + (_IS_ADMIN || x.mine ? '<button type="button" class="push-link" data-retirer="'+esc(x.name)+'">Retirer cette photo</button>' : '')+'</figure>';
+        var qui = esc(names[x.name] || x.name);
+        return '<button type="button" class="hs-polaroid" data-zoom="'+esc(x.url)+'" data-qui="'+qui+'"'+(_IS_ADMIN || x.mine ? ' data-qid="'+esc(x.name)+'"' : '')+'>'
+          + '<img src="'+esc(x.url)+'" alt="Photo de '+qui+'" loading="lazy"><span>'+qui+'</span></button>';
       }).join('');
     }).catch(function(){});
   }
+  function zoom(t){
+    var z = document.createElement('div');
+    z.id = 'hs-zoom'; z.setAttribute('data-ferme','');
+    z.innerHTML = '<img src="'+esc(t.dataset.zoom)+'" alt=""><p>'+esc(t.dataset.qui)+'</p>'
+      + (t.dataset.qid ? '<button type="button" class="hs-lien" data-retirer="'+esc(t.dataset.qid)+'">Retirer cette photo</button>' : '')
+      + '<button type="button" class="hs-send" data-ferme>Fermer</button>';
+    document.getElementById('hs').appendChild(z);
+  }
+  function unzoom(){ var z = document.getElementById('hs-zoom'); if(z) z.remove(); }
   function removePhoto(n){
     if(!confirm('Retirer cette photo ?')) return;
     season({action:'retirer', name:n}).then(function(){ var m = document.getElementById('hs-ph-msg'); if(m) m.textContent = ''; gallery(); }).catch(function(e){ alert(e.message); });
@@ -13236,11 +13259,12 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('Le 4 janvier, tout ce petit monde reviendra avec une résolution. Il y aura du « je me remets au cardio », du « cette fois je vote avant de dormir », et au moins un « je serai là à l’heure ». On les note. On ressortira le carnet en juin.')
       + P_('On ne les compte pas, ces lundis. On arrive avec la journée dans les jambes, on râle sur la compo, on jure qu’on est cuit, et à 21h30 on court quand même comme si ça comptait.')
       + P_('Et ça compte. Pas le score, qu’on aura oublié avant le printemps. Le reste : la tape dans le dos après un raté, l’insulte gratuite parce qu’on pense que le collègue aurait dû mieux faire, le copain qui dépanne à 18h, le même débat refait pour la dixième fois en pensant qu’on a le niveau pour critiquer.')
-      + P_('Un soir, on ne sait pas encore lequel, chacun jouera son dernier five sans le savoir. Il aura l’air d’un lundi ordinaire, sauf qu’il ne le sera pas. C’est pour ça qu’il faut venir à tous les prochains (le banc, ça marche aussi).')
-      + P_('D’ici là, prenez soin de vous et de vos proches. Ce sont eux qui vous ramassent quand vous rentrez après avoir tout raté devant le but, ou après une mauvaise série de défaites.')
-      + P_('Et quand eux n’en peuvent plus de vous entendre, il reste le collectif. Sur ce site, sur WhatsApp ou sur le terrain, c’est lui qui fait la différence. Alors on se retrouve le 4 janvier, qu’on ait 46 ans et des épaules en béton ou 23 ans et une finition en acier. Coup d’envoi à 21h30 : celui qui arrive à 21h35 ira dans les buts.')
+      + P_('Prenez soin de vous et de vos proches. Ce sont eux qui vous ramassent quand vous rentrez après avoir tout raté devant le but, ou après une mauvaise série de défaites.')
+      + P_('Et quand eux n’en peuvent plus de vous entendre, il reste le collectif. Sur ce site, sur WhatsApp ou sur le terrain, c’est lui qui fait la différence.')
       + P_('Ici, à la rédaction, on a les larmes aux yeux en écrivant ces dernières lignes. Et pourtant, on n’a pas pleuré devant Titanic.')
-      + P_('Joyeux Noël, joyeuses fêtes de fin d’année et belle nouvelle année. Gugu a demandé de nouvelles chaussures au Père Noël, inutile de dire que le prochain match sera disputé.')
+      + P_('Joyeux Noël, joyeuses fêtes de fin d’année et belle nouvelle année. Gugu a demandé de nouvelles chaussures au Père Noël, inutile de dire que le prochain match sera disputé. Coup d’envoi à 21h30 : celui qui arrive à 21h35 ira dans les buts.')
+      + P_('Un soir, on ne sait pas encore lequel, chacun jouera son dernier five sans le savoir. Il aura l’air d’un lundi ordinaire, sauf qu’il ne le sera pas. C’est pour ça qu’il faut venir à tous les prochains (le banc, ça marche aussi).')
+      + P_('D’ici là, on se retrouve le 4 janvier, qu’on ait 46 ans et des épaules en béton ou 23 ans et une finition en acier.')
       + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>')
       + '<div class="hs-carte"><div class="hs-k">Avant de refermer</div><h3 class="hs-h">Emporte ton trophée</h3>'
       + P_('Ta carte de la mi-saison, à garder ou à envoyer au groupe.')+'<button type="button" class="hs-send" data-carte>🏆 Voir ma carte</button></div>');
@@ -13304,8 +13328,11 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-cer],[data-carte],#hs-notif,#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],#hs-notif,#hs-myprof'); if(!t) return;
     e.preventDefault();
+    if(t.dataset.zoom) return zoom(t);
+    if(t.hasAttribute('data-ferme')){ if(e.target.tagName !== 'IMG') unzoom(); return; }
+    if(t.dataset.retirer) unzoom();
     if(t.hasAttribute('data-cer')) return _openCeremonie();
     if(t.hasAttribute('data-carte')) return _openCarte();
     if(t.id === 'hs-send') return send();
