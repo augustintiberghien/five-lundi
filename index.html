@@ -12754,6 +12754,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+/* Téléphone : barre avec chapitre et progression, cibles de 44 px, bulletins qui se déplient. */
+.hs-w .hs-bar{gap:.5rem}
+.hs-w .hs-bar button{min-height:44px;flex:none;touch-action:manipulation}
+#hs-chap{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.08em}
+#hs-prog{position:absolute;left:0;bottom:-2px;height:3px;width:0;background:#FFE49B}
+.hs-sec{scroll-margin-top:4.5rem}
+.hs-bul summary{list-style:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hs-bul summary::-webkit-details-marker{display:none}
+.hs-bul summary:after{content:'▾';font-size:1.2rem;color:#17210f;flex:none;transition:transform .2s}
+.hs-bul[open] summary:after{transform:rotate(180deg)}
+.hs-tout{display:block;margin:0 0 0 auto;min-height:44px;padding:0 1rem;background:none;border:1px solid rgba(255,228,155,.45);border-radius:999px;color:#FFE49B;font:700 .85rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 /* Le mur du vestiaire : des post-it punaisés, deux colonnes. */
 .hs-mur{columns:2;column-gap:.8rem;padding:.6rem .1rem 0}
 .hs-note{break-inside:avoid;position:relative;margin:0 0 1.3rem;padding:1.15rem .75rem .75rem;border-radius:3px;color:#14241b;box-shadow:0 8px 16px rgba(0,0,0,.45);transform:rotate(-1.6deg)}
@@ -13183,10 +13194,12 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + dl.map(function(d){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between">'+av(d.w)+'<div style="text-align:center"><div class="hs-t" style="font-size:2rem;margin:0">'+d.v+' – '+d.d+'</div><div class="hs-n">'+d.w+' · '+d.l+'</div></div>'+av(d.l)+'</div></div>'; }).join('')
       + (never.length ? P_('<b>Jamais essayés ensemble :</b> '+never.slice(0,4).map(function(x){ return x[0]+' et '+x[1]; }).join(', ')+'. Claude, à toi de jouer.') : ''));
 
+    var moi = _myLinked() || pick;
     add('bulletins','Conseil de classe','Les bulletins de Noël',
-      Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
+      P_('Touche un nom pour ouvrir son bulletin.')+'<button type="button" class="hs-tout" id="hs-tous">Tout déplier</button>'
+      + Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return (b === moi) - (a === moi) || a.localeCompare(b,'fr'); }).map(function(n){
         var o = P[n], b = BUL[n], best = partner(C,n);
-        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span><p><b>Diagnostic.</b> '+ORDO[n][0]+'<br><b>Traitement.</b> '+ORDO[n][1]+'<br><b>Exercice.</b> '+EXO[n]+'</p></div>';
+        return '<details class="hs-card hs-bul"'+(n === moi ? ' open' : '')+'><summary class="hs-row">'+av(n)+'<div style="flex:1;min-width:0"><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></summary><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span><p><b>Diagnostic.</b> '+ORDO[n][0]+'<br><b>Traitement.</b> '+ORDO[n][1]+'<br><b>Exercice.</b> '+EXO[n]+'</p></details>';
       }).join('')
       + '<div class="hs-card"><div class="hs-k">Pour toute la classe, avant le 4 janvier</div>'
       + P_('<b>Cardio :</b> 2 fois, 12 × (30 s vite, 30 s lent), 2 séries, 3 min de récupération.')
@@ -13230,7 +13243,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>'));
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
-    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><span style="width:5.5rem"></span></div>'
+    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k" id="hs-chap">Hors-série</span><button type="button" data-carte>🏆 Ma carte</button><i id="hs-prog" aria-hidden="true"></i></div>'
       + '<div class="hs-hero"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
       + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
       + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
@@ -13264,6 +13277,20 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
   }
   window._openHorsSerie = open;
+  var tick = false;
+  function progress(){
+    tick = false;
+    var box = document.getElementById('hs'), bar = document.getElementById('hs-prog');
+    if(!bar || !box.classList.contains('on')) return;
+    var r = box.getBoundingClientRect(), total = r.height - window.innerHeight;
+    bar.style.width = (total > 0 ? Math.max(0, Math.min(1, -r.top/total))*100 : 0)+'%';
+    var nom = 'Hors-série';
+    [].forEach.call(box.querySelectorAll('.hs-sec:not([hidden])'), function(s){
+      if(s.getBoundingClientRect().top < 120){ var t = s.querySelector('.hs-h'); if(t) nom = t.textContent; }
+    });
+    document.getElementById('hs-chap').textContent = nom;
+  }
+  window.addEventListener('scroll', function(){ if(!tick){ tick = true; requestAnimationFrame(progress); } }, {passive:true});
   var preview = location.hash === '#horsserie';
   window._horsSerieCard = function(){
     if(!preview && _parisNow() < FROM) return '';
@@ -13273,9 +13300,16 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-cer],#hs-notif,#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-cer],[data-carte],#hs-tous,#hs-notif,#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.hasAttribute('data-cer')) return _openCeremonie();
+    if(t.hasAttribute('data-carte')) return _openCarte();
+    if(t.id === 'hs-tous'){
+      var all = box.querySelectorAll('details.hs-bul'), ouvrir = [].some.call(all, function(d){ return !d.open; });
+      [].forEach.call(all, function(d){ d.open = ouvrir; });
+      t.textContent = ouvrir ? 'Tout replier' : 'Tout déplier';
+      return;
+    }
     if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
     if(t.id === 'hs-notif') return openPushModal('hors-serie');
@@ -13432,13 +13466,15 @@ var T = [
     if(i === END && me){ confetti(); card(me); }
   }
   function go(d){ var j = Math.max(0, Math.min(END, i+d)); if(j !== i){ i = j; if(i === END){ var l = _myLinked(); me = ME[l] ? l : ''; } show(); } }
-  function open(){ i = 0; me = ''; file = null; el.classList.add('on'); document.body.style.overflow = 'hidden'; show(); }
+  var y = 0;   /* où l'on lisait, pour y revenir en fermant */
+  function open(){ i = 0; me = ''; file = null; y = window.scrollY; el.classList.add('on'); document.body.style.overflow = 'hidden'; show(); }
   function close(){
     el.classList.remove('on');
     document.body.style.overflow = '';
-    window.scrollTo(0,0);
+    window.scrollTo(0,y);
   }
   window._openCeremonie = open;
+  window._openCarte = function(){ open(); var l = _myLinked(); me = ME[l] ? l : ''; i = END; show(); };
   el.addEventListener('click', function(e){
     if(e.target.closest('#cer-skip,#cer-end')) return close();
     if(e.target.closest('#cer-share')){ if(file) navigator.share({files:[file]}).catch(function(){}); return; }
