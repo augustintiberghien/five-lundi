@@ -191,3 +191,5 @@ joueur connecté dont la photo fait moins de 200 px de large.
 La cérémonie (`<!-- CEREMONIE -->`, fenêtre `#cer`) : stories à toucher (12 trophées puis le trophée personnel et
 sa carte à partager), jouée devant le hors-série à la première arrivée directe (`localStorage` `cer2627_vue`), puis
 par le bouton « La cérémonie des trophées ». Textes validés par l'utilisateur.
+C'est une page à part : tant qu'elle est ouverte, `html.hs-page` masque tout le reste du site (classe posée dès le
+début de `<body>` à l'arrivée, pour que la soirée ne s'affiche jamais derrière).
