@@ -196,3 +196,5 @@ rien de sélectionné ; une date, un onglet, le badge du lien perso ou une autre
 Sur téléphone : la barre montre le chapitre en cours et la progression. La carte du trophée personnel s'ouvre par un
 lien sous la couverture et par un bloc à la toute fin (pas dans la barre) ; les bulletins restent dépliés (choix
 de l'utilisateur).
+Galerie « Les photos de l'équipe » : pêle-mêle de vignettes sur trois colonnes, agrandies au toucher (`#hs-zoom`),
+d'où l'on retire la sienne (l'admin, toutes).
