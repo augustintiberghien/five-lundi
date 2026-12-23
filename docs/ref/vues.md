@@ -183,3 +183,7 @@ recalculés depuis `SESSIONS` et les votes (les soirs s20 et s26, « Invité » 
 l'accueil du 24 décembre 2026 au 1er janvier 2027, puis carte dans Presse ; ancre `#horsserie`. Pronos : table
 `pronos`, fonctions `prono_save` / `pronos_etat` (`20261224_pronos.sql`, à appliquer par `push-setup.yml`, champ
 `migration_file`), clôture et publication des réponses le 4 janvier 2027 à 21h30.
+Dernier chapitre « Avant de partir » : photo « ma mi-saison » (Edge Function `season-photo`, espace privé
+`souvenirs`, `20261224_souvenirs.sql` ; une photo par joueur avec lien perso, galerie « Les photos de l'équipe »
+visible des seuls joueurs connectés et cachée tant qu'elle est vide, retrait par l'admin), rappel d'activation des notifications, et demande d'une meilleure photo de profil au seul
+joueur connecté dont la photo fait moins de 200 px de large.
