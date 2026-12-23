@@ -12754,6 +12754,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+#hs-ph-add[hidden],#hs-ph-del[hidden]{display:none!important}
 /* De l'air : couverture, sommaire et chapitres. */
 .hs-hero{text-align:center;padding:2.8rem 0 0}
 .hs-hero .hs-t{margin:.9rem 0 0}
@@ -12960,7 +12961,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       var q = 0.85, data = c.toDataURL('image/jpeg', q);
       while(data.length > 1100000 && q > 0.45){ q -= 0.1; data = c.toDataURL('image/jpeg', q); }
       season({photo:data.replace(/^data:image\/jpeg;base64,/, '')})
-        .then(function(){ say('✓ Bien reçue, merci ! Elle est dans les photos de l’équipe. Tu peux la remplacer.'); gallery(); })
+        .then(function(){ say('✓ Bien reçue, merci ! Elle est dans les photos de l’équipe.'); gallery(); })
         .catch(function(e){ say(/fetch|NetworkError|Load failed/.test(e.message) ? 'Erreur réseau, réessaie.' : e.message); });
     };
     img.src = url;
@@ -12970,6 +12971,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   function gallery(){
     if(!_myToken()) return;
     season({action:'liste'}).then(function(l){
+      /* Une seule photo par joueur : tant qu'elle est là, on propose de la supprimer, pas d'en ajouter. */
+      var mine = l.filter(function(x){ return x.mine; })[0], add = document.getElementById('hs-ph-add'), del = document.getElementById('hs-ph-del');
+      if(add) add.hidden = !!mine;
+      if(del){ del.hidden = !mine; del.dataset.retirer = mine ? mine.name : ''; }
       var sec = document.getElementById('hs-photos'), a = document.querySelector('#hs-toc [data-to="photos"]');
       if(!sec || !a) return;
       sec.hidden = a.hidden = !l.length;
@@ -12977,13 +12982,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       var names = {}; Object.keys(PLAYER_NOTES).forEach(function(n){ names[slug(n)] = n; });
       document.getElementById('hs-galerie').innerHTML = l.map(function(x){
         return '<figure style="margin:0 0 1rem"><img src="'+esc(x.url)+'" alt="" loading="lazy" style="width:100%;border-radius:12px;display:block"><figcaption class="hs-m">'+esc(names[x.name] || x.name)+'</figcaption>'
-          + (_IS_ADMIN ? '<button type="button" class="push-link" data-retirer="'+esc(x.name)+'">Retirer cette photo</button>' : '')+'</figure>';
+          + (_IS_ADMIN || x.mine ? '<button type="button" class="push-link" data-retirer="'+esc(x.name)+'">Retirer cette photo</button>' : '')+'</figure>';
       }).join('');
     }).catch(function(){});
   }
   function removePhoto(n){
     if(!confirm('Retirer cette photo ?')) return;
-    season({action:'retirer', name:n}).then(gallery).catch(function(e){ alert(e.message); });
+    season({action:'retirer', name:n}).then(function(){ var m = document.getElementById('hs-ph-msg'); if(m) m.textContent = ''; gallery(); }).catch(function(e){ alert(e.message); });
   }
   /* Photo de profil floue (ou absente) : on ne le demande qu'à l'intéressé. */
   function checkProfile(){
@@ -13001,7 +13006,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     var on = typeof _pushIsOn === 'function' && _pushIsOn();
     var h = '<div class="hs-card"><div class="hs-k">Facultatif</div><div class="hs-n">Ta mi-saison en une photo</div>'
       + P_('Une seule, celle qui résume ton automne : le maillot, le genou, l’apéro, le chef-d’œuvre. Elle rejoint « Les photos de l’équipe », visibles par les joueurs avec leur lien perso.')
-      + (me ? '<label class="hs-send" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><p class="hs-p" id="hs-ph-msg" role="status"></p>'
+      + (me ? '<label class="hs-send" id="hs-ph-add" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><button type="button" class="hs-send" id="hs-ph-del" data-retirer="" hidden>Supprimer ma photo</button><p class="hs-p" id="hs-ph-msg" role="status"></p>'
             : P_('<b>Ouvre ton lien perso</b> pour déposer ta photo.'))
       + '</div>';
     h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
