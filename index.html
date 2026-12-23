@@ -13056,13 +13056,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + (me ? '<label class="hs-send" id="hs-ph-add" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><button type="button" class="hs-send" id="hs-ph-del" data-retirer="" hidden>Supprimer ma photo</button><p class="hs-p" id="hs-ph-msg" role="status"></p>'
             : P_('<b>Ouvre ton lien perso</b> pour déposer ta photo.'))
       + '</div>';
-    h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
-      + (on ? P_('✅ C’est déjà fait sur cet appareil.')
-            : P_('Ta compo, ta couleur, le vote, les nouveaux créneaux.')
-              + P_('<b>Android ou ordinateur :</b> ouvre ton lien perso, touche 🔔 en haut de la page, puis « Activer » et accepte.')
-              + P_('<b>iPhone (iOS 16.4 ou plus) :</b> ouvre ton lien perso dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre l’appli créée, touche 🔔 puis « Activer ».')
-              + '<button type="button" class="hs-send" id="hs-notif">🔔 Activer maintenant</button>')
-      + '</div>';
+    if(on) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'+P_('✅ C’est déjà fait sur cet appareil.')+'</div>';
+    else if(me) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">'+esc(me)+', active tes notifs</div>'
+      + P_('Ta compo, ta couleur, le vote et les nouveaux créneaux, directement sur ton téléphone.')
+      + '<button type="button" class="hs-send" data-notif>🔔 Activer mes notifications</button></div>';
+    else h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
+      + P_('Ta compo, ta couleur, le vote, les nouveaux créneaux. <b>Ouvre ton lien perso</b>, puis touche le bouton.')
+      + '<button type="button" class="hs-send" data-notif>🔔 Activer les notifications</button></div>';
     h += '<div class="hs-card"><div class="hs-k">Ta tête sur le terrain</div><div class="hs-n">Ta photo de profil</div><div id="hs-prof">'
       + P_(me ? '…' : 'Avec ton lien perso : touche ton prénom en haut de la page pour changer ta photo.')+'</div></div>';
     return h;
@@ -13329,7 +13329,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],#hs-notif,#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],[data-notif],#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.dataset.zoom) return zoom(t);
     if(t.hasAttribute('data-ferme')){ if(e.target.tagName !== 'IMG') unzoom(); return; }
@@ -13338,7 +13338,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     if(t.hasAttribute('data-carte')) return _openCarte();
     if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
-    if(t.id === 'hs-notif') return openPushModal('hors-serie');
+    if(t.hasAttribute('data-notif')) return openPushModal('hors-serie');
     if(t.id === 'hs-myprof'){ close(); return _openMyProfile(); }
     document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
   });
