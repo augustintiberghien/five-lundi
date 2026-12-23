@@ -13104,12 +13104,20 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       '<div class="hs-five">'+five+'</div>'
       + P_('Les cinq meilleurs pourcentages de victoires, à partir de '+minM+' matchs.')
       + (six && six.w/six.m === rk[4].w/rk[4].m ? P_('<b>Sixième homme :</b> '+six.n+', ex aequo avec '+rk[4].n+' ('+pct(six)+' chacun), départagés au nombre de buts de leur équipe : '+rk[4].gf+' avec '+rk[4].n+', '+six.gf+' avec '+six.n+'.') : '')
-      + card(roi.n,'Ballon d’hiver', roi.voix+' voix, '+roi.titres+' fois homme du match, et '+current(roi.seq).length+' victoires de rang au moment de partir en vacances.')
-      + card(assidu.n,'Présence d’or', assidu.m+' matchs sur '+ms.length+'. Le lundi soir a son meuble.')
-      + card(abo,'Abonné du banc', C.bench[abo]+' soirs à attendre un désistement. Une fidélité qui force le respect.')
-      + P_('<b>Depuis le printemps, ça monte :</b> '+ups.map(function(x){ return x.n+' (+'+x.x+')'; }).join(', ')+' points de victoires.')
-      + P_('<b>La revanche se prépare chez :</b> '+downs.map(function(x){ return x.n; }).join(', ')+'.')
-      + P_('<b>En fin de tableau</b>, le plus gros potentiel de la ligue : '+last.map(function(o){ return o.n+' ('+pct(o)+')'; }).join(', ')+'.'));
+    );
+
+    add('trophees','Hors classement','Les trophées d’hiver',
+      P_('Le cinq récompense les victoires. Voici ceux qui se sont distingués autrement : au vote, à la présence et sur le banc.')
+      + card(roi.n,'Ballon d’hiver · le plus de voix', roi.voix+' voix, '+roi.titres+' fois homme du match, et '+current(roi.seq).length+' victoires de rang au moment de partir en vacances.')
+      + card(assidu.n,'Présence d’or · le plus de matchs', assidu.m+' matchs sur '+ms.length+'. Le lundi soir a son meuble.')
+      + card(abo,'Abonné du banc · le plus de soirs remplaçant', C.bench[abo]+' soirs à attendre un désistement. Une fidélité qui force le respect.'));
+
+    var vs = function(x){ return '<div class="hs-card" style="padding:.6rem .8rem;margin:.4rem 0"><div class="hs-row">'+av(x.n)+'<div style="flex:1"><div class="hs-n">'+x.n+'</div><div class="hs-m">'+x.a+' % au printemps → '+x.b+' % cet automne</div></div></div></div>'; };
+    add('evolution','Printemps contre automne','Qui monte, qui prépare sa revanche',
+      P_('La part de matchs gagnés la saison dernière, comparée à celle de cet automne. Seuls comptent ceux qui ont joué au moins quatre matchs à chaque fois.')
+      + P_('<b>Ça monte</b>') + ups.map(vs).join('')
+      + P_('<b>La revanche se prépare</b>') + downs.map(vs).join('')
+      + P_('<b>Et cet automne, en fin de tableau</b> (le plus gros potentiel de la ligue) : '+last.map(function(o){ return o.n+' ('+pct(o)+' de victoires)'; }).join(', ')+'.'));
 
     var real2 = C.D.filter(function(d){ return d.a !== 'Invité' && d.b !== 'Invité'; });
     var gold = real2.filter(function(d){ return d.m >= 3 && d.w === d.m; }).sort(function(a,b){ return b.m-a.m; });
