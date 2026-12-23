@@ -12754,6 +12754,12 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+.hs-toc{counter-reset:hs-ch}.hs-toc a:not([hidden]){counter-increment:hs-ch}.hs-toc b:before{content:counter(hs-ch)}
+.hs-esp{width:5.5rem;flex:none}@media (max-width:360px){.hs-esp{display:none}}
+.hs-duo>span{flex:none;white-space:nowrap}
+/* Les bulles de fausse pub passent en bas : en haut, elles couvraient la barre de lecture. */
+html.hs-page .fa-toast{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%)}
+html.hs-page .fa-toast.show{transform:translate(-50%,0)}
 /* Photos de l'équipe : pêle-mêle en trois colonnes, agrandies au toucher. */
 #hs-galerie{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem .55rem;padding:.3rem 0}
 .hs-polaroid{display:block;min-width:0;padding:4px 4px 2px;background:#FFE49B;border:0;border-radius:3px;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(-2deg);cursor:pointer;touch-action:manipulation}
@@ -13085,6 +13091,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     return h;
   }
 
+  function insecables(el){
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while((n = w.nextNode())) if(n.parentNode.tagName !== 'OPTION') n.nodeValue = n.nodeValue.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  }
   function sec(id, kick, title, body){
     return '<section class="hs-sec" id="hs-'+id+'"><div class="hs-k">'+kick+'</div><h2 class="hs-h">'+title+'</h2>'+body+'</section>';
   }
@@ -13251,7 +13261,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     });
     var note = function(q, i){
       var s = typeof _getPhotoSrc === 'function' && _getPhotoSrc(q[1]);
-      return '<figure class="hs-note n'+(i%5)+(q[0].length < 48 ? ' court' : '')+'"><blockquote>'+esc(q[0])+'</blockquote><figcaption>'
+      return '<figure class="hs-note n'+(i%5)+(q[0].length < 48 ? ' court' : '')+'"><blockquote>'+esc(q[0].replace('Apparement','Apparemment').replace('d opiniâtreté','d’opiniâtreté').replace('de halley','de Halley').replace(/^Johan,/,'Johann,'))+'</blockquote><figcaption>'
         + (s ? '<img src="'+esc(s)+'" alt="">' : '') + '<span><b>'+esc(q[1])+'</b>'+esc(q[2])+'</span></figcaption></figure>';
     };
     add('vestiaire','Paroles de joueurs','Le mur du vestiaire',
@@ -13295,13 +13305,14 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('Ta carte de la mi-saison, à garder ou à envoyer au groupe.')+'<button type="button" class="hs-send" data-carte>🏆 Voir ma carte</button></div>');
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
-    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k" id="hs-chap">Hors-série</span><span style="width:5.5rem;flex:none"></span><i id="hs-prog" aria-hidden="true"></i></div>'
+    setTimeout(function(){ insecables(box); }, 0);
+    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k" id="hs-chap">Hors-série</span><span class="hs-esp"></span><i id="hs-prog" aria-hidden="true"></i></div>'
       + '<div class="hs-hero"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
       + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
       + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
       + '<button type="button" class="hs-send" data-cer>🏆 La cérémonie des trophées</button>'
       + '<button type="button" class="hs-lien" data-carte>Aller directement à ma carte</button>'
-      + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b>'+(i+1)+'</b>'+t[1]+'</a>'; }).join('')+'</nav>'
+      + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b></b>'+t[1]+'</a>'; }).join('')+'</nav>'
       + S.join('')+'</div>';
     box.scrollTop = keep;
     checkProfile(); checkNotifs();
