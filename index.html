@@ -2028,6 +2028,17 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 </style>
 </head>
 <body>
+<!-- Hors-série : page à part. Posé avant tout le reste pour que la soirée ne s'affiche jamais derrière
+     (bornes en UTC du 24 décembre 0h au 2 janvier 0h, heure de Paris). Filet : rendu au site après 8 s. -->
+<style>html.hs-page,html.hs-page body{background:#06150e}html.hs-page body>*:not(#hs):not(#cer){display:none!important}</style>
+<script>
+(function(){
+  var h = location.hash, t = Date.now();
+  if(h !== '#horsserie' && (h || t < Date.UTC(2026,11,23,23) || t >= Date.UTC(2027,0,1,23))) return;
+  document.documentElement.classList.add('hs-page');
+  setTimeout(function(){ var e = document.getElementById('hs'); if(!e || !e.classList.contains('on')) document.documentElement.classList.remove('hs-page'); }, 8000);
+})();
+</script>
 
 <header>
   <div class="title">vestiaire</div>
@@ -13186,13 +13197,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   function open(){
     var box = document.getElementById('hs');
-    box.classList.add('on'); document.body.style.overflow = 'hidden';
+    box.classList.add('on'); document.body.style.overflow = 'hidden'; document.documentElement.classList.add('hs-page');
     if(!built){ render(); built = true; box.scrollTop = 0; }
     loadPronos();
     sbGetAllVotes().then(function(v){ if(v.length && JSON.stringify(v) !== JSON.stringify(votes)){ votes = v; render(); } });
   }
   function close(){
-    document.getElementById('hs').classList.remove('on'); document.body.style.overflow = '';
+    document.getElementById('hs').classList.remove('on'); document.body.style.overflow = ''; document.documentElement.classList.remove('hs-page');
     if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
     /* Arrivé directement dessus : on referme sur la Presse, où il reste à la une. */
     if(landed){ landed = false; showPresse(); }
