@@ -11508,8 +11508,50 @@ function _maybeTriggerLock(){
     .catch(function(e){ console.warn('[lock] déclenchement impossible :',e); });
 }
 
+/* Page ouverte pendant que la compo se fige (22 décembre 2026) : elle restait sans match
+   ni formulaire de score jusqu'à un rechargement à la main. Tant que le lock du soir est
+   attendu, elle relit le site (15 s pendant 3 min, puis chaque minute, 30 essais) et se
+   recharge dès que la session du jour y est. Le retour au premier plan relance la veille. */
+var _lockTimer=null, _lockTries=0;
+async function _lockPublished(){
+  try {
+    var r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return false;
+    var t=await r.text(), re=/\{id:'s\d+',date:'([^']+)'/g, m, pn=_parisNow();
+    var today=new Date(pn.getFullYear(),pn.getMonth(),pn.getDate()).getTime();
+    while((m=re.exec(t))){ var d=_matchDayFromLabel(m[1]); if(d&&d.getTime()===today) return true; }
+  } catch(e) {}
+  return false;
+}
+function _lockBanner(){
+  if(document.getElementById('lock-wait')) return;
+  var el=document.createElement('div');
+  el.id='lock-wait'; el.className='link-toast'; el.setAttribute('role','status');
+  el.innerHTML='🔒 La compo se fige…<br><small>La page se recharge toute seule.</small>';
+  document.body.appendChild(el);
+}
+function _lockWatch(){
+  clearTimeout(_lockTimer);
+  if(document.hidden) return;
+  var slot; try { slot=_slotAwaitingLock(); } catch(e){ return; }
+  /* Avant 21h30 : on repasse plus tard, pour la page restée ouverte. */
+  if(!slot){ _lockTimer=setTimeout(_lockWatch,60000); return; }
+  _maybeTriggerLock();
+  _lockTries++;
+  if(_lockTries>30) { var b=document.getElementById('lock-wait'); if(b) b.remove(); return; }
+  _lockTimer=setTimeout(async function(){
+    if(await _lockPublished()){
+      if(_reloadSafe()){ location.reload(); return; }
+    }
+    _lockWatch();
+  }, _lockTries<=12?15000:60000);
+  /* Moins de dix inscrits : le lock ne figera rien, inutile de l'annoncer. */
+  sbGetRegistrations(slot.id).then(function(regs){ if(regs.length>=10 && _lockTries<=30) _lockBanner(); }).catch(function(){});
+}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ _lockTries=0; _lockWatch(); } });
+
 _loadInscriptionSessions().then(function(){ _insLoadDone=true; clearTimeout(_insLoadTimer); },function(){ /* erreur Supabase — le timer affichera le fallback */ });
-_maybeTriggerLock();
+_lockWatch();
 updateCountdown();
 setInterval(updateCountdown, 1000);
 

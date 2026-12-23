@@ -91,11 +91,16 @@ tous les invités ; demander le niveau à chaque nouvel invité. Un habitué re�
   non absents), créneau `open:false`, commit « Auto : » sur `main`. Ensuite `syncSharedTeams` n'écrit plus
   (`_slotLocked`).
 - Mode répétition : `LOCK_NOW=<ISO Paris> LOCK_DRY_RUN=1 LOCK_REPORT=<json>` (rien n'est écrit).
+- **Déclencheur principal : Supabase** (22 décembre 2026) : pg_cron `lock-2130` → `_lock_kick()` → `trigger-lock`
+  (`supabase/migrations/20261223_lock_cron.sql`, à coller dans l'éditeur SQL). Le 21 décembre, aucun cron GitHub
+  n'était parti à 22h43 : la compo n'a été figée qu'à la première visite.
+- **Page ouverte** : `_lockWatch()` relit `index.html` tant que le lock est attendu et recharge dès que la
+  session du jour est en ligne (bandeau « La compo se fige… » à partir de dix inscrits).
 - **Les crons GitHub sont best-effort** : de 3 min à près de 6 h de retard mesurés (31 août 2026).
   - Filet : au chargement, `_maybeTriggerLock()` appelle `trigger-lock`, qui dispatche le workflow (moins d'une
     seconde). `_slotAwaitingLock()` exige ≥ 21h30 Paris, pas de session du jour, un créneau ouvert non tournoi
     du jour ; la fonction revérifie côté serveur. Un déclenchement par navigateur et par 10 min,
-    `concurrency: lock-session`, et le script sort si la session existe déjà. La page doit être rechargée.
+    `concurrency: lock-session`, et le script sort si la session existe déjà.
   - Lock absent après 21h30 : **`workflow_dispatch` de « Lock session du lundi 21h30 »**, qui relit
     `registrations` + `presences`. **Jamais une compo tapée de mémoire** (6 juillet 2026 : un remplacement raté).
   - Ne pas conclure à un abandon le soir même : un run planifié peut arriver des heures plus tard.
