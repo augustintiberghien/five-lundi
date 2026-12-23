@@ -12771,14 +12771,14 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   }
   function compute(){
     var P = {}, D = {};
-    function p(n){ return P[n] || (P[n] = {n:n,m:0,w:0,wm:0,ww:0,bm:0,bw:0,seq:'',diff:0,voix:0,titres:0,dits:[],best:null}); }
+    function p(n){ return P[n] || (P[n] = {n:n,m:0,w:0,wm:0,ww:0,bm:0,bw:0,seq:'',gf:0,voix:0,titres:0,dits:[],best:null}); }
     matches().forEach(function(s){
       var sc = String(s.score).match(/\d+/g).map(Number), hi = Math.max(sc[0],sc[1]), lo = Math.min(sc[0],sc[1]);
       [true,false].forEach(function(white){
         var won = (s.scoreWinner === 'A') === white;
         var team = s.players.filter(function(x){ return !!x.teamA === white; }).map(function(x){ return real(s.id, x.name); });
         team.forEach(function(n){
-          var o = p(n); o.m++; o.w += won; o.seq += won ? 'V' : 'D'; o.diff += won ? hi - lo : lo - hi;
+          var o = p(n); o.m++; o.w += won; o.seq += won ? 'V' : 'D'; o.gf += won ? hi : lo;
           if(white){ o.wm++; o.ww += won; } else { o.bm++; o.bw += won; }
         });
         for(var i=0;i<team.length;i++) for(var j=i+1;j<team.length;j++){
@@ -12828,7 +12828,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     return l ? {n:l.a === n ? l.b : l.a, w:l.w, m:l.m} : null;
   }
 
-  function rank(l, min){ return l.filter(function(o){ return o.m >= min; }).sort(function(a,b){ return b.w/b.m - a.w/a.m || b.m - a.m || b.diff - a.diff; }); }
+  function rank(l, min){ return l.filter(function(o){ return o.m >= min; }).sort(function(a,b){ return b.w/b.m - a.w/a.m || b.m - a.m || b.gf - a.gf; }); }
 
   function duels(C){
     return C.F.map(function(d){ var up = d.aw >= d.bw; return {w:up?d.a:d.b, l:up?d.b:d.a, v:up?d.aw:d.bw, d:up?d.bw:d.aw, m:d.aw+d.bw}; });
@@ -13008,7 +13008,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
     var minM = Math.max(3, Math.ceil(ms.length/3)), rk = rank(all, minM);
     var pct = function(o){ return Math.round(100*o.w/o.m)+' %'; };
-    /* À égalité de pourcentage et de matchs, la différence de buts départage. */
+    /* À égalité de pourcentage et de matchs, les buts marqués par leurs équipes départagent. */
     var spots = [[50,12],[20,142],[80,142],[30,292],[70,292]];
     var five = rk.slice(0,5).map(function(o,i){ return '<div style="left:'+spots[i][0]+'%;top:'+spots[i][1]+'px">'+av(o.n)+'<b>'+o.n+'</b><small>'+pct(o)+' · '+o.w+'/'+o.m+'</small></div>'; }).join('');
     var six = rk[5];
@@ -13016,7 +13016,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     add('classement','Maillot blanc','Le cinq de la saison',
       '<div class="hs-five">'+five+'</div>'
       + P_('Les cinq meilleurs pourcentages de victoires, à partir de '+minM+' matchs ('+rk.length+' joueurs classés). En blanc, évidemment.')
-      + (six && six.w/six.m === rk[4].w/rk[4].m ? P_('<b>Sixième homme :</b> '+six.n+', ex aequo avec '+rk[4].n+' ('+pct(six)+'), départagés à la différence de buts.') : '')
+      + (six && six.w/six.m === rk[4].w/rk[4].m ? P_('<b>Sixième homme :</b> '+six.n+', ex aequo avec '+rk[4].n+' ('+pct(six)+' chacun), départagés au nombre de buts de leur équipe : '+rk[4].gf+' avec '+rk[4].n+', '+six.gf+' avec '+six.n+'.') : '')
       + P_('<b>La fin de tableau</b>, ou le plus gros potentiel de progression'+(last.length>3?' (ex aequo compris)':'')+' :')
       + last.map(function(o){ return card(o.n, (rk.indexOf(o)+1)+'ᵉ · '+pct(o), o.w+' victoires en '+o.m+' matchs. Tout est à prendre à partir du 4 janvier.'); }).join(''));
 
