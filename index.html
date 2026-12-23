@@ -12732,6 +12732,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-send{width:100%;border:0;border-radius:12px;background:#4ade80;color:#04130b;padding:.8rem;font:700 1rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
 .hs-me{border-color:#FFE49B;background:radial-gradient(120% 70% at 50% 0,#1a5c37,#0b1f15 70%);text-align:center}
 .hs-me .hs-av{width:104px;height:104px}
+.hs-five{position:relative;height:430px;margin:1rem 0;border-radius:14px;border:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(#17603a 0 43px,#1a6b41 43px 86px)}
+.hs-five:before{content:"";position:absolute;left:25%;right:25%;bottom:-2px;height:60px;border:2px solid rgba(255,255,255,.55)}
+.hs-five>div{position:absolute;width:104px;transform:translateX(-50%);text-align:center}
+.hs-five .hs-av{width:70px;height:70px;border:3px solid #fff}
+.hs-five span.hs-av{line-height:64px}
+.hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
+.hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.45rem;align-items:end;margin:1rem 0;text-align:center}
 .hs-pod .hs-av{width:66px;height:66px;margin-bottom:.35rem}
 .hs-pod .p1 .hs-av{width:92px;height:92px;box-shadow:0 0 22px rgba(255,228,155,.45)}
@@ -12764,14 +12771,14 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   }
   function compute(){
     var P = {}, D = {};
-    function p(n){ return P[n] || (P[n] = {n:n,m:0,w:0,wm:0,ww:0,bm:0,bw:0,seq:'',voix:0,titres:0,dits:[],best:null}); }
+    function p(n){ return P[n] || (P[n] = {n:n,m:0,w:0,wm:0,ww:0,bm:0,bw:0,seq:'',gf:0,voix:0,titres:0,dits:[],best:null}); }
     matches().forEach(function(s){
       var sc = String(s.score).match(/\d+/g).map(Number), hi = Math.max(sc[0],sc[1]), lo = Math.min(sc[0],sc[1]);
       [true,false].forEach(function(white){
         var won = (s.scoreWinner === 'A') === white;
         var team = s.players.filter(function(x){ return !!x.teamA === white; }).map(function(x){ return real(s.id, x.name); });
         team.forEach(function(n){
-          var o = p(n); o.m++; o.w += won; o.seq += won ? 'V' : 'D';
+          var o = p(n); o.m++; o.w += won; o.seq += won ? 'V' : 'D'; o.gf += won ? hi : lo;
           if(white){ o.wm++; o.ww += won; } else { o.bm++; o.bw += won; }
         });
         for(var i=0;i<team.length;i++) for(var j=i+1;j<team.length;j++){
@@ -12793,7 +12800,25 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
         if(!P[n].best || c[n] > P[n].best.v) P[n].best = {v:c[n], d:s.date, sc:hi+'-'+lo};
       });
     });
-    return {P:P, D:Object.keys(D).map(function(k){ return D[k]; })};
+    /* Face-à-face : a gagne aw fois contre b, b gagne bw fois contre a. */
+    var F = {};
+    matches().forEach(function(s){
+      var side = function(white){ return s.players.filter(function(x){ return !!x.teamA === white; }).map(function(x){ return real(s.id, x.name); }); };
+      var win = side(s.scoreWinner === 'A'), lose = side(s.scoreWinner !== 'A');
+      win.forEach(function(w){ lose.forEach(function(l){
+        if(w === 'Invité' || l === 'Invité') return;
+        var a = w < l ? w : l, b = w < l ? l : w, d = F[a+'|'+b] || (F[a+'|'+b] = {a:a,b:b,aw:0,bw:0});
+        if(w === a) d.aw++; else d.bw++;
+      }); });
+    });
+    /* Championnat de la saison précédente (avant s18), et passages sur le banc cet automne. */
+    var old = {}, bench = {};
+    SESSIONS.forEach(function(s){
+      if(+String(s.id).slice(1) >= 18 || !s.scoreWinner) return;
+      s.players.forEach(function(x){ var o = old[x.name] || (old[x.name] = {m:0,w:0}); o.m++; o.w += (s.scoreWinner === 'A') === !!x.teamA; });
+    });
+    matches().forEach(function(s){ (s.bench || []).forEach(function(n){ bench[n] = (bench[n] || 0) + 1; }); });
+    return {P:P, D:Object.keys(D).map(function(k){ return D[k]; }), F:Object.keys(F).map(function(k){ return F[k]; }), old:old, bench:bench};
   }
   function longest(seq){ return Math.max.apply(null, (seq.match(/V+/g) || ['']).map(function(x){ return x.length; })); }
   function current(seq){ var m = seq.match(/(V+|D+)$/); return m ? m[1] : ''; }
@@ -12803,7 +12828,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     return l ? {n:l.a === n ? l.b : l.a, w:l.w, m:l.m} : null;
   }
 
-  function rank(l, min){ return l.filter(function(o){ return o.m >= min; }).sort(function(a,b){ return b.w/b.m - a.w/a.m || b.m - a.m; }); }
+  function rank(l, min){ return l.filter(function(o){ return o.m >= min; }).sort(function(a,b){ return b.w/b.m - a.w/a.m || b.m - a.m || b.gf - a.gf; }); }
+
+  function duels(C){
+    return C.F.map(function(d){ var up = d.aw >= d.bw; return {w:up?d.a:d.b, l:up?d.b:d.a, v:up?d.aw:d.bw, d:up?d.bw:d.aw, m:d.aw+d.bw}; });
+  }
+  function moves(C, min){
+    return Object.keys(C.P).filter(function(n){ return C.old[n] && C.old[n].m >= min && C.P[n].m >= min; }).map(function(n){
+      var a = Math.round(100*C.old[n].w/C.old[n].m), b = Math.round(100*C.P[n].w/C.P[n].m);
+      return {n:n, a:a, b:b, x:b-a};
+    }).sort(function(x,y){ return y.x - x.x; });
+  }
 
   /* Bulletins : appréciation, mention, défi 2027. Trois matchs minimum. */
   var BUL = {
@@ -12894,10 +12929,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + names.map(function(n){ return '<option'+(n===me?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>';
     if(!o) return sel;
     var best = partner(C, me), bad = partner(C, me, true), b = BUL[me];
+    var mineD = duels(C).filter(function(d){ return d.m >= 3 && (d.w === me || d.l === me) && d.v > d.d; });
+    var prey = mineD.filter(function(d){ return d.w === me; }).sort(function(a,b){ return (b.v-b.d)-(a.v-a.d) || b.m-a.m; })[0];
+    var beast = mineD.filter(function(d){ return d.l === me; }).sort(function(a,b){ return (b.v-b.d)-(a.v-a.d) || b.m-a.m; })[0];
+    var mv = moves(C, 4).filter(function(x){ return x.n === me; })[0];
     var h = sel+'<div class="hs-card hs-me">'+av(me)+'<div class="hs-t">'+esc(me)+'</div>'
       + tiles([[o.w+'/'+o.m,'victoires'],[o.ww+'/'+o.wm,'en blanc'],[o.bw+'/'+o.bm,'en bleu'],[longest(o.seq),'meilleure série'],[o.voix,'voix reçues'],[o.titres,'fois homme du match']])
       + (best ? P_('Ton meilleur partenaire : <b>'+best.n+'</b> ('+best.w+' sur '+best.m+').') : '')
       + (bad && best && bad.n !== best.n ? P_('Le duo à retravailler : <b>'+bad.n+'</b> ('+bad.w+' sur '+bad.m+').') : '')
+      + (prey ? P_('Ta victime préférée : <b>'+prey.l+'</b> ('+prey.v+' victoires à '+prey.d+' en face-à-face).') : '')
+      + (beast ? P_('Ta bête noire : <b>'+beast.w+'</b> ('+beast.v+' à '+beast.d+').') : '')
+      + (mv ? P_('Depuis la saison dernière : <b>'+mv.a+' % → '+mv.b+' %</b> de victoires.') : '')
       + (o.best ? P_('Ton grand soir : le '+o.best.d+' ('+o.best.sc+'), '+o.best.v+' voix.') : '')
       + o.dits.slice(-2).map(function(d){ return quote(esc(d.t), d.by+' · '+d.d); }).join('')
       + (b ? P_('<b>Ton défi pour 2027 :</b> '+b[2]) : '')
@@ -12966,11 +13008,15 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
     var minM = Math.max(3, Math.ceil(ms.length/3)), rk = rank(all, minM);
     var pct = function(o){ return Math.round(100*o.w/o.m)+' %'; };
-    var podium = [1,0,2].map(function(i){ var o = rk[i]; return '<div class="p'+(i+1)+'">'+av(o.n)+'<div class="m"><div class="hs-n">'+o.n+'</div><b>'+pct(o)+'</b><div class="hs-m">'+o.w+' v. / '+o.m+'</div></div></div>'; }).join('');
+    /* À égalité de pourcentage et de matchs, les buts marqués par leurs équipes départagent. */
+    var spots = [[50,12],[20,142],[80,142],[30,292],[70,292]];
+    var five = rk.slice(0,5).map(function(o,i){ return '<div style="left:'+spots[i][0]+'%;top:'+spots[i][1]+'px">'+av(o.n)+'<b>'+o.n+'</b><small>'+pct(o)+' · '+o.w+'/'+o.m+'</small></div>'; }).join('');
+    var six = rk[5];
     var third = rk[rk.length-3], last = rk.filter(function(o){ return o.w/o.m <= third.w/third.m; }).reverse();
-    add('classement','Le classement','Le podium',
-      '<div class="hs-pod">'+podium+'</div>'
-      + P_('Le classement des Stats du site : pourcentage de victoires, à partir de '+minM+' matchs ('+rk.length+' joueurs classés).')
+    add('classement','Maillot blanc','Le cinq de la saison',
+      '<div class="hs-five">'+five+'</div>'
+      + P_('Les cinq meilleurs pourcentages de victoires, à partir de '+minM+' matchs ('+rk.length+' joueurs classés). En blanc, évidemment.')
+      + (six && six.w/six.m === rk[4].w/rk[4].m ? P_('<b>Sixième homme :</b> '+six.n+', ex aequo avec '+rk[4].n+' ('+pct(six)+' chacun), départagés au nombre de buts de leur équipe : '+rk[4].gf+' avec '+rk[4].n+', '+six.gf+' avec '+six.n+'.') : '')
       + P_('<b>La fin de tableau</b>, ou le plus gros potentiel de progression'+(last.length>3?' (ex aequo compris)':'')+' :')
       + last.map(function(o){ return card(o.n, (rk.indexOf(o)+1)+'ᵉ · '+pct(o), o.w+' victoires en '+o.m+' matchs. Tout est à prendre à partir du 4 janvier.'); }).join(''));
 
@@ -13016,6 +13062,24 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('<b>Les inséparables</b>')+often.map(duo).join('')
       + P_('<b>Les prometteurs</b>')+promise.map(duo).join('')
       + (never.length ? P_('<b>Jamais essayés ensemble</b> (six matchs chacun au moins) : '+never.slice(0,6).map(function(x){ return x[0]+' et '+x[1]; }).join(', ')+'. Claude, à toi de jouer.') : ''));
+
+    var dl = duels(C).filter(function(d){ return d.m >= 5 && d.v - d.d >= 2; }).sort(function(a,b){ return (b.v-b.d)/b.m - (a.v-a.d)/a.m || b.m - a.m; }).slice(0,6);
+    add('duels','L’un contre l’autre','Les face-à-face',
+      P_('Quand ils sont dans des camps opposés, qui sort vainqueur ? Cinq confrontations au moins.')
+      + dl.map(function(d){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between">'+av(d.w)+'<div style="text-align:center"><div class="hs-t" style="font-size:2rem;margin:0">'+d.v+' – '+d.d+'</div><div class="hs-n">'+d.w+' · '+d.l+'</div></div>'+av(d.l)+'</div></div>'; }).join(''));
+
+    var mv = moves(C, 4), ups = mv.filter(function(x){ return x.x >= 8; }), flat = mv.filter(function(x){ return x.x > -8 && x.x < 8; }), downs = mv.filter(function(x){ return x.x <= -8; }).reverse();
+    var line = function(x){ return '<div class="hs-card"><div class="hs-row">'+av(x.n)+'<div style="flex:1"><div class="hs-n">'+x.n+'</div><div class="hs-m">'+x.a+' % → '+x.b+' %</div></div><div class="hs-t" style="font-size:1.5rem;margin:0;color:'+(x.x>0?'#4ade80':'#FFE49B')+'">'+(x.x>0?'+':'')+x.x+'</div></div></div>'; };
+    add('evolution','D’une saison à l’autre','Ce qui a changé',
+      P_('Pourcentage de victoires en championnat, printemps dernier contre cet automne (quatre matchs au moins à chaque fois).')
+      + P_('<b>Ils ont passé un cap</b>') + ups.map(line).join('')
+      + (flat.length ? P_('<b>Constants :</b> '+flat.map(function(x){ return x.n+' ('+x.b+' %)'; }).join(', ')+'.') : '')
+      + P_('<b>Ils doivent une revanche au printemps</b> : '+downs.map(function(x){ return x.n; }).join(', ')+'. La deuxième mi-temps est faite pour ça.'));
+
+    var bk = Object.keys(C.bench).filter(function(n){ return P[n] || n === 'Thibault' || n === 'Raphaël'; }).sort(function(a,b){ return C.bench[b]-C.bench[a]; }).slice(0,5);
+    add('banc','Les oubliés','Les héros du banc',
+      P_('Inscrits, mais pas dans les dix. Sans banc, personne pour remplacer les désistements de 18h.')
+      + bk.map(function(n, i){ return card(n, i === 0 ? 'Abonné du banc' : 'Sur le banc', C.bench[n]+' soirs sur le banc cet automne.'); }).join(''));
 
     add('bulletins','Conseil de classe','Les bulletins de Noël',
       Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
