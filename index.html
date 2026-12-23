@@ -13202,7 +13202,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
         : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
       );
     add('photos','En images','Les photos de l’équipe','<div id="hs-galerie"></div>');
-    add('avant','Avant de partir','Trois petites choses', outro() + P_('Bonnes fêtes, et rendez-vous en 2027.'));
+    add('avant','Avant de partir','Trois petites choses', outro()
+      + '<h3 class="hs-h" style="margin-top:4rem">Le mot de la fin</h3>'
+      + P_('Voilà, le dossier est refermé. Dix-sept lundis, des bulletins sévères mais justes, et pas une seule réclamation recevable. Le service client, saisi par Hugo, étudiera les autres à la rentrée.')
+      + P_('La rédaction part en vacances avec quelques affaires non classées. Khalid n’a toujours pas fait la paix avec le poteau de droite. Cyril cherchait un short, on lui proposait un slip. Jack n’a pas fini de se battre avec l’A86. Ibrahima pensait qu’il était blanc. Et Rémi continue d’appeler sa bière une préparation physique, ce que la science, prudente, refuse de commenter.')
+      + P_('Le 4 janvier, tout ce petit monde reviendra avec une résolution. Il y aura du « je me remets au cardio », du « cette fois je vote avant de dormir », et au moins un « je serai là à l’heure ». On les note. On ressortira le carnet en juin.')
+      + P_('D’ici là, qu’on soit du cinq blanc ou du cinq bleu, de ceux qui marquent ou de ceux qui expliquent pourquoi ils n’ont pas marqué : joyeux Noël, belle année, et rendez-vous à 21h30. Celui qui arrive à 21h35 ira dans les buts.')
+      + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>'));
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
     box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><span style="width:5.5rem"></span></div>'
