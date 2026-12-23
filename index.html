@@ -12739,6 +12739,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five span.hs-av{line-height:64px}
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
+.hs-toc a[hidden],#hs-photos[hidden]{display:none}
 .hs-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.45rem;align-items:end;margin:1rem 0;text-align:center}
 .hs-pod .hs-av{width:66px;height:66px;margin-bottom:.35rem}
 .hs-pod .p1 .hs-av{width:92px;height:92px;box-shadow:0 0 22px rgba(255,228,155,.45)}
@@ -12842,7 +12843,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   /* Bulletins : appréciation, mention, défi 2027. Trois matchs minimum. */
   var BUL = {
-    'Michael':['Se dit « bff » avec Claude, qui le met très souvent en blanc. Simple amitié, évidemment.','Tableau d’honneur','Gagner en bleu sans qu’on crie au complot.'],
+    'Michael':['Se dit « bff » avec Claude, qui le met très souvent en blanc. Simple amitié, évidemment. Ses adversaires apprennent dans les votes qu’ils sont des « bouchers ».','Tableau d’honneur','Gagner en bleu sans qu’on crie au complot.'],
     'Gugu':['Organise, convoque, relance, publie, puis se fait voler la vedette par ses propres convoqués. Un but de la tête en novembre, toujours commémoré.','Peut mieux faire','Marquer de la tête une deuxième fois, pour prouver.'],
     'Spy':['S’est comparé à Steven Gerrard, non sans distribuer Ferdinand, Seedorf, Matuidi et Rooney à ses coéquipiers. La générosité même.','Félicitations du jury (présidé par Spy)','Une victoire en bleu. Une seule.'],
     'Ibrahima':['Auteur de la réplique du semestre : « je pensais que j’étais blanc ». Nous aussi, parfois.','Félicitations','Continuer jusqu’à 50 ans, comme annoncé.'],
@@ -12866,12 +12867,37 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   /* Programme de la trêve : un exercice par bulletin. */
   var EXO = {"Alex": "Finition : 3 × 8 frappes croisées, pied fort puis pied faible.", "Cyril": "Cardio : 2 × 20 min de footing en aisance avant le 4 janvier.", "Dylan": "Spécifique : 20 frappes en angle fermé, pour retrouver le 16 novembre.", "Edouard": "Cardio : 30 s vite, 30 s lent, 12 fois. Sans alterner un jour sur deux.", "Flo": "Finition : 30 face-à-face, plat du pied, en regardant le but.", "Gugu": "Finition : 3 × 10 reprises de près, plus 5 têtes pour entretenir la légende.", "Henri": "Gardien : 3 × 10 relances à la main. Et 10 min de corde à sauter.", "Hugo": "Passe : 50 passes contre un mur, à un coéquipier qu’on n’a pas choisi.", "Ibrahima": "Contrôle : 3 × 10 contrôles orientés. Puis partir à l’heure.", "Jack": "Cardio : 2 séries de 30/30, à faire avant de prendre l’A86.", "Johann": "Entretien : gainage 3 × 45 s. Ne rien changer d’autre.", "Khalid": "Visée : 20 frappes en évitant le poteau droit.", "Landry": "Pointu : 25 répétitions, puis 5 plats du pied pour ne pas oublier.", "Michael": "Jeu en une-deux : 3 × 20 contre le mur, qui rend toujours le ballon.", "Quentin": "Passe : 30 passes décisives à l’entraînement, filmées.", "Rémi": "Récupération : une journée entière sans courir avant le lundi.", "Samba": "Renfo en douceur, au feu vert du médecin, puis des passes à l’arrêt.", "Spy": "Vision : 3 × 10 passes à un partenaire habillé en bleu.", "Théo": "Terrain : 20 min de jonglage pour chaque match regardé.", "Thomas D": "Cardio : 2 × 25 min de footing, les deux lundis de la trêve."};
+  /* Ordonnances de la trêve : [diagnostic, traitement], rendues dans le bulletin. */
+  var ORDO = {
+    'Alex':['Excès de fair-play envers le score.','Revoir sa lucarne au ralenti, matin et soir. Puis en parler au 7 contre 7.'],
+    'Cyril':['Réponse différée chronique.','Confirmer sa présence au réveillon avant le 31 à 23h.'],
+    'Dylan':['Nostalgie aiguë du 16 novembre.','Une rediffusion par semaine maximum. Puis s’entraîner à recommencer.'],
+    'Edouard':['Alternance victoire-défaite à heure fixe.','Ne pas couper la bûche en deux parts égales : on vise la série.'],
+    'Flo':['Trophée sur le bout de la langue.','Vidéos de finition sur Instagram, à mettre en pratique sur un vrai but.'],
+    'Gugu':['Allergie au bleu et relances compulsives.','Cent reprises seul face au but vide. Aucun message « vous confirmez ? » avant le 2 janvier.'],
+    'Henri':['Disponibilité sous conditions.','S’inscrire une fois de lui-même, sans qu’on lui demande. Les gants sont permis.'],
+    'Hugo':['Besoin affectif de choisir ses coéquipiers.','Une lettre à Claude pour demander son équipe, à poser sous le sapin.'],
+    'Ibrahima':['Ponctualité en convalescence.','Régler sa montre avec dix minutes d’avance. Ne rien changer aux chevilles des autres.'],
+    'Jack':['Pente descendante, autodéclarée.','La remonter, une bûche à la fois.'],
+    'Johann':['Confiance en hausse, surveillance requise.','Interdiction de regarder ses propres stats plus de deux fois par jour.'],
+    'Khalid':['Hypersensibilité au poteau blanc.','Fixer un objet blanc dix minutes par jour, sans lui en vouloir.'],
+    'Landry':['Motivation dépendante de la vexation.','Demander à un proche de douter de lui chaque dimanche soir.'],
+    'Michael':['Manque prévisible de matière à commenter.','Trois commentaires écrits au repas de Noël, notés par la table.'],
+    'Quentin':['Passes invisibles à l’œil nu.','Passer le sel devant témoin, puis faire signer une attestation.'],
+    'Rémi':['Hyperactivité sur la messagerie.','Un semi-marathon de moins, un lundi de plus.'],
+    'Samba':['Genou en RTT, langue en pleine forme.','Genou au repos, chambrage autorisé sans limite.'],
+    'Spy':['Daltonisme sélectif : perd tout en bleu.','Porter un pull bleu à tous les repas de fête. Désensibilisation progressive.'],
+    'Théo':['Foot en tribune à haute dose.','Pour deux matchs vus, un match joué.'],
+    'Thomas D':['Carence en lundis.','Poser une alerte à l’ouverture des inscriptions. À renouveler chaque semaine.']
+  };
+
   var FILM = [
     ['31 août','10-9','La reprise. Seize candidats pour dix places, un match à un but, et Hugo premier homme du match de la saison.'],
     ['14 septembre','10-9 bleu','Les Blancs mènent de quatre et s’écroulent. Rémi parle du « plus gros vol de l’histoire ». Deux votants se trompent de profil et votent pour eux-mêmes sans le savoir.'],
     ['21 septembre','10-9','Hugo annonce à 18h qu’il préférerait jouer avec d’autres. Landry, visé, finit homme du match. La mèche a explosé du mauvais côté.'],
     ['12 octobre','12-4 bleu','Johann réclame Dylan, obtient Dylan, inflige la plus lourde correction du semestre. Joker de la saison consommé.'],
     ['19 octobre','11-9','Hugo plante un triplé en trois minutes. Le match s’était joué à 22h, en intérieur, au terme d’un sondage épique.'],
+    ['16 novembre','12-7','Premier sacre de Dylan, angles impossibles compris, et une question restée célèbre chez les Bleus : avaient-ils joué à un de moins ?'],
     ['14 décembre','10-7','Neuvième victoire blanche de rang. Samba sort sur le genou et revient finir dans les cages.'],
     ['21 décembre','9-8 bleu','But en or de Johann, juste après un raté seul devant les cages que la rédaction ne nommera pas (c’est Gugu). La série blanche est morte.']
   ];
@@ -12880,10 +12906,89 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     ['Ce trophée, il est à nous tous. Enfin surtout à moi, mais à nous tous.','Spy, discours du 8 septembre'],
     ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo, avant le match'],
     ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry, après le match'],
+    ['La préparation du match a été bonne, bravo à mon équipe pour ce match maîtrisé de A à Z.','Johann, après un 12-4'],
+    ['Aucune dérouillée n’est prévue de mon côté.','Samba, à son arrivée'],
     ['C’était 10-7, pas un PSG-Villarreal !','Khalid, en réponse à un Spy qui avait « concassé l’adversaire »'],
     ['J’ai tout donné au début pour marquer les esprits et maintenant c’est du relâchement.','Jack, autocritique'],
     ['Pas la finition pour les finir, malgré 2 buts mis : quasi un record pour moi. Claude a une dent contre moi.','Flo, lecteur mécontent']
   ];
+
+  /* La photo de la mi-saison : réduite sur le téléphone, envoyée à season-photo (espace
+     privé, rien n'est publié sans choix de l'organisateur). */
+  function season(body){
+    return fetch(SB_URL+'/functions/v1/season-photo', {method:'POST', headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','x-player-token':_myToken()}, body:JSON.stringify(body)})
+      .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error(t || ('Erreur '+r.status)); return JSON.parse(t); }); });
+  }
+  function sendPhoto(input){
+    var f = input.files && input.files[0]; input.value = '';
+    var say = function(t){ var m = document.getElementById('hs-ph-msg'); if(m) m.textContent = t; };
+    if(!f) return;
+    say('Envoi en cours…');
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onerror = function(){ URL.revokeObjectURL(url); say('Photo illisible, essaie une autre.'); };
+    img.onload = function(){
+      var k = Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      var q = 0.85, data = c.toDataURL('image/jpeg', q);
+      while(data.length > 1100000 && q > 0.45){ q -= 0.1; data = c.toDataURL('image/jpeg', q); }
+      season({photo:data.replace(/^data:image\/jpeg;base64,/, '')})
+        .then(function(){ say('✓ Bien reçue, merci ! Elle est dans les photos de l’équipe. Tu peux la remplacer.'); gallery(); })
+        .catch(function(e){ say(/fetch|NetworkError|Load failed/.test(e.message) ? 'Erreur réseau, réessaie.' : e.message); });
+    };
+    img.src = url;
+  }
+  /* La galerie : le chapitre et sa ligne au sommaire restent cachés tant qu'il n'y a
+     aucune photo, et pour un visiteur sans lien perso. */
+  function gallery(){
+    if(!_myToken()) return;
+    season({action:'liste'}).then(function(l){
+      var sec = document.getElementById('hs-photos'), a = document.querySelector('#hs-toc [data-to="photos"]');
+      if(!sec || !a) return;
+      sec.hidden = a.hidden = !l.length;
+      var slug = function(n){ return n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); };
+      var names = {}; Object.keys(PLAYER_NOTES).forEach(function(n){ names[slug(n)] = n; });
+      document.getElementById('hs-galerie').innerHTML = l.map(function(x){
+        return '<figure style="margin:0 0 1rem"><img src="'+esc(x.url)+'" alt="" loading="lazy" style="width:100%;border-radius:12px;display:block"><figcaption class="hs-m">'+esc(names[x.name] || x.name)+'</figcaption>'
+          + (_IS_ADMIN ? '<button type="button" class="push-link" data-retirer="'+esc(x.name)+'">Retirer cette photo</button>' : '')+'</figure>';
+      }).join('');
+    }).catch(function(){});
+  }
+  function removePhoto(n){
+    if(!confirm('Retirer cette photo ?')) return;
+    season({action:'retirer', name:n}).then(gallery).catch(function(e){ alert(e.message); });
+  }
+  /* Photo de profil floue (ou absente) : on ne le demande qu'à l'intéressé. */
+  function checkProfile(){
+    var me = _myLinked(), el = document.getElementById('hs-prof');
+    if(!me || !el) return;
+    var src = _getPhotoSrc(me);
+    var ask = function(){ el.innerHTML = P_(esc(me)+', ta photo de profil est '+(src?'en basse définition':'absente')+'. Une nette, de face, et tes cartes deviennent présentables.')+'<button type="button" class="hs-send" id="hs-myprof">Changer ma photo</button>'; };
+    if(!src) return ask();
+    var i = new Image();
+    i.onload = function(){ if(i.naturalWidth < 200) ask(); else el.innerHTML = P_('Ta photo de profil est nette. Rien à faire, tu peux frimer.'); };
+    i.src = src;
+  }
+  function outro(){
+    var me = _myLinked();
+    var on = typeof _pushIsOn === 'function' && _pushIsOn();
+    var h = '<div class="hs-card"><div class="hs-k">Facultatif</div><div class="hs-n">Ta mi-saison en une photo</div>'
+      + P_('Une seule, celle qui résume ton automne : le maillot, le genou, l’apéro, le chef-d’œuvre. Elle rejoint « Les photos de l’équipe », visibles par les joueurs avec leur lien perso.')
+      + (me ? '<label class="hs-send" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><p class="hs-p" id="hs-ph-msg" role="status"></p>'
+            : P_('<b>Ouvre ton lien perso</b> pour déposer ta photo.'))
+      + '</div>';
+    h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
+      + (on ? P_('✅ C’est déjà fait sur cet appareil.')
+            : P_('Ta compo, ta couleur, le vote, les nouveaux créneaux.')
+              + P_('<b>Android ou ordinateur :</b> ouvre ton lien perso, touche 🔔 en haut de la page, puis « Activer » et accepte.')
+              + P_('<b>iPhone (iOS 16.4 ou plus) :</b> ouvre ton lien perso dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre l’appli créée, touche 🔔 puis « Activer ».')
+              + '<button type="button" class="hs-send" id="hs-notif">🔔 Activer maintenant</button>')
+      + '</div>';
+    h += '<div class="hs-card"><div class="hs-k">Ta tête sur le terrain</div><div class="hs-n">Ta photo de profil</div><div id="hs-prof">'
+      + P_(me ? '…' : 'Avec ton lien perso : touche ton prénom en haut de la page pour changer ta photo.')+'</div></div>';
+    return h;
+  }
 
   function sec(id, kick, title, body){
     return '<section class="hs-sec" id="hs-'+id+'"><div class="hs-k">'+kick+'</div><h2 class="hs-h">'+title+'</h2>'+body+'</section>';
@@ -13028,14 +13133,14 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     add('bulletins','Conseil de classe','Les bulletins de Noël',
       Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
         var o = P[n], b = BUL[n], best = partner(C,n);
-        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span><p><b>Devoirs de vacances.</b> '+EXO[n]+'</p></div>';
+        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span><p><b>Diagnostic.</b> '+ORDO[n][0]+'<br><b>Traitement.</b> '+ORDO[n][1]+'<br><b>Exercice.</b> '+EXO[n]+'</p></div>';
       }).join('')
       + '<div class="hs-card"><div class="hs-k">Pour toute la classe, avant le 4 janvier</div>'
       + P_('<b>Cardio :</b> 2 fois, 12 × (30 s vite, 30 s lent), 2 séries, 3 min de récupération.')
       + P_('<b>Renfo, 15 min :</b> gainage 3 × 45 s, fentes 3 × 12, adducteurs 3 × 8.')+'</div>');
 
     var votesDits = [];
-    [['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley']].forEach(function(q){
+    [['Spy','Il m’a fait l’amour sans préliminaire'],['Cyril','Apparement il faut voter'],['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley']].forEach(function(q){
       (votes||[]).some(function(v){ var ok = v.voter===q[0] && (v.comment||'').indexOf(q[1].slice(0,14))>=0; if(ok) votesDits.push([v.comment, v.voter+' sur '+v.motm]); return ok; });
     });
     add('vestiaire','Paroles de joueurs','Le vestiaire',
@@ -13056,7 +13161,9 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + P_('<b>Les Bleus</b> ont gagné le dernier. Déclic ou accident ?')
       + (etat && etat.clos ? results()
         : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
-      + P_('Bonnes fêtes, et rendez-vous en 2027.'));
+      );
+    add('photos','En images','Les photos de l’équipe','<div id="hs-galerie"></div>');
+    add('avant','Avant de partir','Trois petites choses', outro() + P_('Bonnes fêtes, et rendez-vous en 2027.'));
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
     box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><button type="button" data-hs="close">Fermer ✕</button></div>'
@@ -13066,6 +13173,11 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b>'+(i+1)+'</b>'+t[1]+'</a>'; }).join('')+'</nav>'
       + S.join('')+'</div>';
     box.scrollTop = keep;
+    checkProfile();
+    var empty = document.getElementById('hs-photos'), line = document.querySelector('#hs-toc [data-to="photos"]');
+    if(empty) empty.hidden = true;
+    if(line) line.hidden = true;
+    gallery();
   }
 
   function open(){
@@ -13084,13 +13196,17 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],#hs-notif,#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.dataset.hs === 'close') return close();
     if(t.id === 'hs-send') return send();
+    if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
+    if(t.id === 'hs-notif'){ close(); return openPushModal('hors-serie'); }
+    if(t.id === 'hs-myprof'){ close(); return _openMyProfile(); }
     document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
   });
   box.addEventListener('change', function(e){
+    if(e.target.id === 'hs-ph') return sendPhoto(e.target);
     if(e.target.id === 'hs-p-who') pick = e.target.value;
     if(e.target.id === 'hs-who'){ pick = e.target.value; document.getElementById('hs-mine').innerHTML = mine(compute()); }
   });
