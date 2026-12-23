@@ -12754,6 +12754,20 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+/* Le mur du vestiaire : des post-it punaisés, deux colonnes. */
+.hs-mur{columns:2;column-gap:.8rem;padding:.6rem .1rem 0}
+.hs-note{break-inside:avoid;position:relative;margin:0 0 1.3rem;padding:1.15rem .75rem .75rem;border-radius:3px;color:#14241b;box-shadow:0 8px 16px rgba(0,0,0,.45);transform:rotate(-1.6deg)}
+.hs-note:before{content:'';position:absolute;top:-8px;left:50%;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.45);transform:rotate(3deg)}
+.hs-note blockquote{margin:0;font:700 .98rem/1.35 'Playfair Display',serif;overflow-wrap:break-word}
+.hs-note.court blockquote{font-size:1.3rem;line-height:1.2}
+.hs-note figcaption{display:flex;align-items:center;gap:.4rem;margin-top:.7rem;font:600 .7rem/1.2 'Saira Condensed',sans-serif;text-transform:uppercase;opacity:.85}
+.hs-note figcaption img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:top;flex:none}
+.hs-note figcaption b{display:block;font-size:.85rem}
+.hs-note.n0{background:#FFE49B}
+.hs-note.n1{background:#bfe8ff;transform:rotate(1.4deg)}
+.hs-note.n2{background:#f4ecd4;transform:rotate(-.6deg)}
+.hs-note.n3{background:#b9f2c9;transform:rotate(2deg)}
+.hs-note.n4{background:#ffd1c9;transform:rotate(-2deg)}
 #hs-ph-add[hidden],#hs-ph-del[hidden]{display:none!important}
 /* De l'air : couverture, sommaire et chapitres. */
 .hs-hero{text-align:center;padding:2.8rem 0 0}
@@ -12930,14 +12944,13 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   ];
 
   var WA = [
-    ['Ce trophée, il est à nous tous. Enfin surtout à moi, mais à nous tous.','Spy, discours du 8 septembre'],
-    ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo, avant le match'],
-    ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry, après le match'],
-    ['La préparation du match a été bonne, bravo à mon équipe pour ce match maîtrisé de A à Z.','Johann, après un 12-4'],
-    ['Aucune dérouillée n’est prévue de mon côté.','Samba, à son arrivée'],
-    ['C’était 10-7, pas un PSG-Villarreal !','Khalid, en réponse à un Spy qui avait « concassé l’adversaire »'],
-    ['J’ai tout donné au début pour marquer les esprits et maintenant c’est du relâchement.','Jack, autocritique'],
-    ['Pas la finition pour les finir, malgré 2 buts mis : quasi un record pour moi. Claude a une dent contre moi.','Flo, lecteur mécontent']
+    ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo','avant le match'],
+    ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry','après le match'],
+    ['Nous avons concassé l’équipe adverse.','Spy','après un 10-7'],
+    ['C’était 10-7, pas un PSG-Villarreal !','Khalid','droit de réponse'],
+    ['La préparation du match a été bonne, bravo à mon équipe pour ce match maîtrisé de A à Z.','Johann','après un 12-4'],
+    ['J’ai tout donné au début pour marquer les esprits et maintenant c’est du relâchement.','Jack','autocritique'],
+    ['Pas la finition pour les finir, malgré 2 buts mis : quasi un record pour moi. Claude a une dent contre moi.','Flo','lecteur mécontent']
   ];
 
   /* La photo de la mi-saison : réduite sur le téléphone, envoyée à season-photo (espace
@@ -13180,11 +13193,15 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
     var votesDits = [];
     [['Spy','Il m’a fait l’amour sans préliminaire'],['Cyril','Apparement il faut voter'],['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley']].forEach(function(q){
-      (votes||[]).some(function(v){ var ok = v.voter===q[0] && (v.comment||'').indexOf(q[1].slice(0,14))>=0; if(ok) votesDits.push([v.comment, v.voter+' sur '+v.motm]); return ok; });
+      (votes||[]).some(function(v){ var ok = v.voter===q[0] && (v.comment||'').indexOf(q[1].slice(0,14))>=0; if(ok) votesDits.push([v.comment, v.voter, 'en votant '+v.motm+', dans l’isoloir']); return ok; });
     });
-    add('vestiaire','Paroles de joueurs','Le vestiaire',
-      WA.map(function(q){ return quote(q[0],q[1]); }).join('')
-      + (votesDits.length ? P_('<b>Et dans l’isoloir, à pas d’heure :</b>')+votesDits.map(function(q){ return quote(esc(q[0]),q[1]); }).join('') : ''));
+    var note = function(q, i){
+      var s = typeof _getPhotoSrc === 'function' && _getPhotoSrc(q[1]);
+      return '<figure class="hs-note n'+(i%5)+(q[0].length < 48 ? ' court' : '')+'"><blockquote>'+esc(q[0])+'</blockquote><figcaption>'
+        + (s ? '<img src="'+esc(s)+'" alt="">' : '') + '<span><b>'+esc(q[1])+'</b>'+esc(q[2])+'</span></figcaption></figure>';
+    };
+    add('vestiaire','Paroles de joueurs','Le mur du vestiaire',
+      '<div class="hs-mur">'+WA.concat(votesDits).map(note).join('')+'</div>');
 
     var opts = function(l, v){ return l.map(function(o){ var t = o.n || o; return '<option'+(t===v?' selected':'')+'>'+t+'</option>'; }).join(''); };
     var none = '<option value="">Choisis…</option>';
