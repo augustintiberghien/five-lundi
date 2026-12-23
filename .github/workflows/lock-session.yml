@@ -1,6 +1,8 @@
 name: Lock session du lundi 21h30
 
 on:
+  # À 21h30, c'est Supabase qui déclenche (`lock-2130`, supabase/migrations/20261223_lock_cron.sql).
+  # Les `schedule` ci-dessous ne sont qu'un dernier filet.
   workflow_dispatch:
   schedule:
     # GitHub retarde fortement les triggers "schedule", et en abandonne une partie.
@@ -67,6 +69,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: main   # un run mis en file repart du `main` à jour, pas du commit d'avant le lock
 
       - name: Promouvoir le créneau du jour en session figée
         env:
