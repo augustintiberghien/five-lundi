@@ -12842,54 +12842,30 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   /* Bulletins : appréciation, mention, défi 2027. Trois matchs minimum. */
   var BUL = {
-    'Michael':['A raté un seul lundi et écrit plus que toute la classe. Se plaint que « Claude » le mette en blanc, sans jamais refuser la chasuble.','Tableau d’honneur','Gagner en bleu sans qu’on crie au complot.'],
-    'Gugu':['Organise, convoque, relance, publie. Sur le terrain, un but de la tête que le vestiaire commente encore. En bleu, des résultats que la direction préfère ne pas évoquer.','Peut mieux faire','Marquer de la tête une deuxième fois, pour prouver.'],
-    'Spy':['Élève brillant et bavard. Trois titres, des discours plus longs que ses replis. Perd ses moyens dès qu’on lui tend une chasuble bleue.','Félicitations, sauf en bleu','Une victoire en bleu. Une seule.'],
-    'Ibrahima':['A fêté ses 30 ans avec son premier titre. Arrive en retard, sauf sur les ballons. Vise Ronaldo, a encore vingt ans pour y arriver.','Félicitations','Continuer jusqu’à 50 ans, comme annoncé.'],
-    'Landry':['Vexé un lundi à 18h, homme du match à 23h. A découvert le pointu et ne compte plus revenir en arrière.','Encouragements','Trouver quelqu’un pour le vexer avant chaque match.'],
-    'Rémi':['Reporter, gardien, coureur de semi-marathon la veille et pilier du banc. A trouvé à lui seul la solution à la crise des Bleus.','Mention scientifique','Jouer autant qu’il commente.'],
-    'Hugo':['Annonce en conférence de presse, allume la mèche, réclame son équipe. Deux titres et un triplé en trois minutes : il a le droit de parler.','Tableau d’honneur','Jouer avec Dylan et le Théo de son choix.'],
-    'Alex':['Ne lâche rien et finit l’année sur une lucarne. Propose le 7 contre 7 avec une constance qui force le respect.','En net progrès','Enchaîner. La première est faite.'],
-    'Edouard':['Couvre le terrain d’un bout à l’autre, alterne victoire et défaite avec une rigueur de métronome.','Encouragements','Gagner deux fois de suite.'],
-    'Dylan':['Des mois à ronger son frein, puis un 16 novembre où tout rentrait, angles impossibles compris. La classe s’en souvient.','Félicitations pour le 16/11','Recommencer un autre soir.'],
-    'Johann':['A contesté la compo, obtenu gain de cause, gagné. Termine le semestre sur cinq victoires. Ne pas le lui dire.','Major de promo','Un deuxième vote unanime.'],
-    'Jack':['Parti en vacances, revenu en patron, puis annonce lui-même être sur la pente descendante. Lucidité rare.','Mention honnêteté','Remonter la pente. Parole de coach.'],
-    'Cyril':['Confirme sa présence après la troisième relance. Une fois sur le terrain, il ne fait pas semblant.','Assiduité à revoir','Répondre au premier message.'],
-    'Quentin':['Homme du match en septembre, malgré des passes que personne n’a vues. Il en revendique « 4 ou 5 ». L’enquête suit son cours.','Félicitations, pièces à fournir','Faire une passe devant témoin.'],
-    'Flo':['N’a jamais été aussi près d’un titre. Conteste la presse, travaille sa finition sur Instagram.','Encouragements','Décrocher ce premier titre.'],
-    'Théo':['Suit le foot à Londres, en Italie et au comptoir. Sur le terrain, respecte le choix de Claude et du coach, toujours.','Élève modèle','Venir plus souvent.'],
-    'Khalid':['Premier titre en championnat dès septembre. A identifié le vrai coupable de ses ratés : le poteau blanc de droite.','Mention créativité','Retrouver le titre, et le protège-tibia.'],
-    'Henri':['Vient quand il manque quelqu’un, prévient qu’il « tourne au goal », et gagne.','Félicitations','Dire oui du premier coup.'],
-    'Thomas D':['Vient parfois, mais avec le sens de la formule. La classe réclame plus de présence.','Absences à justifier','Une deuxième victoire.'],
-    'Samba':['Arrivé comme invité, reparti avec deux titres et une carte de membre. Avait promis qu’aucune dérouillée n’était prévue.','Admis avec les honneurs','Revenir, et rester debout.']
+    'Michael':['Se dit « bff » avec Claude, qui le met très souvent en blanc. Simple amitié, évidemment.','Tableau d’honneur','Gagner en bleu sans qu’on crie au complot.'],
+    'Gugu':['Organise, convoque, relance, publie, puis se fait voler la vedette par ses propres convoqués. Un but de la tête en novembre, toujours commémoré.','Peut mieux faire','Marquer de la tête une deuxième fois, pour prouver.'],
+    'Spy':['S’est comparé à Steven Gerrard, non sans distribuer Ferdinand, Seedorf, Matuidi et Rooney à ses coéquipiers. La générosité même.','Félicitations du jury (présidé par Spy)','Une victoire en bleu. Une seule.'],
+    'Ibrahima':['Auteur de la réplique du semestre : « je pensais que j’étais blanc ». Nous aussi, parfois.','Félicitations','Continuer jusqu’à 50 ans, comme annoncé.'],
+    'Landry':['Une lucarne « injustement refusée », un pointu devenu marque déposée, et une susceptibilité qui rapporte des trophées.','Encouragements','Trouver quelqu’un pour le vexer avant chaque match.'],
+    'Rémi':['Récupère une place in extremis, commande une bière, puis va jouer. Appelle ça son dopage.','Mention scientifique','Jouer autant qu’il commente.'],
+    'Hugo':['Tient conférence de presse avant les matchs et écrit au service client après les publicités. Un attaquant complet.','Tableau d’honneur','Jouer avec Dylan et le Théo de son choix.'],
+    'Alex':['Guette les désistements avec la ferveur d’un supporter et milite pour le 7 contre 7. Finit l’année sur une lucarne.','En net progrès','Enchaîner. La première est faite.'],
+    'Edouard':['Une victoire, une défaite, une victoire, une défaite : huit matchs d’une régularité suisse.','Encouragements','Gagner deux fois de suite.'],
+    'Dylan':['« Meilleur à l’apéro que sur un terrain », selon sa propre fiche. Le 16 novembre a prouvé qu’il mentait.','Faux témoignage','Recommencer un autre soir.'],
+    'Johann':['Se plaint de retourner dans « la couleur maudite ». Y inscrit le but en or. On ne l’écoute plus.','Major de promo','Un deuxième vote unanime.'],
+    'Jack':['Prévient qu’il aura cinq minutes de retard, A86 à l’appui. Une fois arrivé, ne perd plus de temps.','Mention ponctualité relative','Trouver un autre itinéraire.'],
+    'Cyril':['A demandé un short à la cantonade, reçu une offre de slip, préféré en acheter un.','Élève prévoyant, un peu tard','Répondre au premier message.'],
+    'Quentin':['Revendique « 4 ou 5 » passes décisives que la vidéosurveillance, qui n’existe pas, n’a toujours pas retrouvées.','Pièces à fournir','Faire une passe devant témoin.'],
+    'Flo':['Marque « quand ça fait déjà -5 » selon Spy, et conteste la presse selon la presse.','Encouragements','Décrocher ce premier titre.'],
+    'Théo':['Suit le foot depuis Londres, l’Italie et divers comptoirs. Le jouer avec nous reste son meilleur déplacement.','Élève voyageur','Venir plus souvent.'],
+    'Khalid':['A découvert qu’on avait voté à sa place, puis envisagé de voter pour lui-même. La démocratie a tenu.','Mention instruction civique','Retrouver le titre, et le protège-tibia.'],
+    'Henri':['Annonce qu’il « tourne au goal », ne peut pas, peut finalement. Et quand il est là, ça gagne.','Félicitations','Dire oui du premier coup.'],
+    'Thomas D':['Apparitions rares, formules précieuses. A résumé un match de Dylan par « Abou Diaby saison 2009/10 ».','Absences à justifier','Une deuxième victoire.'],
+    'Samba':['Invité, titré, adopté, puis gardien sur une jambe. L’intégration la plus rapide de la ligue.','Admis avec les honneurs','Revenir, et rester debout.']
   };
 
   /* Programme de la trêve : un exercice par bulletin. */
-  var EXO = {"Alex": "Finition : 3 × 8 frappes croisées, pied fort puis pied faible.", "Cyril": "Cardio : 2 × 20 min de footing en aisance avant le 4 janvier.", "Dylan": "Spécifique : 20 frappes en angle fermé, pour retrouver le 16 novembre.", "Edouard": "Cardio : 30 s vite, 30 s lent, 12 fois. Sans alterner un jour sur deux.", "Flo": "Finition : 30 face-à-face, plat du pied, en regardant le but.", "Gugu": "Finition : 3 × 10 reprises de près, plus 5 têtes pour entretenir la légende.", "Henri": "Gardien : 3 × 10 relances à la main. Et 10 min de corde à sauter.", "Hugo": "Passe : 50 passes contre un mur, à un coéquipier qu’on n’a pas choisi.", "Ibrahima": "Contrôle : 3 × 10 contrôles orientés. Puis partir à l’heure.", "Jack": "Cardio : 2 séries de 30/30, pour remonter la pente annoncée.", "Johann": "Entretien : gainage 3 × 45 s. Ne rien changer d’autre.", "Khalid": "Visée : 20 frappes en évitant le poteau droit.", "Landry": "Pointu : 25 répétitions, puis 5 plats du pied pour ne pas oublier.", "Michael": "Jeu en une-deux : 3 × 20 contre le mur, qui rend toujours le ballon.", "Quentin": "Passe : 30 passes décisives à l’entraînement, filmées.", "Rémi": "Récupération : une journée entière sans courir avant le lundi.", "Samba": "Renfo en douceur, au feu vert du médecin, puis des passes à l’arrêt.", "Spy": "Vision : 3 × 10 passes à un partenaire habillé en bleu.", "Théo": "Terrain : 20 min de jonglage pour chaque match regardé.", "Thomas D": "Cardio : 2 × 25 min de footing, les deux lundis de la trêve."};
-  /* Ordonnances de la trêve : [diagnostic, traitement]. Une par bulletin. */
-  var ORDO = {
-    'Alex':['Excès de fair-play envers le score.','Revoir sa lucarne au ralenti, matin et soir. Puis en parler au 7 contre 7.'],
-    'Cyril':['Réponse différée chronique.','Confirmer sa présence au réveillon avant le 31 à 23h.'],
-    'Dylan':['Nostalgie aiguë du 16 novembre.','Une rediffusion par semaine maximum. Puis s’entraîner à recommencer.'],
-    'Edouard':['Alternance victoire-défaite à heure fixe.','Ne pas couper la bûche en deux parts égales : on vise la série.'],
-    'Flo':['Trophée sur le bout de la langue.','Vidéos de finition sur Instagram, à mettre en pratique sur un vrai but.'],
-    'Gugu':['Allergie au bleu et relances compulsives.','Cent reprises seul face au but vide. Aucun message « vous confirmez ? » avant le 2 janvier.'],
-    'Henri':['Disponibilité sous conditions.','S’inscrire une fois de lui-même, sans qu’on lui demande. Les gants sont permis.'],
-    'Hugo':['Besoin affectif de choisir ses coéquipiers.','Une lettre à Claude pour demander son équipe, à poser sous le sapin.'],
-    'Ibrahima':['Ponctualité en convalescence.','Régler sa montre avec dix minutes d’avance. Ne rien changer aux chevilles des autres.'],
-    'Jack':['Pente descendante, autodéclarée.','La remonter, une bûche à la fois.'],
-    'Johann':['Confiance en hausse, surveillance requise.','Interdiction de regarder ses propres stats plus de deux fois par jour.'],
-    'Khalid':['Hypersensibilité au poteau blanc.','Fixer un objet blanc dix minutes par jour, sans lui en vouloir.'],
-    'Landry':['Motivation dépendante de la vexation.','Demander à un proche de douter de lui chaque dimanche soir.'],
-    'Michael':['Manque prévisible de matière à commenter.','Trois commentaires écrits au repas de Noël, notés par la table.'],
-    'Quentin':['Passes invisibles à l’œil nu.','Passer le sel devant témoin, puis faire signer une attestation.'],
-    'Rémi':['Hyperactivité sur la messagerie.','Un semi-marathon de moins, un lundi de plus.'],
-    'Samba':['Genou en RTT, langue en pleine forme.','Genou au repos, chambrage autorisé sans limite.'],
-    'Spy':['Daltonisme sélectif : perd tout en bleu.','Porter un pull bleu à tous les repas de fête. Désensibilisation progressive.'],
-    'Théo':['Foot en tribune à haute dose.','Pour deux matchs vus, un match joué.'],
-    'Thomas D':['Carence en lundis.','Poser une alerte à l’ouverture des inscriptions. À renouveler chaque semaine.']
-  };
-
+  var EXO = {"Alex": "Finition : 3 × 8 frappes croisées, pied fort puis pied faible.", "Cyril": "Cardio : 2 × 20 min de footing en aisance avant le 4 janvier.", "Dylan": "Spécifique : 20 frappes en angle fermé, pour retrouver le 16 novembre.", "Edouard": "Cardio : 30 s vite, 30 s lent, 12 fois. Sans alterner un jour sur deux.", "Flo": "Finition : 30 face-à-face, plat du pied, en regardant le but.", "Gugu": "Finition : 3 × 10 reprises de près, plus 5 têtes pour entretenir la légende.", "Henri": "Gardien : 3 × 10 relances à la main. Et 10 min de corde à sauter.", "Hugo": "Passe : 50 passes contre un mur, à un coéquipier qu’on n’a pas choisi.", "Ibrahima": "Contrôle : 3 × 10 contrôles orientés. Puis partir à l’heure.", "Jack": "Cardio : 2 séries de 30/30, à faire avant de prendre l’A86.", "Johann": "Entretien : gainage 3 × 45 s. Ne rien changer d’autre.", "Khalid": "Visée : 20 frappes en évitant le poteau droit.", "Landry": "Pointu : 25 répétitions, puis 5 plats du pied pour ne pas oublier.", "Michael": "Jeu en une-deux : 3 × 20 contre le mur, qui rend toujours le ballon.", "Quentin": "Passe : 30 passes décisives à l’entraînement, filmées.", "Rémi": "Récupération : une journée entière sans courir avant le lundi.", "Samba": "Renfo en douceur, au feu vert du médecin, puis des passes à l’arrêt.", "Spy": "Vision : 3 × 10 passes à un partenaire habillé en bleu.", "Théo": "Terrain : 20 min de jonglage pour chaque match regardé.", "Thomas D": "Cardio : 2 × 25 min de footing, les deux lundis de la trêve."};
   var FILM = [
     ['31 août','10-9','La reprise. Seize candidats pour dix places, un match à un but, et Hugo premier homme du match de la saison.'],
     ['14 septembre','10-9 bleu','Les Blancs mènent de quatre et s’écroulent. Rémi parle du « plus gros vol de l’histoire ». Deux votants se trompent de profil et votent pour eux-mêmes sans le savoir.'],
@@ -12902,13 +12878,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
   var WA = [
     ['Ce trophée, il est à nous tous. Enfin surtout à moi, mais à nous tous.','Spy, discours du 8 septembre'],
-    ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo, conférence de presse'],
-    ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry, sur Hugo'],
-    ['La préparation du match a été bonne, bravo à mon équipe pour ce match maîtrisé de A à Z.','Johann, après son joker'],
-    ['Nous avons concassé l’équipe adverse.','Spy, après un 10-7'],
-    ['C’était 10-7, pas un PSG-Villarreal !','Khalid, droit de réponse'],
+    ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo, avant le match'],
+    ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry, après le match'],
+    ['C’était 10-7, pas un PSG-Villarreal !','Khalid, en réponse à un Spy qui avait « concassé l’adversaire »'],
     ['J’ai tout donné au début pour marquer les esprits et maintenant c’est du relâchement.','Jack, autocritique'],
-    ['Aucune dérouillée n’est prévue de mon côté.','Samba, à son arrivée'],
     ['Pas la finition pour les finir, malgré 2 buts mis : quasi un record pour moi. Claude a une dent contre moi.','Flo, lecteur mécontent']
   ];
 
@@ -13002,124 +12975,72 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
     add('moi','Rien qu’à toi','Ta mi-saison','<div id="hs-mine">'+mine(C)+'</div>');
 
-    add('chiffres','Le semestre','L’automne en chiffres',
-      tiles([[ms.length,'lundis'],[goals,'buts'],[(goals/ms.length).toFixed(1).replace('.',','),'buts par soir'],[tight,'matchs à un but'],[all.length,'joueurs'],[(votes||[]).filter(function(v){ return ms.some(function(s){ return s.id===v.session_id; }); }).length,'votes']])
-      + P_('La soirée la plus folle : <b>'+top.s+'</b>, le '+top.d+'. La plus fermée : <b>'+low.s+'</b>, le '+low.d+'. La plus lourde correction : <b>'+gap.s+'</b>, le '+gap.d+'.'));
+    add('film','17 lundis, '+goals+' buts','Le film de l’automne',
+      tiles([[(goals/ms.length).toFixed(1).replace('.',','),'buts par soir'],[tight,'matchs à un but'],[all.length,'joueurs']])
+      + P_('La soirée la plus folle : <b>'+top.s+'</b>, le '+top.d+'. La plus fermée : <b>'+low.s+'</b>, le '+low.d+'.')
+      + FILM.map(function(f){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between"><span class="hs-m">'+f[0]+'</span><span class="hs-k">'+f[1]+'</span></div>'+P_(f[2])+'</div>'; }).join(''));
+
+    var suspects = ['Michael','Gugu','Spy','Landry','Ibrahima'];
+    add('bleu','Enquête','La malédiction bleue',
+      P_('Blancs <b>'+whites+'</b>, Bleus <b>'+(ms.length-whites)+'</b>. Le semestre, match après match, à la couleur du vainqueur.')
+      + '<div class="hs-strip">'+ms.map(function(s){ return '<i class="'+(s.scoreWinner==='B'?'b':'')+'">'+s.score.replace(/ \(.\)/,'').replace(' – ','-')+'</i>'; }).join('')+'</div>'
+      + P_('Une enquête interne a innocenté l’algorithme. La piste retenue : <b>le maillot</b>. Le blanc est toujours le même blanc, le bleu va du ciel au marine.')
+      + '<div class="hs-bars"><span></span><span>Victoires en blanc</span><span>Victoires en bleu</span>'
+      + suspects.map(function(n){ var o=P[n]; return '<span>'+n+'</span>'+[['',o.ww,o.wm],['b',o.bw,o.bm]].map(function(x){ return '<span class="g '+x[0]+'"><i style="width:'+(x[2]?100*x[1]/x[2]:0)+'%"></i><u>'+x[1]+'/'+x[2]+'</u></span>'; }).join(''); }).join('')+'</div>'
+      + quote('Qu’une manière de savoir : mettre Mickaël en bleu au prochain match.','Rémi, 9 décembre')
+      + P_('Le 14, Michael passe en bleu : les Blancs gagnent. Le 21, il recommence : les Bleus l’emportent. La science réclame un troisième essai en janvier.')
+      + quote('Le poteau blanc, surtout celui de droite, m’a perturbé.','Khalid, témoin'));
 
     var minM = Math.max(3, Math.ceil(ms.length/3)), rk = rank(all, minM);
     var pct = function(o){ return Math.round(100*o.w/o.m)+' %'; };
     /* À égalité de pourcentage et de matchs, les buts marqués par leurs équipes départagent. */
     var spots = [[50,12],[20,142],[80,142],[30,292],[70,292]];
     var five = rk.slice(0,5).map(function(o,i){ return '<div style="left:'+spots[i][0]+'%;top:'+spots[i][1]+'px">'+av(o.n)+'<b>'+o.n+'</b><small>'+pct(o)+' · '+o.w+'/'+o.m+'</small></div>'; }).join('');
-    var six = rk[5];
-    var third = rk[rk.length-3], last = rk.filter(function(o){ return o.w/o.m <= third.w/third.m; }).reverse();
+    var six = rk[5], third = rk[rk.length-3], last = rk.filter(function(o){ return o.w/o.m <= third.w/third.m; }).reverse();
+    var mv = moves(C, 4), ups = mv.filter(function(x){ return x.x >= 8; }), downs = mv.filter(function(x){ return x.x <= -8; }).reverse();
+    var roi = voix[0], assidu = by(function(o){ return o.m; })[0];
+    var abo = Object.keys(C.bench).sort(function(a,b){ return C.bench[b]-C.bench[a]; })[0];
     add('classement','Maillot blanc','Le cinq de la saison',
       '<div class="hs-five">'+five+'</div>'
-      + P_('Les cinq meilleurs pourcentages de victoires, à partir de '+minM+' matchs ('+rk.length+' joueurs classés). En blanc, évidemment.')
+      + P_('Les cinq meilleurs pourcentages de victoires, à partir de '+minM+' matchs.')
       + (six && six.w/six.m === rk[4].w/rk[4].m ? P_('<b>Sixième homme :</b> '+six.n+', ex aequo avec '+rk[4].n+' ('+pct(six)+' chacun), départagés au nombre de buts de leur équipe : '+rk[4].gf+' avec '+rk[4].n+', '+six.gf+' avec '+six.n+'.') : '')
-      + P_('<b>La fin de tableau</b>, ou le plus gros potentiel de progression'+(last.length>3?' (ex aequo compris)':'')+' :')
-      + last.map(function(o){ return card(o.n, (rk.indexOf(o)+1)+'ᵉ · '+pct(o), o.w+' victoires en '+o.m+' matchs. Tout est à prendre à partir du 4 janvier.'); }).join(''));
-
-    add('film','Sept soirées','Le film de l’automne',
-      FILM.map(function(f){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between"><span class="hs-m">'+f[0]+'</span><span class="hs-k">'+f[1]+'</span></div>'+P_(f[2])+'</div>'; }).join(''));
-
-    var suspects = ['Michael','Gugu','Spy','Landry','Ibrahima'];
-    add('bleu','Enquête','La malédiction bleue',
-      P_('Blancs <b>'+whites+'</b>, Bleus <b>'+(ms.length-whites)+'</b>. Voici le semestre, match après match, à la couleur du vainqueur.')
-      + '<div class="hs-strip">'+ms.map(function(s){ return '<i class="'+(s.scoreWinner==='B'?'b':'')+'">'+s.score.replace(/ \(.\)/,'').replace(' – ','-')+'</i>'; }).join('')+'</div>'
-      + P_('Le 8 décembre, une enquête interne a innocenté l’algorithme : notes équilibrées, tirage des couleurs neutre. La piste retenue : <b>le maillot</b>. Le blanc est toujours le même blanc, le bleu va du ciel au marine.')
-      + '<div class="hs-bars"><span></span><span>Victoires en blanc</span><span>Victoires en bleu</span>'
-      + suspects.map(function(n){ var o=P[n]; return '<span>'+n+'</span>'+[['',o.ww,o.wm],['b',o.bw,o.bm]].map(function(x){ return '<span class="g '+x[0]+'"><i style="width:'+(x[2]?100*x[1]/x[2]:0)+'%"></i><u>'+x[1]+'/'+x[2]+'</u></span>'; }).join(''); }).join('')+'</div>'
-      + quote('Qu’une manière de savoir : mettre Mickaël en bleu au prochain match.','Rémi, 9 décembre')
-      + P_('Le 14, Michael passe en bleu : les Blancs gagnent. Le 21, il recommence : les Bleus l’emportent. La science réclame un troisième essai en janvier.')
-      + quote('Le poteau blanc, surtout celui de droite, m’a perturbé.','Khalid, témoin')
-      + quote('La série des Blancs s’arrête, les Bleus prennent le pouvoir. Coïncidence ? Je ne crois pas.','Johann, 22 décembre'));
-
-    var roi = voix[0], assidu = by(function(o){ return o.m; })[0];
-    add('palmares','Les trophées d’hiver','Le palmarès',
-      card(roi.n,'Ballon d’hiver', roi.voix+' voix et '+roi.titres+' titres d’homme du match. Personne n’a fait mieux cet automne.')
+      + card(roi.n,'Ballon d’hiver', roi.voix+' voix, '+roi.titres+' fois homme du match, et '+current(roi.seq).length+' victoires de rang au moment de partir en vacances.')
       + card(assidu.n,'Présence d’or', assidu.m+' matchs sur '+ms.length+'. Le lundi soir a son meuble.')
-      + card('Dylan','Le titre le plus attendu','16 novembre : premier sacre, et une question restée célèbre chez les Bleus, avaient-ils joué à un de moins ?')
-      + card('Landry','Meilleur discours','Un remerciement à sept votants, un autre à son détracteur, et la fin des plats du pied.')
-      + card('Michael','Prix de la plume','Le commentateur le plus généreux des votes. Ses adversaires apprennent avec émotion qu’ils étaient des « bouchers ».')
-      + card('Hugo','Prix de la réclamation','A écrit au service client d’une fausse publicité du site pour contester sa composition. Dossier toujours ouvert.'));
-
-    var streak = by(function(o){ return longest(o.seq); }).slice(0,3);
-    var waiting = all.filter(function(o){ return o.m >= 3 && current(o.seq).charAt(0) === 'D'; }).sort(function(a,b){ return current(b.seq).length - current(a.seq).length; }).slice(0,3);
-    add('series','Montagnes russes','Séries et trous d’air',
-      P_('<b>Les plus belles séries</b>')+streak.map(function(o){ return card(o.n,'Série', longest(o.seq)+' victoires d’affilée.'); }).join('')
-      + (waiting.length ? P_('<b>En embuscade :</b> '+waiting.map(function(o){ return o.n; }).join(', ')+'. La remontada commence le 4 janvier, et leur prochaine victoire fera du bruit.') : ''));
+      + card(abo,'Abonné du banc', C.bench[abo]+' soirs à attendre un désistement. Une fidélité qui force le respect.')
+      + P_('<b>Depuis le printemps, ça monte :</b> '+ups.map(function(x){ return x.n+' (+'+x.x+')'; }).join(', ')+' points de victoires.')
+      + P_('<b>La revanche se prépare chez :</b> '+downs.map(function(x){ return x.n; }).join(', ')+'.')
+      + P_('<b>En fin de tableau</b>, le plus gros potentiel de la ligue : '+last.map(function(o){ return o.n+' ('+pct(o)+')'; }).join(', ')+'.'));
 
     var real2 = C.D.filter(function(d){ return d.a !== 'Invité' && d.b !== 'Invité'; });
     var gold = real2.filter(function(d){ return d.m >= 3 && d.w === d.m; }).sort(function(a,b){ return b.m-a.m; });
-    var often = real2.slice().sort(function(a,b){ return b.m-a.m || b.w-a.w; }).slice(0,2);
-    var promise = real2.filter(function(d){ return d.m === 3 && d.w === 2 && d.a!=='Michael' && d.b!=='Michael'; }).slice(0,5);
+    var often = real2.slice().sort(function(a,b){ return b.m-a.m || b.w-a.w; })[0];
     function duo(d){ return '<div class="hs-card"><div class="hs-row hs-duo"><span>'+av(d.a)+av(d.b)+'</span><div><div class="hs-n">'+d.a+' + '+d.b+'</div><div class="hs-m">'+d.w+' victoires en '+d.m+' matchs ensemble</div></div></div></div>'; }
     var never = [], reg = all.filter(function(o){ return o.m >= 6; });
     reg.forEach(function(a,i){ reg.slice(i+1).forEach(function(b){ if(!C.D.some(function(d){ return (d.a===a.n&&d.b===b.n)||(d.a===b.n&&d.b===a.n); })) never.push([a.n,b.n]); }); });
-    add('duos','Associations','Les duos',
-      P_('<b>Les invaincus</b>')+gold.map(duo).join('')
-      + P_('<b>Les inséparables</b>')+often.map(duo).join('')
-      + P_('<b>Les prometteurs</b>')+promise.map(duo).join('')
-      + (never.length ? P_('<b>Jamais essayés ensemble</b> (six matchs chacun au moins) : '+never.slice(0,6).map(function(x){ return x[0]+' et '+x[1]; }).join(', ')+'. Claude, à toi de jouer.') : ''));
-
-    var dl = duels(C).filter(function(d){ return d.m >= 5 && d.v - d.d >= 2; }).sort(function(a,b){ return (b.v-b.d)/b.m - (a.v-a.d)/a.m || b.m - a.m; }).slice(0,6);
-    add('duels','L’un contre l’autre','Les face-à-face',
-      P_('Quand ils sont dans des camps opposés, qui sort vainqueur ? Cinq confrontations au moins.')
-      + dl.map(function(d){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between">'+av(d.w)+'<div style="text-align:center"><div class="hs-t" style="font-size:2rem;margin:0">'+d.v+' – '+d.d+'</div><div class="hs-n">'+d.w+' · '+d.l+'</div></div>'+av(d.l)+'</div></div>'; }).join(''));
-
-    var mv = moves(C, 4), ups = mv.filter(function(x){ return x.x >= 8; }), flat = mv.filter(function(x){ return x.x > -8 && x.x < 8; }), downs = mv.filter(function(x){ return x.x <= -8; }).reverse();
-    var line = function(x){ return '<div class="hs-card"><div class="hs-row">'+av(x.n)+'<div style="flex:1"><div class="hs-n">'+x.n+'</div><div class="hs-m">'+x.a+' % → '+x.b+' %</div></div><div class="hs-t" style="font-size:1.5rem;margin:0;color:'+(x.x>0?'#4ade80':'#FFE49B')+'">'+(x.x>0?'+':'')+x.x+'</div></div></div>'; };
-    add('evolution','D’une saison à l’autre','Ce qui a changé',
-      P_('Pourcentage de victoires en championnat, printemps dernier contre cet automne (quatre matchs au moins à chaque fois).')
-      + P_('<b>Ils ont passé un cap</b>') + ups.map(line).join('')
-      + (flat.length ? P_('<b>Constants :</b> '+flat.map(function(x){ return x.n+' ('+x.b+' %)'; }).join(', ')+'.') : '')
-      + P_('<b>Ils doivent une revanche au printemps</b> : '+downs.map(function(x){ return x.n; }).join(', ')+'. La deuxième mi-temps est faite pour ça.'));
-
-    var bk = Object.keys(C.bench).filter(function(n){ return P[n] || n === 'Thibault' || n === 'Raphaël'; }).sort(function(a,b){ return C.bench[b]-C.bench[a]; }).slice(0,5);
-    add('banc','Les oubliés','Les héros du banc',
-      P_('Inscrits, mais pas dans les dix. Sans banc, personne pour remplacer les désistements de 18h.')
-      + bk.map(function(n, i){ return card(n, i === 0 ? 'Abonné du banc' : 'Sur le banc', C.bench[n]+' soirs sur le banc cet automne.'); }).join(''));
+    var dl = duels(C).filter(function(d){ return d.m >= 5 && d.v - d.d >= 2; }).sort(function(a,b){ return (b.v-b.d)/b.m - (a.v-a.d)/a.m || b.m - a.m; }).slice(0,4);
+    add('duos','Avec ou contre','Duos et duels',
+      P_('<b>Ensemble, ils n’ont jamais perdu</b>')+gold.map(duo).join('')
+      + P_('Le vieux couple : <b>'+often.a+' et '+often.b+'</b>, '+often.m+' matchs côte à côte, '+often.w+' victoires. Ni passion, ni rupture.')
+      + P_('<b>Face à face, ils ont pris l’ascendant</b>')
+      + dl.map(function(d){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between">'+av(d.w)+'<div style="text-align:center"><div class="hs-t" style="font-size:2rem;margin:0">'+d.v+' – '+d.d+'</div><div class="hs-n">'+d.w+' · '+d.l+'</div></div>'+av(d.l)+'</div></div>'; }).join('')
+      + (never.length ? P_('<b>Jamais essayés ensemble :</b> '+never.slice(0,4).map(function(x){ return x[0]+' et '+x[1]; }).join(', ')+'. Claude, à toi de jouer.') : ''));
 
     add('bulletins','Conseil de classe','Les bulletins de Noël',
       Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
         var o = P[n], b = BUL[n], best = partner(C,n);
-        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span></div>';
-      }).join(''));
+        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span><p><b>Devoirs de vacances.</b> '+EXO[n]+'</p></div>';
+      }).join('')
+      + '<div class="hs-card"><div class="hs-k">Pour toute la classe, avant le 4 janvier</div>'
+      + P_('<b>Cardio :</b> 2 fois, 12 × (30 s vite, 30 s lent), 2 séries, 3 min de récupération.')
+      + P_('<b>Renfo, 15 min :</b> gainage 3 × 45 s, fentes 3 × 12, adducteurs 3 × 8.')+'</div>');
 
     var votesDits = [];
-    [['Spy','Il m’a fait l’amour sans préliminaire'],['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley'],['Cyril','Apparement il faut voter']].forEach(function(q){
+    [['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley']].forEach(function(q){
       (votes||[]).some(function(v){ var ok = v.voter===q[0] && (v.comment||'').indexOf(q[1].slice(0,14))>=0; if(ok) votesDits.push([v.comment, v.voter+' sur '+v.motm]); return ok; });
     });
     add('vestiaire','Paroles de joueurs','Le vestiaire',
       WA.map(function(q){ return quote(q[0],q[1]); }).join('')
       + (votesDits.length ? P_('<b>Et dans l’isoloir, à pas d’heure :</b>')+votesDits.map(function(q){ return quote(esc(q[0]),q[1]); }).join('') : ''));
-
-    add('carotide','Comme l’an dernier','La section carotide',
-      card('Gugu','Six sur six, puis le reste','Intraitable en blanc, '+P.Gugu.bw+' victoires en '+P.Gugu.bm+' en bleu. L’organisateur jure qu’il ne choisit pas sa chasuble.')
-      + card('Spy','Le grand écart',P.Spy.ww+' sur '+P.Spy.wm+' en blanc, '+P.Spy.bw+' sur '+P.Spy.bm+' en bleu. Steven Gerrard d’un côté, figurant de l’autre.')
-      + card('Quentin','La passe fantôme','« On sait qu’elles existent mais personne ne les a jamais vues » (Spy). L’intéressé en annonce 4 ou 5. Sans vidéo.')
-      + card('Flo','Le buteur de la 55ᵉ','« Flo il met des buts quand ça fait déjà -5 » (Spy). Ça reste des buts.')
-      + card('Cyril','Le suspense','Ses confirmations tiennent le groupe en haleine plus longtemps que certains matchs.'));
-
-    add('treve','Jusqu’au 4 janvier','Les ordonnances de la trêve',
-      P_('Délivrées par le médecin du vestiaire, qui n’a aucun diplôme. Renouvellement interdit.')
-      + '<div class="hs-card"><div class="hs-k">Le programme commun, avant le 4 janvier</div>'
-      + P_('<b>Cardio :</b> 2 séances de 30 s vite / 30 s lent, 12 fois, avec 3 min de récupération entre les 2 séries.')
-      + P_('<b>Renfo, 15 min :</b> gainage 3 × 45 s, fentes 3 × 12, adducteurs (Copenhagen) 3 × 8.')
-      + P_('<b>Ballon :</b> 10 min de passes et de frappes, pour se rappeler de quel pied on tire.')+'</div>'
-      + Object.keys(ORDO).filter(function(n){ return P[n]; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
-          return card(n,'Diagnostic : '+ORDO[n][0], '<b>Traitement :</b> '+ORDO[n][1]+'<br><b>Exercice :</b> '+EXO[n]);
-        }).join('')
-      + P_('<b>Pour tout le monde :</b> une chasuble de chaque couleur dans le sac, un vote avant de dormir, et une confirmation avant le vendredi.'));
-
-    add('enjeux','La deuxième mi-temps','2027 : les enjeux',
-      card(roi.n,'Le Ballon d’Or', voix.slice(0,3).map(function(o){ return o.n+' '+o.voix; }).join(', ')+' voix. Derrière, ça pousse.')
-      + card('Johann','La série à abattre', current(P.Johann.seq).length+' victoires en cours. Qui l’arrête ?')
-      + card('Rémi','La chasuble','Les Bleus ont enfin gagné. Déclic ou accident ? Réponse au prochain lundi.')
-      + card('Flo','La course au premier titre','Flo, Michael, Gugu, Alex, Théo : des voix, pas encore de trophée cette saison.')
-      + card('Samba','La recrue','Membre officiel depuis décembre, deux titres en poche comme carte de visite.')
-      + card('Alex','La remontada','Une victoire et une lucarne pour finir 2026. La suite s’écrit en janvier.'));
 
     var opts = function(l, v){ return l.map(function(o){ var t = o.n || o; return '<option'+(t===v?' selected':'')+'>'+t+'</option>'; }).join(''); };
     var none = '<option value="">Choisis…</option>';
@@ -13129,8 +13050,11 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     var form = (_myLinked() ? '' : '<label class="hs-m" for="hs-p-who">Ton prénom</label><select class="hs-sel" id="hs-p-who"><option value="">Choisis ton prénom…</option>'+opts(names, me)+'</select>')
       + Q.map(function(q){ return '<label class="hs-m" for="hs-p-'+q[0]+'">'+q[1]+'</label><select class="hs-sel" id="hs-p-'+q[0]+'">'+none+opts(q[2], mem[q[0]])+'</select>'; }).join('')
       + '<button type="button" class="hs-send" id="hs-send">Valider mes pronos</button><p class="hs-p" id="hs-p-msg" role="status"></p>';
-    add('pronos','À toi de jouer','Tes pronos pour juin',
-      (etat && etat.clos ? results()
+    add('pronos','Rendez-vous le 4 janvier','La suite, et tes pronos',
+      P_('<b>La course au Ballon d’Or</b> reste ouverte : '+voix[1].n+' ('+voix[1].voix+' voix) et '+voix[2].n+' ('+voix[2].voix+') sont en embuscade.')
+      + P_('<b>Premier titre de la saison :</b> Michael, Gugu, Alex, Théo et Flo ont déjà récolté des voix. Il ne leur manque qu’un soir.')
+      + P_('<b>Les Bleus</b> ont gagné le dernier. Déclic ou accident ?')
+      + (etat && etat.clos ? results()
         : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
       + P_('Bonnes fêtes, et rendez-vous en 2027.'));
 
