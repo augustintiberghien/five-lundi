@@ -12793,6 +12793,11 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-note.n3 figcaption b{color:#FFE49B}
 .hs-note.n4{background:#fff;transform:rotate(-2deg)}
 #hs-ph-add[hidden],#hs-ph-del[hidden]{display:none!important}
+/* Photo déposée : même gabarit que les deux autres blocs « tout est bon ». */
+#hs-ph-card{position:relative}
+#hs-ph-ok,#hs-ph-card.ok .hs-p,#hs-ph-card.ok #hs-ph-add{display:none!important}
+#hs-ph-card.ok #hs-ph-ok{display:block!important}
+.hs-suppr{position:absolute;top:0;right:0;min-height:44px;padding:0 .9rem;background:none;border:0;color:#FFE49B;font:600 .8rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* De l'air : couverture, sommaire et chapitres. */
 .hs-hero{text-align:center;padding:2.8rem 0 0}
 .hs-hero .hs-t{margin:.9rem 0 0}
@@ -13011,6 +13016,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       /* Une seule photo par joueur : tant qu'elle est là, on propose de la supprimer, pas d'en ajouter. */
       var mine = l.filter(function(x){ return x.mine; })[0], add = document.getElementById('hs-ph-add'), del = document.getElementById('hs-ph-del');
       if(add) add.hidden = !!mine;
+      var card = document.getElementById('hs-ph-card'); if(card) card.classList.toggle('ok', !!mine);
       if(del){ del.hidden = !mine; del.dataset.retirer = mine ? mine.name : ''; }
       var sec = document.getElementById('hs-photos'), a = document.querySelector('#hs-toc [data-to="photos"]');
       if(!sec || !a) return;
@@ -13046,7 +13052,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
     var ask = function(){ el.innerHTML = P_(esc(me)+', ta photo de profil est '+(src?'en basse définition':'absente')+'. Une nette, de face, et tes cartes deviennent présentables.')+'<button type="button" class="hs-send" id="hs-myprof">Changer ma photo</button>'; };
     if(!src) return ask();
     var i = new Image();
-    i.onload = function(){ if(i.naturalWidth < 200) ask(); else el.innerHTML = P_('Ta photo de profil est nette. Rien à faire, tu peux frimer.'); };
+    i.onload = function(){ if(i.naturalWidth < 200) ask(); else el.innerHTML = P_('✅ Nette, tu peux frimer.'); };
     i.src = src;
   }
   /* push_on ne connaît que ce navigateur : la base, elle, sait si le joueur a un appareil abonné. */
@@ -13056,18 +13062,18 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       var el = document.getElementById('hs-notifs');
       if(!el || !st || !(st.devices > 0)) return;
       el.innerHTML = '<div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'
-        + P_('✅ '+esc(_myLinked())+', tes notifs sont déjà actives.');
+        + P_('✅ Notifications actives.');
     }).catch(function(){});
   }
   function outro(){
     var me = _myLinked();
     var on = typeof _pushIsOn === 'function' && _pushIsOn();
-    var h = '<div class="hs-card"><div class="hs-k">Facultatif</div><div class="hs-n">Ta mi-saison en une photo</div>'
+    var h = '<div class="hs-card" id="hs-ph-card"><div class="hs-k">Facultatif</div><div class="hs-n">Ta photo souvenir</div><p class="hs-p" id="hs-ph-ok">✅ Ta photo est en ligne.</p>'
       + P_('Une seule, celle qui résume ton automne : le maillot, le genou, l’apéro, le chef-d’œuvre. Elle rejoint « Les photos de l’équipe », visibles par les joueurs avec leur lien perso.')
-      + (me ? '<label class="hs-send" id="hs-ph-add" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><button type="button" class="hs-send" id="hs-ph-del" data-retirer="" hidden>Supprimer ma photo</button><p class="hs-p" id="hs-ph-msg" role="status"></p>'
+      + (me ? '<label class="hs-send" id="hs-ph-add" style="display:block;text-align:center">📸 Déposer ma photo<input type="file" accept="image/*" id="hs-ph" style="display:none"></label><button type="button" class="hs-suppr" id="hs-ph-del" data-retirer="" hidden>Supprimer</button><p class="hs-p" id="hs-ph-msg" role="status"></p>'
             : P_('<b>Ouvre ton lien perso</b> pour déposer ta photo.'))
       + '</div>';
-    if(on) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'+P_('✅ C’est déjà fait sur cet appareil.')+'</div>';
+    if(on) h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'+P_('✅ Notifications actives.')+'</div>';
     else if(me) h += '<div class="hs-card" id="hs-notifs"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">'+esc(me)+', active tes notifs</div>'
       + P_('Ta compo, ta couleur, le vote et les nouveaux créneaux, directement sur ton téléphone.')
       + '<button type="button" class="hs-send" data-notif>🔔 Activer mes notifications</button></div>';
