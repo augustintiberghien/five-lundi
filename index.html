@@ -2037,6 +2037,7 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 
 <div class="tabs" id="tabs"></div>
 
+<div id="hs-banner"></div>
 <div class="session-header sh-wait" id="session-header">
   <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
@@ -3380,6 +3381,7 @@ function _visibleViewTab(){
 var _activeTabId=null;
 function setActiveTab(id){
   _activeTabId=id;
+  document.body.dataset.tab=id||'';
   /* Stats, Joueurs, Presse ont leur propre barre de période : la ligne des saisons du
      calendrier y faisait un second sélecteur, réglé à part (revue de cohérence, 17 déc. 2026). */
   document.body.classList.toggle('tab-view', ['stats','joueurs','presse'].indexOf(id)!==-1);
@@ -9865,6 +9867,11 @@ function _prRenderList(){
     h += '</div></article>';
   }
 
+  /* Hors-série de la mi-saison : en tête des comptes rendus à partir de sa parution. */
+  if(!re && scope !== '25-26' && window._horsSerieOut && _horsSerieOut())
+    h = '<article class="pr-card pr-recap" onclick="_openHorsSerie()"><div class="pr-head"><div class="pr-meta"><span class="uc-k">Hors-série</span><span class="uc-kk">Noël 2026</span></div>'
+      + '<div class="pr-title">La mi-temps — le bilan 26-27</div><div class="pr-sub">Bulletins, duos, vestiaire et pronos pour juin.</div><div class="pr-more">Ouvrir le hors-série ▸</div></div></article>' + h;
+
   box.innerHTML = h;
   _fillAdSlots(box);
   _prJumpCounts(rows.length, _prRenderFocus(scope, re, q));
@@ -12674,5 +12681,444 @@ function updateCountdown() {
   lab.parentNode.insertBefore(prem,lab.nextSibling);
 })();
 </script>
+<!-- HORS-SERIE:debut -->
+<style>
+#hs-banner{width:min(calc(100vw - 2rem),480px);margin:.4rem auto .9rem;display:none}
+#hs-banner.on{display:block}
+body[data-tab="ins"] #hs-banner,body[data-tab="stats"] #hs-banner,body[data-tab="joueurs"] #hs-banner,body[data-tab="presse"] #hs-banner,body[data-tab="recap"] #hs-banner{display:none}
+.hs-cov{display:block;width:100%;border:1px solid rgba(255,228,155,.5);border-radius:16px;padding:1rem 1rem .9rem;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 62%);color:#fff;cursor:pointer;text-align:center;font-family:'Source Serif 4',serif}
+.hs-k{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#FFE49B}
+.hs-t{font:900 2.3rem/1.02 'Playfair Display',serif;margin:.35rem 0;display:block}
+.hs-s{font-size:.86rem;line-height:1.45;color:rgba(255,255,255,.75);display:block}
+.hs-faces{display:flex;justify-content:center;align-items:flex-end;margin:.8rem 0}
+.hs-faces .hs-av{margin:0 -6px}
+.hs-av{display:inline-block;width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid #FFE49B;background:#14532d;flex:none}
+span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;color:#FFE49B}
+.hs-go{display:inline-block;margin-top:.3rem;background:#FFE49B;color:#0b1f15;border-radius:999px;padding:.5rem 1.2rem;font:700 .95rem 'Saira Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#hs{position:fixed;inset:0;z-index:4000;background:#06150e;color:#fff;overflow-y:auto;overscroll-behavior:contain;display:none;font-family:'Source Serif 4',serif;-webkit-overflow-scrolling:touch}
+#hs.on{display:block}
+.hs-w{width:min(100vw,480px);margin:0 auto;padding:0 1rem 3rem;box-sizing:border-box}
+.hs-bar{position:sticky;top:0;z-index:2;background:#06150e;display:flex;justify-content:space-between;align-items:center;padding:calc(.5rem + env(safe-area-inset-top)) 0 .5rem;border-bottom:1px solid rgba(255,228,155,.25)}
+.hs-bar button{background:none;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:.3rem .8rem;font:600 .8rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.hs-sec{padding-top:2.2rem;scroll-margin-top:3rem}
+.hs-h{font:900 1.75rem/1.1 'Playfair Display',serif;margin:.25rem 0 .5rem}
+.hs-p{font-size:.95rem;line-height:1.6;color:rgba(255,255,255,.82);margin:.6rem 0}
+.hs-toc a{display:flex;gap:.8rem;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;text-decoration:none;font:700 1rem 'Playfair Display',serif}
+.hs-toc b{color:#FFE49B;font:700 1.25rem 'Saira Condensed',sans-serif;width:1.6rem}
+.hs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0}
+.hs-tile{background:#0b1f15;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.6rem .3rem;text-align:center}
+.hs-tile b{display:block;font:700 1.75rem 'Saira Condensed',sans-serif;color:#FFE49B}
+.hs-tile span{display:block;font:600 .72rem/1.2 'Saira Condensed',sans-serif;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.hs-card{background:#0b1f15;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:.85rem;margin:.6rem 0}
+.hs-row{display:flex;align-items:center;gap:.7rem}
+.hs-n{font:900 1.2rem 'Playfair Display',serif}
+.hs-m{font:600 .82rem 'Saira Condensed',sans-serif;text-transform:uppercase;color:rgba(255,255,255,.65);letter-spacing:.03em}
+.hs-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:.8rem 0}
+.hs-strip i{font:700 .85rem 'Saira Condensed',sans-serif;font-style:normal;text-align:center;border-radius:6px;padding:.3rem 0;background:#fff;color:#0b1f15}
+.hs-strip i.b{background:#1d4ed8;color:#fff}
+.hs-q{border-left:3px solid #FFE49B;margin:.9rem 0;padding:.1rem 0 .1rem .8rem;font:italic 1.02rem/1.45 'Playfair Display',serif}
+.hs-q cite{display:block;font:600 .75rem 'Saira Condensed',sans-serif;font-style:normal;text-transform:uppercase;color:#FFE49B;margin-top:.3rem}
+.hs-bul{background:#f3ead2;color:#17210f}
+.hs-bul .hs-m{color:#4c5446}.hs-bul .hs-av{border-color:#17210f}
+.hs-bul p{font-size:.92rem;line-height:1.5;margin:.6rem 0 .4rem}
+.hs-tag{display:inline-block;border:2px solid #b91c1c;color:#b91c1c;border-radius:6px;padding:0 .55rem;font:700 .8rem 'Saira Condensed',sans-serif;text-transform:uppercase;transform:rotate(-2deg)}
+.hs-bars{display:grid;grid-template-columns:5.2rem 1fr 1fr;gap:.35rem .5rem;align-items:center;font:600 .85rem 'Saira Condensed',sans-serif;margin:.8rem 0}
+.hs-bars .g{height:18px;background:rgba(255,255,255,.08);border-radius:4px;position:relative;overflow:hidden}
+.hs-bars .g i{position:absolute;inset:0 auto 0 0;background:#e8e8e8}
+.hs-bars .g.b i{background:#2563eb}
+.hs-bars .g u{position:relative;text-decoration:none;padding-left:.3rem;font-size:.75rem;color:#0b1f15}.hs-bars .g.b u{color:#fff}
+.hs-duo .hs-av+.hs-av{margin-left:-22px}
+.hs-sel{width:100%;box-sizing:border-box;background:#06150e;color:#fff;border:1px solid rgba(255,228,155,.4);border-radius:10px;padding:.6rem;font-size:16px;margin:.3rem 0 .7rem;font-family:inherit}
+.hs-send{width:100%;border:0;border-radius:12px;background:#4ade80;color:#04130b;padding:.8rem;font:700 1rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.hs-me{border-color:#FFE49B;background:radial-gradient(120% 70% at 50% 0,#1a5c37,#0b1f15 70%);text-align:center}
+.hs-me .hs-av{width:104px;height:104px}
+.hs-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.45rem;align-items:end;margin:1rem 0;text-align:center}
+.hs-pod .hs-av{width:66px;height:66px;margin-bottom:.35rem}
+.hs-pod .p1 .hs-av{width:92px;height:92px;box-shadow:0 0 22px rgba(255,228,155,.45)}
+.hs-pod .m{border-radius:12px 12px 0 0;background:linear-gradient(#1a5c37,#0b1f15);border:1px solid rgba(255,228,155,.35);border-bottom:0;padding:.5rem .2rem;min-height:118px}
+.hs-pod .p1 .m{min-height:150px}.hs-pod .p3 .m{min-height:102px}
+.hs-pod .m b{display:block;font:700 1.9rem 'Saira Condensed',sans-serif;color:#FFE49B}
+</style>
+<div id="hs" role="dialog" aria-modal="true" aria-label="Hors-série de la mi-saison"></div>
+<script>
+/* ══ HORS-SÉRIE DE LA MI-SAISON 26-27 ══
+   Figé sur s18 → s34. Les chiffres sont recalculés depuis SESSIONS et les votes (jamais
+   recopiés) ; seuls les textes sont écrits à la main. Bandeau d'accueil du 24 décembre au
+   1er janvier, puis dans Presse. Aperçu avant date : ancre #horsserie. */
+(function(){
+  var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
+  /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
+  var GUEST = {s20:1, s26:1};
+  var votes = null, built = false, pick = '', etat = null, Q = [];
+
+  function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function av(n){
+    var u = _profPhotoUrl(n) || (/<img[^>]+src="([^"]+)"/.exec(PLAYER_PHOTOS[n] || '') || [])[1];
+    return u ? '<img class="hs-av" src="'+esc(u)+'" alt="'+esc(n)+'" loading="lazy">'
+             : '<span class="hs-av" aria-label="'+esc(n)+'">'+esc(n.charAt(0))+'</span>';
+  }
+  function matches(){
+    return SESSIONS.filter(function(s){ var k = +String(s.id).slice(1); return k >= 18 && k <= 34 && s.scoreWinner; })
+      .sort(function(a,b){ return +a.id.slice(1) - +b.id.slice(1); });
+  }
+  function compute(){
+    var P = {}, D = {};
+    function p(n){ return P[n] || (P[n] = {n:n,m:0,w:0,wm:0,ww:0,bm:0,bw:0,seq:'',voix:0,titres:0,dits:[],best:null}); }
+    matches().forEach(function(s){
+      var sc = String(s.score).match(/\d+/g).map(Number), hi = Math.max(sc[0],sc[1]), lo = Math.min(sc[0],sc[1]);
+      [true,false].forEach(function(white){
+        var won = (s.scoreWinner === 'A') === white;
+        var team = s.players.filter(function(x){ return !!x.teamA === white; }).map(function(x){ return real(s.id, x.name); });
+        team.forEach(function(n){
+          var o = p(n); o.m++; o.w += won; o.seq += won ? 'V' : 'D';
+          if(white){ o.wm++; o.ww += won; } else { o.bm++; o.bw += won; }
+        });
+        for(var i=0;i<team.length;i++) for(var j=i+1;j<team.length;j++){
+          var k = [team[i],team[j]].sort().join('|'), d = D[k] || (D[k] = {a:team[i],b:team[j],m:0,w:0});
+          d.m++; d.w += won;
+        }
+      });
+      var c = {};
+      (votes || []).filter(function(v){ return v.session_id === s.id; }).forEach(function(v){
+        var n = real(s.id, v.motm); c[n] = (c[n] || 0) + 1;
+        if(!P[n]) return;
+        P[n].voix++;
+        if(v.comment && v.comment.trim()) P[n].dits.push({t:v.comment.trim(), by:real(s.id, v.voter), d:s.date});
+      });
+      var max = Math.max.apply(null, [0].concat(Object.keys(c).map(function(n){ return c[n]; })));
+      Object.keys(c).forEach(function(n){
+        if(!P[n]) return;
+        if(c[n] === max) P[n].titres++;
+        if(!P[n].best || c[n] > P[n].best.v) P[n].best = {v:c[n], d:s.date, sc:hi+'-'+lo};
+      });
+    });
+    return {P:P, D:Object.keys(D).map(function(k){ return D[k]; })};
+  }
+  function longest(seq){ return Math.max.apply(null, (seq.match(/V+/g) || ['']).map(function(x){ return x.length; })); }
+  function current(seq){ var m = seq.match(/(V+|D+)$/); return m ? m[1] : ''; }
+  function partner(C, n, worst){
+    var l = C.D.filter(function(d){ return (d.a === n || d.b === n) && d.m >= 2 && d.a !== 'Invité' && d.b !== 'Invité'; })
+      .sort(function(x,y){ return (worst ? 1 : -1) * (x.w/x.m - y.w/y.m) || y.m - x.m; })[0];
+    return l ? {n:l.a === n ? l.b : l.a, w:l.w, m:l.m} : null;
+  }
+
+  function rank(l, min){ return l.filter(function(o){ return o.m >= min; }).sort(function(a,b){ return b.w/b.m - a.w/a.m || b.m - a.m; }); }
+
+  /* Bulletins : appréciation, mention, défi 2027. Trois matchs minimum. */
+  var BUL = {
+    'Michael':['A raté un seul lundi et écrit plus que toute la classe. Se plaint que « Claude » le mette en blanc, sans jamais refuser la chasuble.','Tableau d’honneur','Gagner en bleu sans qu’on crie au complot.'],
+    'Gugu':['Organise, convoque, relance, publie. Sur le terrain, un but de la tête que le vestiaire commente encore. En bleu, des résultats que la direction préfère ne pas évoquer.','Peut mieux faire','Marquer de la tête une deuxième fois, pour prouver.'],
+    'Spy':['Élève brillant et bavard. Trois titres, des discours plus longs que ses replis. Perd ses moyens dès qu’on lui tend une chasuble bleue.','Félicitations, sauf en bleu','Une victoire en bleu. Une seule.'],
+    'Ibrahima':['A fêté ses 30 ans avec son premier titre. Arrive en retard, sauf sur les ballons. Vise Ronaldo, a encore vingt ans pour y arriver.','Félicitations','Continuer jusqu’à 50 ans, comme annoncé.'],
+    'Landry':['Vexé un lundi à 18h, homme du match à 23h. A découvert le pointu et ne compte plus revenir en arrière.','Encouragements','Trouver quelqu’un pour le vexer avant chaque match.'],
+    'Rémi':['Reporter, gardien, coureur de semi-marathon la veille et pilier du banc. A trouvé à lui seul la solution à la crise des Bleus.','Mention scientifique','Jouer autant qu’il commente.'],
+    'Hugo':['Annonce en conférence de presse, allume la mèche, réclame son équipe. Deux titres et un triplé en trois minutes : il a le droit de parler.','Tableau d’honneur','Jouer avec Dylan et le Théo de son choix.'],
+    'Alex':['Ne lâche rien et finit l’année sur une lucarne. Propose le 7 contre 7 avec une constance qui force le respect.','En net progrès','Enchaîner. La première est faite.'],
+    'Edouard':['Couvre le terrain d’un bout à l’autre, alterne victoire et défaite avec une rigueur de métronome.','Encouragements','Gagner deux fois de suite.'],
+    'Dylan':['Des mois à ronger son frein, puis un 16 novembre où tout rentrait, angles impossibles compris. La classe s’en souvient.','Félicitations pour le 16/11','Recommencer un autre soir.'],
+    'Johann':['A contesté la compo, obtenu gain de cause, gagné. Termine le semestre sur cinq victoires. Ne pas le lui dire.','Major de promo','Un deuxième vote unanime.'],
+    'Jack':['Parti en vacances, revenu en patron, puis annonce lui-même être sur la pente descendante. Lucidité rare.','Mention honnêteté','Remonter la pente. Parole de coach.'],
+    'Cyril':['Confirme sa présence après la troisième relance. Une fois sur le terrain, il ne fait pas semblant.','Assiduité à revoir','Répondre au premier message.'],
+    'Quentin':['Homme du match en septembre, malgré des passes que personne n’a vues. Il en revendique « 4 ou 5 ». L’enquête suit son cours.','Félicitations, pièces à fournir','Faire une passe devant témoin.'],
+    'Flo':['N’a jamais été aussi près d’un titre. Conteste la presse, travaille sa finition sur Instagram.','Encouragements','Décrocher ce premier titre.'],
+    'Théo':['Suit le foot à Londres, en Italie et au comptoir. Sur le terrain, respecte le choix de Claude et du coach, toujours.','Élève modèle','Venir plus souvent.'],
+    'Khalid':['Premier titre en championnat dès septembre. A identifié le vrai coupable de ses ratés : le poteau blanc de droite.','Mention créativité','Retrouver le titre, et le protège-tibia.'],
+    'Henri':['Vient quand il manque quelqu’un, prévient qu’il « tourne au goal », et gagne.','Félicitations','Dire oui du premier coup.'],
+    'Thomas D':['Vient parfois, mais avec le sens de la formule. La classe réclame plus de présence.','Absences à justifier','Une deuxième victoire.'],
+    'Samba':['Arrivé comme invité, reparti avec deux titres et une carte de membre. Avait promis qu’aucune dérouillée n’était prévue.','Admis avec les honneurs','Revenir, et rester debout.']
+  };
+
+  /* Programme de la trêve : un exercice par bulletin. */
+  var EXO = {"Alex": "Finition : 3 × 8 frappes croisées, pied fort puis pied faible.", "Cyril": "Cardio : 2 × 20 min de footing en aisance avant le 4 janvier.", "Dylan": "Spécifique : 20 frappes en angle fermé, pour retrouver le 16 novembre.", "Edouard": "Cardio : 30 s vite, 30 s lent, 12 fois. Sans alterner un jour sur deux.", "Flo": "Finition : 30 face-à-face, plat du pied, en regardant le but.", "Gugu": "Finition : 3 × 10 reprises de près, plus 5 têtes pour entretenir la légende.", "Henri": "Gardien : 3 × 10 relances à la main. Et 10 min de corde à sauter.", "Hugo": "Passe : 50 passes contre un mur, à un coéquipier qu’on n’a pas choisi.", "Ibrahima": "Contrôle : 3 × 10 contrôles orientés. Puis partir à l’heure.", "Jack": "Cardio : 2 séries de 30/30, pour remonter la pente annoncée.", "Johann": "Entretien : gainage 3 × 45 s. Ne rien changer d’autre.", "Khalid": "Visée : 20 frappes en évitant le poteau droit.", "Landry": "Pointu : 25 répétitions, puis 5 plats du pied pour ne pas oublier.", "Michael": "Jeu en une-deux : 3 × 20 contre le mur, qui rend toujours le ballon.", "Quentin": "Passe : 30 passes décisives à l’entraînement, filmées.", "Rémi": "Récupération : une journée entière sans courir avant le lundi.", "Samba": "Renfo en douceur, au feu vert du médecin, puis des passes à l’arrêt.", "Spy": "Vision : 3 × 10 passes à un partenaire habillé en bleu.", "Théo": "Terrain : 20 min de jonglage pour chaque match regardé.", "Thomas D": "Cardio : 2 × 25 min de footing, les deux lundis de la trêve."};
+  /* Ordonnances de la trêve : [diagnostic, traitement]. Une par bulletin. */
+  var ORDO = {
+    'Alex':['Excès de fair-play envers le score.','Revoir sa lucarne au ralenti, matin et soir. Puis en parler au 7 contre 7.'],
+    'Cyril':['Réponse différée chronique.','Confirmer sa présence au réveillon avant le 31 à 23h.'],
+    'Dylan':['Nostalgie aiguë du 16 novembre.','Une rediffusion par semaine maximum. Puis s’entraîner à recommencer.'],
+    'Edouard':['Alternance victoire-défaite à heure fixe.','Ne pas couper la bûche en deux parts égales : on vise la série.'],
+    'Flo':['Trophée sur le bout de la langue.','Vidéos de finition sur Instagram, à mettre en pratique sur un vrai but.'],
+    'Gugu':['Allergie au bleu et relances compulsives.','Cent reprises seul face au but vide. Aucun message « vous confirmez ? » avant le 2 janvier.'],
+    'Henri':['Disponibilité sous conditions.','S’inscrire une fois de lui-même, sans qu’on lui demande. Les gants sont permis.'],
+    'Hugo':['Besoin affectif de choisir ses coéquipiers.','Une lettre à Claude pour demander son équipe, à poser sous le sapin.'],
+    'Ibrahima':['Ponctualité en convalescence.','Régler sa montre avec dix minutes d’avance. Ne rien changer aux chevilles des autres.'],
+    'Jack':['Pente descendante, autodéclarée.','La remonter, une bûche à la fois.'],
+    'Johann':['Confiance en hausse, surveillance requise.','Interdiction de regarder ses propres stats plus de deux fois par jour.'],
+    'Khalid':['Hypersensibilité au poteau blanc.','Fixer un objet blanc dix minutes par jour, sans lui en vouloir.'],
+    'Landry':['Motivation dépendante de la vexation.','Demander à un proche de douter de lui chaque dimanche soir.'],
+    'Michael':['Manque prévisible de matière à commenter.','Trois commentaires écrits au repas de Noël, notés par la table.'],
+    'Quentin':['Passes invisibles à l’œil nu.','Passer le sel devant témoin, puis faire signer une attestation.'],
+    'Rémi':['Hyperactivité sur la messagerie.','Un semi-marathon de moins, un lundi de plus.'],
+    'Samba':['Genou en RTT, langue en pleine forme.','Genou au repos, chambrage autorisé sans limite.'],
+    'Spy':['Daltonisme sélectif : perd tout en bleu.','Porter un pull bleu à tous les repas de fête. Désensibilisation progressive.'],
+    'Théo':['Foot en tribune à haute dose.','Pour deux matchs vus, un match joué.'],
+    'Thomas D':['Carence en lundis.','Poser une alerte à l’ouverture des inscriptions. À renouveler chaque semaine.']
+  };
+
+  var FILM = [
+    ['31 août','10-9','La reprise. Seize candidats pour dix places, un match à un but, et Hugo premier homme du match de la saison.'],
+    ['14 septembre','10-9 bleu','Les Blancs mènent de quatre et s’écroulent. Rémi parle du « plus gros vol de l’histoire ». Deux votants se trompent de profil et votent pour eux-mêmes sans le savoir.'],
+    ['21 septembre','10-9','Hugo annonce à 18h qu’il préférerait jouer avec d’autres. Landry, visé, finit homme du match. La mèche a explosé du mauvais côté.'],
+    ['12 octobre','12-4 bleu','Johann réclame Dylan, obtient Dylan, inflige la plus lourde correction du semestre. Joker de la saison consommé.'],
+    ['19 octobre','11-9','Hugo plante un triplé en trois minutes. Le match s’était joué à 22h, en intérieur, au terme d’un sondage épique.'],
+    ['14 décembre','10-7','Neuvième victoire blanche de rang. Samba sort sur le genou et revient finir dans les cages.'],
+    ['21 décembre','9-8 bleu','But en or de Johann, juste après un raté seul devant les cages que la rédaction ne nommera pas (c’est Gugu). La série blanche est morte.']
+  ];
+
+  var WA = [
+    ['Ce trophée, il est à nous tous. Enfin surtout à moi, mais à nous tous.','Spy, discours du 8 septembre'],
+    ['Moi mon boulot c’est marquer des buts, gagner des trophées collectifs et individuels.','Hugo, conférence de presse'],
+    ['Il a marqué. Il a gagné le collectif. Pour l’individuel… Non. Sujet suivant.','Landry, sur Hugo'],
+    ['La préparation du match a été bonne, bravo à mon équipe pour ce match maîtrisé de A à Z.','Johann, après son joker'],
+    ['Nous avons concassé l’équipe adverse.','Spy, après un 10-7'],
+    ['C’était 10-7, pas un PSG-Villarreal !','Khalid, droit de réponse'],
+    ['J’ai tout donné au début pour marquer les esprits et maintenant c’est du relâchement.','Jack, autocritique'],
+    ['Aucune dérouillée n’est prévue de mon côté.','Samba, à son arrivée'],
+    ['Pas la finition pour les finir, malgré 2 buts mis : quasi un record pour moi. Claude a une dent contre moi.','Flo, lecteur mécontent']
+  ];
+
+  function sec(id, kick, title, body){
+    return '<section class="hs-sec" id="hs-'+id+'"><div class="hs-k">'+kick+'</div><h2 class="hs-h">'+title+'</h2>'+body+'</section>';
+  }
+  function P_(t){ return '<p class="hs-p">'+t+'</p>'; }
+  function quote(t,by){ return '<blockquote class="hs-q">« '+t+' »<cite>'+by+'</cite></blockquote>'; }
+  function tiles(l){ return '<div class="hs-grid">'+l.map(function(t){ return '<div class="hs-tile"><b>'+t[0]+'</b><span>'+t[1]+'</span></div>'; }).join('')+'</div>'; }
+  function card(n, title, line){
+    return '<div class="hs-card"><div class="hs-row">'+av(n)+'<div><div class="hs-m">'+title+'</div><div class="hs-n">'+n+'</div></div></div>'+P_(line)+'</div>';
+  }
+
+  function mine(C){
+    var me = _myLinked() || pick, o = C.P[me];
+    var names = Object.keys(BUL).filter(function(n){ return C.P[n]; }).sort();
+    var sel = _myLinked() && o ? '' : '<select class="hs-sel" id="hs-who" aria-label="Choisis ton prénom"><option value="">Choisis ton prénom…</option>'
+      + names.map(function(n){ return '<option'+(n===me?' selected':'')+'>'+n+'</option>'; }).join('')+'</select>';
+    if(!o) return sel;
+    var best = partner(C, me), bad = partner(C, me, true), b = BUL[me];
+    var h = sel+'<div class="hs-card hs-me">'+av(me)+'<div class="hs-t">'+esc(me)+'</div>'
+      + tiles([[o.w+'/'+o.m,'victoires'],[o.ww+'/'+o.wm,'en blanc'],[o.bw+'/'+o.bm,'en bleu'],[longest(o.seq),'meilleure série'],[o.voix,'voix reçues'],[o.titres,'fois homme du match']])
+      + (best ? P_('Ton meilleur partenaire : <b>'+best.n+'</b> ('+best.w+' sur '+best.m+').') : '')
+      + (bad && best && bad.n !== best.n ? P_('Le duo à retravailler : <b>'+bad.n+'</b> ('+bad.w+' sur '+bad.m+').') : '')
+      + (o.best ? P_('Ton grand soir : le '+o.best.d+' ('+o.best.sc+'), '+o.best.v+' voix.') : '')
+      + o.dits.slice(-2).map(function(d){ return quote(esc(d.t), d.by+' · '+d.d); }).join('')
+      + (b ? P_('<b>Ton défi pour 2027 :</b> '+b[2]) : '')
+      + '</div>';
+    return h;
+  }
+
+  function saved(){ try { return JSON.parse(localStorage.getItem('hs_pronos') || '{}') || {}; } catch(e){ return {}; } }
+  function results(){
+    var rows = etat.rows || [];
+    if(!rows.length) return P_('Les pronos sont clos. Personne n’a osé.');
+    return P_('Les pronos sont clos : <b>'+rows.length+'</b> déposés. Rendez-vous en juin pour les comptes.')
+      + Q.map(function(q){
+          var c = {};
+          rows.forEach(function(r){ (c[r[q[0]]] || (c[r[q[0]]] = [])).push(r.player); });
+          return '<div class="hs-card"><div class="hs-m">'+q[1]+'</div>'+Object.keys(c).sort(function(a,b){ return c[b].length-c[a].length; })
+            .map(function(k){ return P_('<b>'+esc(k)+'</b> · '+c[k].length+' ('+c[k].map(esc).join(', ')+')'); }).join('')+'</div>';
+        }).join('');
+  }
+  function loadPronos(){
+    sbRpc('pronos_etat').then(function(e){ if(e && JSON.stringify(e) !== JSON.stringify(etat)){ etat = e; render(); } }).catch(function(){});
+  }
+  function send(){
+    var msg = document.getElementById('hs-p-msg'), who = _myLinked() || pick;
+    if(!who){ msg.textContent = 'Choisis d’abord ton prénom.'; return; }
+    var mem = {}; Q.forEach(function(q){ mem[q[0]] = document.getElementById('hs-p-'+q[0]).value; });
+    if(Q.some(function(q){ return !mem[q[0]]; })){ msg.textContent = 'Réponds aux quatre questions.'; return; }
+    msg.textContent = 'Envoi…';
+    sbRpc('prono_save', {p_player:who, p_mvp:mem.mvp, p_premier:mem.premier, p_serie:mem.serie, p_bleus:mem.bleus}).then(function(){
+      try { localStorage.setItem('hs_pronos', JSON.stringify(mem)); } catch(e){}
+      msg.textContent = '✓ C’est noté, '+who+'. Résultats le 4 janvier au coup d’envoi.';
+    }).catch(function(e){
+      msg.textContent = / 40[13]$/.test(e.message) ? 'Ce prénom est protégé : passe par ton lien perso.' : 'Envoi impossible pour le moment. Réessaie plus tard.';
+    });
+  }
+
+  function render(){
+    var C = compute(), P = C.P, ms = matches();
+    var all = Object.keys(P).map(function(n){ return P[n]; }).filter(function(o){ return o.n !== 'Invité'; });
+    var goals = 0, tight = 0, whites = 0, top = null, low = null, gap = null;
+    ms.forEach(function(s){
+      var x = String(s.score).match(/\d+/g).map(Number), t = x[0]+x[1], g = Math.abs(x[0]-x[1]);
+      goals += t; if(g === 1) tight++; if(s.scoreWinner === 'A') whites++;
+      if(!top || t > top.t) top = {t:t, s:s.score.replace(/ \(.\)/,''), d:s.date};
+      if(!low || t < low.t) low = {t:t, s:s.score.replace(/ \(.\)/,''), d:s.date};
+      if(!gap || g > gap.g) gap = {g:g, s:s.score.replace(/ \(.\)/,''), d:s.date};
+    });
+    function by(f){ return all.slice().sort(function(a,b){ return f(b) - f(a) || b.m - a.m; }); }
+    var voix = by(function(o){ return o.voix; }), toc = [];
+    var S = [];
+    function add(id, kick, title, body){ toc.push([id,title]); S.push(sec(id, kick, title, body)); }
+
+    add('edito','Édito','Le mot du reporter',
+      P_('Il y a des soirs d’août où l’on se dit qu’on a bien le temps. Le 31, à 21h30, dix types en chasuble reprenaient sous le ciel, le souffle court et la mauvaise foi intacte. Quatre mois plus tard, le five est passé à l’intérieur, les jours ont raccourci, et personne n’a rien vu filer. Dix-sept lundis. Voilà ce qu’il reste d’un automne : des buts, des voix au milieu de la nuit, et une messagerie qui ne dort jamais.')
+      + P_('On retiendra d’abord une couleur. Le cinq blanc a gagné, puis regagné, puis gagné encore, neuf soirs de suite, au point qu’il a fallu ouvrir une enquête, interroger les maillots et soupçonner un poteau. Les Bleus ont connu la disette, les remontées trop tardives, les défaites d’un rien. Et puis, au tout dernier match de l’année, quand plus personne n’y croyait, un but en or de Johann a renversé la table. Le football a parfois le sens du calendrier.')
+      + P_('Mais un five ne tient pas à son tableau d’affichage. Il tient à celui qui réserve, à celui qui relance, à celui qui annule à 18h et à celui qui le remplace sans râler, ou en râlant. Il tient à Michael qui ne manque presque jamais, à Spy qui remercie le collectif avant de s’attribuer le reste, à Hugo qui allume des mèches, à Landry qui les récupère. Il tient à Samba, venu dépanner et resté. À ceux qui écrivent trois lignes pour élire un homme du match, à une heure où les gens raisonnables dorment.')
+      + P_('La deuxième mi-temps commence le 4 janvier. Johann remet en jeu sa série. Les Bleus voudront prouver que ce n’était pas un accident. Quelques-uns courent après un premier titre, d’autres après leur souffle. Aucun de ces enjeux ne changera le cours du monde, et c’est exactement pour cela qu’on y tient tant.')
+      + P_('En attendant, mangez, dormez, soyez gentils avec vos adducteurs. Et gardez vos lundis.')
+      + P_('<i>Le reporter du Vestiaire, envoyé spécial au bord du terrain.</i>'));
+
+    add('moi','Rien qu’à toi','Ta mi-saison','<div id="hs-mine">'+mine(C)+'</div>');
+
+    add('chiffres','Le semestre','L’automne en chiffres',
+      tiles([[ms.length,'lundis'],[goals,'buts'],[(goals/ms.length).toFixed(1).replace('.',','),'buts par soir'],[tight,'matchs à un but'],[all.length,'joueurs'],[(votes||[]).filter(function(v){ return ms.some(function(s){ return s.id===v.session_id; }); }).length,'votes']])
+      + P_('La soirée la plus folle : <b>'+top.s+'</b>, le '+top.d+'. La plus fermée : <b>'+low.s+'</b>, le '+low.d+'. La plus lourde correction : <b>'+gap.s+'</b>, le '+gap.d+'.'));
+
+    var minM = Math.max(3, Math.ceil(ms.length/3)), rk = rank(all, minM);
+    var pct = function(o){ return Math.round(100*o.w/o.m)+' %'; };
+    var podium = [1,0,2].map(function(i){ var o = rk[i]; return '<div class="p'+(i+1)+'">'+av(o.n)+'<div class="m"><div class="hs-n">'+o.n+'</div><b>'+pct(o)+'</b><div class="hs-m">'+o.w+' v. / '+o.m+'</div></div></div>'; }).join('');
+    var third = rk[rk.length-3], last = rk.filter(function(o){ return o.w/o.m <= third.w/third.m; }).reverse();
+    add('classement','Le classement','Le podium',
+      '<div class="hs-pod">'+podium+'</div>'
+      + P_('Le classement des Stats du site : pourcentage de victoires, à partir de '+minM+' matchs ('+rk.length+' joueurs classés).')
+      + P_('<b>La fin de tableau</b>, ou le plus gros potentiel de progression'+(last.length>3?' (ex aequo compris)':'')+' :')
+      + last.map(function(o){ return card(o.n, (rk.indexOf(o)+1)+'ᵉ · '+pct(o), o.w+' victoires en '+o.m+' matchs. Tout est à prendre à partir du 4 janvier.'); }).join(''));
+
+    add('film','Sept soirées','Le film de l’automne',
+      FILM.map(function(f){ return '<div class="hs-card"><div class="hs-row" style="justify-content:space-between"><span class="hs-m">'+f[0]+'</span><span class="hs-k">'+f[1]+'</span></div>'+P_(f[2])+'</div>'; }).join(''));
+
+    var suspects = ['Michael','Gugu','Spy','Landry','Ibrahima'];
+    add('bleu','Enquête','La malédiction bleue',
+      P_('Blancs <b>'+whites+'</b>, Bleus <b>'+(ms.length-whites)+'</b>. Voici le semestre, match après match, à la couleur du vainqueur.')
+      + '<div class="hs-strip">'+ms.map(function(s){ return '<i class="'+(s.scoreWinner==='B'?'b':'')+'">'+s.score.replace(/ \(.\)/,'').replace(' – ','-')+'</i>'; }).join('')+'</div>'
+      + P_('Le 8 décembre, une enquête interne a innocenté l’algorithme : notes équilibrées, tirage des couleurs neutre. La piste retenue : <b>le maillot</b>. Le blanc est toujours le même blanc, le bleu va du ciel au marine.')
+      + '<div class="hs-bars"><span></span><span>Victoires en blanc</span><span>Victoires en bleu</span>'
+      + suspects.map(function(n){ var o=P[n]; return '<span>'+n+'</span>'+[['',o.ww,o.wm],['b',o.bw,o.bm]].map(function(x){ return '<span class="g '+x[0]+'"><i style="width:'+(x[2]?100*x[1]/x[2]:0)+'%"></i><u>'+x[1]+'/'+x[2]+'</u></span>'; }).join(''); }).join('')+'</div>'
+      + quote('Qu’une manière de savoir : mettre Mickaël en bleu au prochain match.','Rémi, 9 décembre')
+      + P_('Le 14, Michael passe en bleu : les Blancs gagnent. Le 21, il recommence : les Bleus l’emportent. La science réclame un troisième essai en janvier.')
+      + quote('Le poteau blanc, surtout celui de droite, m’a perturbé.','Khalid, témoin')
+      + quote('La série des Blancs s’arrête, les Bleus prennent le pouvoir. Coïncidence ? Je ne crois pas.','Johann, 22 décembre'));
+
+    var roi = voix[0], assidu = by(function(o){ return o.m; })[0];
+    add('palmares','Les trophées d’hiver','Le palmarès',
+      card(roi.n,'Ballon d’hiver', roi.voix+' voix et '+roi.titres+' titres d’homme du match. Personne n’a fait mieux cet automne.')
+      + card(assidu.n,'Présence d’or', assidu.m+' matchs sur '+ms.length+'. Le lundi soir a son meuble.')
+      + card('Dylan','Le titre le plus attendu','16 novembre : premier sacre, et une question restée célèbre chez les Bleus, avaient-ils joué à un de moins ?')
+      + card('Landry','Meilleur discours','Un remerciement à sept votants, un autre à son détracteur, et la fin des plats du pied.')
+      + card('Michael','Prix de la plume','Le commentateur le plus généreux des votes. Ses adversaires apprennent avec émotion qu’ils étaient des « bouchers ».')
+      + card('Hugo','Prix de la réclamation','A écrit au service client d’une fausse publicité du site pour contester sa composition. Dossier toujours ouvert.'));
+
+    var streak = by(function(o){ return longest(o.seq); }).slice(0,3);
+    var waiting = all.filter(function(o){ return o.m >= 3 && current(o.seq).charAt(0) === 'D'; }).sort(function(a,b){ return current(b.seq).length - current(a.seq).length; }).slice(0,3);
+    add('series','Montagnes russes','Séries et trous d’air',
+      P_('<b>Les plus belles séries</b>')+streak.map(function(o){ return card(o.n,'Série', longest(o.seq)+' victoires d’affilée.'); }).join('')
+      + (waiting.length ? P_('<b>En embuscade :</b> '+waiting.map(function(o){ return o.n; }).join(', ')+'. La remontada commence le 4 janvier, et leur prochaine victoire fera du bruit.') : ''));
+
+    var real2 = C.D.filter(function(d){ return d.a !== 'Invité' && d.b !== 'Invité'; });
+    var gold = real2.filter(function(d){ return d.m >= 3 && d.w === d.m; }).sort(function(a,b){ return b.m-a.m; });
+    var often = real2.slice().sort(function(a,b){ return b.m-a.m || b.w-a.w; }).slice(0,2);
+    var promise = real2.filter(function(d){ return d.m === 3 && d.w === 2 && d.a!=='Michael' && d.b!=='Michael'; }).slice(0,5);
+    function duo(d){ return '<div class="hs-card"><div class="hs-row hs-duo"><span>'+av(d.a)+av(d.b)+'</span><div><div class="hs-n">'+d.a+' + '+d.b+'</div><div class="hs-m">'+d.w+' victoires en '+d.m+' matchs ensemble</div></div></div></div>'; }
+    var never = [], reg = all.filter(function(o){ return o.m >= 6; });
+    reg.forEach(function(a,i){ reg.slice(i+1).forEach(function(b){ if(!C.D.some(function(d){ return (d.a===a.n&&d.b===b.n)||(d.a===b.n&&d.b===a.n); })) never.push([a.n,b.n]); }); });
+    add('duos','Associations','Les duos',
+      P_('<b>Les invaincus</b>')+gold.map(duo).join('')
+      + P_('<b>Les inséparables</b>')+often.map(duo).join('')
+      + P_('<b>Les prometteurs</b>')+promise.map(duo).join('')
+      + (never.length ? P_('<b>Jamais essayés ensemble</b> (six matchs chacun au moins) : '+never.slice(0,6).map(function(x){ return x[0]+' et '+x[1]; }).join(', ')+'. Claude, à toi de jouer.') : ''));
+
+    add('bulletins','Conseil de classe','Les bulletins de Noël',
+      Object.keys(BUL).filter(function(n){ return P[n] && P[n].m >= 3; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
+        var o = P[n], b = BUL[n], best = partner(C,n);
+        return '<div class="hs-card hs-bul"><div class="hs-row">'+av(n)+'<div><div class="hs-n">'+n+'</div><div class="hs-m">'+o.w+' v. / '+o.m+' · '+o.voix+' voix'+(best?' · avec '+best.n+' '+best.w+'/'+best.m:'')+'</div></div></div><p>'+b[0]+'</p><span class="hs-tag">'+b[1]+'</span></div>';
+      }).join(''));
+
+    var votesDits = [];
+    [['Spy','Il m’a fait l’amour sans préliminaire'],['Landry','Johan, seul footballeur'],['Dylan','L’urban a augmenté'],['Landry','J’aurais voulu voter pour le genou'],['Rémi','La comète de halley'],['Cyril','Apparement il faut voter']].forEach(function(q){
+      (votes||[]).some(function(v){ var ok = v.voter===q[0] && (v.comment||'').indexOf(q[1].slice(0,14))>=0; if(ok) votesDits.push([v.comment, v.voter+' sur '+v.motm]); return ok; });
+    });
+    add('vestiaire','Paroles de joueurs','Le vestiaire',
+      WA.map(function(q){ return quote(q[0],q[1]); }).join('')
+      + (votesDits.length ? P_('<b>Et dans l’isoloir, à pas d’heure :</b>')+votesDits.map(function(q){ return quote(esc(q[0]),q[1]); }).join('') : ''));
+
+    add('carotide','Comme l’an dernier','La section carotide',
+      card('Gugu','Six sur six, puis le reste','Intraitable en blanc, '+P.Gugu.bw+' victoires en '+P.Gugu.bm+' en bleu. L’organisateur jure qu’il ne choisit pas sa chasuble.')
+      + card('Spy','Le grand écart',P.Spy.ww+' sur '+P.Spy.wm+' en blanc, '+P.Spy.bw+' sur '+P.Spy.bm+' en bleu. Steven Gerrard d’un côté, figurant de l’autre.')
+      + card('Quentin','La passe fantôme','« On sait qu’elles existent mais personne ne les a jamais vues » (Spy). L’intéressé en annonce 4 ou 5. Sans vidéo.')
+      + card('Flo','Le buteur de la 55ᵉ','« Flo il met des buts quand ça fait déjà -5 » (Spy). Ça reste des buts.')
+      + card('Cyril','Le suspense','Ses confirmations tiennent le groupe en haleine plus longtemps que certains matchs.'));
+
+    add('treve','Jusqu’au 4 janvier','Les ordonnances de la trêve',
+      P_('Délivrées par le médecin du vestiaire, qui n’a aucun diplôme. Renouvellement interdit.')
+      + '<div class="hs-card"><div class="hs-k">Le programme commun, avant le 4 janvier</div>'
+      + P_('<b>Cardio :</b> 2 séances de 30 s vite / 30 s lent, 12 fois, avec 3 min de récupération entre les 2 séries.')
+      + P_('<b>Renfo, 15 min :</b> gainage 3 × 45 s, fentes 3 × 12, adducteurs (Copenhagen) 3 × 8.')
+      + P_('<b>Ballon :</b> 10 min de passes et de frappes, pour se rappeler de quel pied on tire.')+'</div>'
+      + Object.keys(ORDO).filter(function(n){ return P[n]; }).sort(function(a,b){ return a.localeCompare(b,'fr'); }).map(function(n){
+          return card(n,'Diagnostic : '+ORDO[n][0], '<b>Traitement :</b> '+ORDO[n][1]+'<br><b>Exercice :</b> '+EXO[n]);
+        }).join('')
+      + P_('<b>Pour tout le monde :</b> une chasuble de chaque couleur dans le sac, un vote avant de dormir, et une confirmation avant le vendredi.'));
+
+    add('enjeux','La deuxième mi-temps','2027 : les enjeux',
+      card(roi.n,'Le Ballon d’Or', voix.slice(0,3).map(function(o){ return o.n+' '+o.voix; }).join(', ')+' voix. Derrière, ça pousse.')
+      + card('Johann','La série à abattre', current(P.Johann.seq).length+' victoires en cours. Qui l’arrête ?')
+      + card('Rémi','La chasuble','Les Bleus ont enfin gagné. Déclic ou accident ? Réponse au prochain lundi.')
+      + card('Flo','La course au premier titre','Flo, Michael, Gugu, Alex, Théo : des voix, pas encore de trophée cette saison.')
+      + card('Samba','La recrue','Membre officiel depuis décembre, deux titres en poche comme carte de visite.')
+      + card('Alex','La remontada','Une victoire et une lucarne pour finir 2026. La suite s’écrit en janvier.'));
+
+    var opts = function(l, v){ return l.map(function(o){ var t = o.n || o; return '<option'+(t===v?' selected':'')+'>'+t+'</option>'; }).join(''); };
+    var none = '<option value="">Choisis…</option>';
+    var list = by(function(o){ return o.m; }).filter(function(o){ return o.m>=3; }), me = _myLinked() || pick, mem = saved();
+    var names = Object.keys(BUL).filter(function(n){ return P[n]; }).sort();
+    Q = [['mvp','Ballon d’Or de la saison',list],['premier','Prochain premier titre',list.filter(function(o){ return !o.titres; })],['serie','Première série de 5 en 2027',list],['bleus','Combien de victoires bleues d’ici juin ?',['0 à 3','4 à 7','8 et plus']]];
+    var form = (_myLinked() ? '' : '<label class="hs-m" for="hs-p-who">Ton prénom</label><select class="hs-sel" id="hs-p-who"><option value="">Choisis ton prénom…</option>'+opts(names, me)+'</select>')
+      + Q.map(function(q){ return '<label class="hs-m" for="hs-p-'+q[0]+'">'+q[1]+'</label><select class="hs-sel" id="hs-p-'+q[0]+'">'+none+opts(q[2], mem[q[0]])+'</select>'; }).join('')
+      + '<button type="button" class="hs-send" id="hs-send">Valider mes pronos</button><p class="hs-p" id="hs-p-msg" role="status"></p>';
+    add('pronos','À toi de jouer','Tes pronos pour juin',
+      (etat && etat.clos ? results()
+        : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
+      + P_('Bonnes fêtes, et rendez-vous en 2027.'));
+
+    var box = document.getElementById('hs'), keep = box.scrollTop;
+    box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><button type="button" data-hs="close">Fermer ✕</button></div>'
+      + '<div style="text-align:center;padding-top:1.4rem"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
+      + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
+      + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
+      + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b>'+(i+1)+'</b>'+t[1]+'</a>'; }).join('')+'</nav>'
+      + S.join('')+'</div>';
+    box.scrollTop = keep;
+  }
+
+  function open(){
+    var box = document.getElementById('hs');
+    box.classList.add('on'); document.body.style.overflow = 'hidden';
+    if(!built){ render(); built = true; box.scrollTop = 0; }
+    loadPronos();
+    sbGetAllVotes().then(function(v){ if(v.length && JSON.stringify(v) !== JSON.stringify(votes)){ votes = v; render(); } });
+  }
+  function close(){
+    document.getElementById('hs').classList.remove('on'); document.body.style.overflow = '';
+    if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
+  }
+  window._openHorsSerie = open;
+  window._horsSerieOut = function(){ return _parisNow() >= FROM; };
+
+  var box = document.getElementById('hs');
+  box.addEventListener('click', function(e){
+    var t = e.target.closest('[data-hs],[data-to],#hs-send'); if(!t) return;
+    e.preventDefault();
+    if(t.dataset.hs === 'close') return close();
+    if(t.id === 'hs-send') return send();
+    document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
+  });
+  box.addEventListener('change', function(e){
+    if(e.target.id === 'hs-p-who') pick = e.target.value;
+    if(e.target.id === 'hs-who'){ pick = e.target.value; document.getElementById('hs-mine').innerHTML = mine(compute()); }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && box.classList.contains('on')) close(); });
+
+  var now = _parisNow();
+  if((now >= FROM && now < HOME_END) || location.hash === '#horsserie'){
+    var ban = document.getElementById('hs-banner');
+    ban.innerHTML = '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
+      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
+    ban.classList.add('on');
+  }
+  if(location.hash === '#horsserie') open();
+  window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); });
+})();
+</script>
+<!-- HORS-SERIE:fin -->
 </body>
 </html>

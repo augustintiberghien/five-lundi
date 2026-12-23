@@ -176,3 +176,10 @@ automatiques. Toute nouvelle bulle : l'appeler juste après `appendChild`.
   « Équipe au complet » (`.pop`) : animées à l'apparition seulement, pas à chaque repeint.
 - Plus aucun `transition: all` ; retour au toucher `scale(.97)` en 160 ms sur `.mc-btn`, `.wa-btn`, `.pbtn`.
 - `prefers-reduced-motion` : feu, lueurs, balayage or, tremblement, holo, pops coupés ; couleurs et ombres fixes gardées.
+
+## Hors-série de la mi-saison 26-27
+Bloc `<!-- HORS-SERIE:debut -->…fin` en fin d'`index.html` : fenêtre `#hs`, figée sur s18 → s34, chiffres
+recalculés depuis `SESSIONS` et les votes (les soirs s20 et s26, « Invité » = Samba). Couverture `#hs-banner` sur
+l'accueil du 24 décembre 2026 au 1er janvier 2027, puis carte dans Presse ; ancre `#horsserie`. Pronos : table
+`pronos`, fonctions `prono_save` / `pronos_etat` (`20261224_pronos.sql`, à appliquer par `push-setup.yml`, champ
+`migration_file`), clôture et publication des réponses le 4 janvier 2027 à 21h30.
