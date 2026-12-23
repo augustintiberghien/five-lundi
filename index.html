@@ -2037,7 +2037,6 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 
 <div class="tabs" id="tabs"></div>
 
-<div id="hs-banner"></div>
 <div class="session-header sh-wait" id="session-header">
   <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
@@ -9867,11 +9866,6 @@ function _prRenderList(){
     h += '</div></article>';
   }
 
-  /* Hors-série de la mi-saison : en tête des comptes rendus à partir de sa parution. */
-  if(!re && scope !== '25-26' && window._horsSerieOut && _horsSerieOut())
-    h = '<article class="pr-card pr-recap" onclick="_openHorsSerie()"><div class="pr-head"><div class="pr-meta"><span class="uc-k">Hors-série</span><span class="uc-kk">Noël 2026</span></div>'
-      + '<div class="pr-title">La mi-temps — le bilan 26-27</div><div class="pr-sub">Bulletins, duos, vestiaire et pronos pour juin.</div><div class="pr-more">Ouvrir le hors-série ▸</div></div></article>' + h;
-
   box.innerHTML = h;
   _fillAdSlots(box);
   _prJumpCounts(rows.length, _prRenderFocus(scope, re, q));
@@ -9951,6 +9945,9 @@ function renderPresseView(){
      liste native ne s'affichait pas. Pastilles maison, visibles tant que le champ a
      le focus, limitees aux prenoms cites sur la periode. */
   h += '<div id="pr-sug" class="pr-sug" hidden></div>';
+
+  /* Hors-série de la mi-saison : à la une de la Presse. */
+  if(scope !== '25-26' && window._horsSerieCard) h += _horsSerieCard();
 
   /* Section 1 : comptes rendus de match */
   h += '<section id="pr-matches" class="st-sec">';
@@ -12683,10 +12680,7 @@ function updateCountdown() {
 </script>
 <!-- HORS-SERIE:debut -->
 <style>
-#hs-banner{width:min(calc(100vw - 2rem),480px);margin:.4rem auto .9rem;display:none}
-#hs-banner.on{display:block}
-body[data-tab="ins"] #hs-banner,body[data-tab="stats"] #hs-banner,body[data-tab="joueurs"] #hs-banner,body[data-tab="presse"] #hs-banner,body[data-tab="recap"] #hs-banner{display:none}
-.hs-cov{display:block;width:100%;border:1px solid rgba(255,228,155,.5);border-radius:16px;padding:1rem 1rem .9rem;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 62%);color:#fff;cursor:pointer;text-align:center;font-family:'Source Serif 4',serif}
+.hs-cov{display:block;width:100%;margin:.6rem 0 1rem;border:1px solid rgba(255,228,155,.5);border-radius:16px;padding:1rem 1rem .9rem;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 62%);color:#fff;cursor:pointer;text-align:center;font-family:'Source Serif 4',serif}
 .hs-k{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#FFE49B}
 .hs-t{font:900 2.3rem/1.02 'Playfair Display',serif;margin:.35rem 0;display:block}
 .hs-s{font-size:.86rem;line-height:1.45;color:rgba(255,255,255,.75);display:block}
@@ -12757,6 +12751,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
   /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
   var GUEST = {s20:1, s26:1};
+  var landed = false;
   var votes = null, built = false, pick = '', etat = null, Q = [];
 
   function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
@@ -13170,6 +13165,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + '<div style="text-align:center;padding-top:1.4rem"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
       + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
       + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
+      + '<button type="button" class="hs-send" data-cer>🏆 La cérémonie des trophées</button>'
       + '<nav class="hs-toc" id="hs-toc">'+toc.map(function(t,i){ return '<a href="#" data-to="'+t[0]+'"><b>'+(i+1)+'</b>'+t[1]+'</a>'; }).join('')+'</nav>'
       + S.join('')+'</div>';
     box.scrollTop = keep;
@@ -13190,15 +13186,23 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   function close(){
     document.getElementById('hs').classList.remove('on'); document.body.style.overflow = '';
     if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
+    /* Arrivé directement dessus : on referme sur la Presse, où il reste à la une. */
+    if(landed){ landed = false; showPresse(); }
   }
   window._openHorsSerie = open;
-  window._horsSerieOut = function(){ return _parisNow() >= FROM; };
+  var preview = location.hash === '#horsserie';
+  window._horsSerieCard = function(){
+    if(!preview && _parisNow() < FROM) return '';
+    return '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
+      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
+  };
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],#hs-notif,#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-cer],#hs-notif,#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.dataset.hs === 'close') return close();
+    if(t.hasAttribute('data-cer')) return _openCeremonie();
     if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
     if(t.id === 'hs-notif'){ close(); return openPushModal('hors-serie'); }
@@ -13212,17 +13216,174 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && box.classList.contains('on')) close(); });
 
+  /* Du 24 décembre au 1er janvier, on arrive directement dessus. Une adresse qui vise
+     autre chose (soirée, onglet) passe avant : on ne gêne ni inscription ni vote. */
   var now = _parisNow();
-  if((now >= FROM && now < HOME_END) || location.hash === '#horsserie'){
-    var ban = document.getElementById('hs-banner');
-    ban.innerHTML = '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
-      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
-    ban.classList.add('on');
-  }
-  if(location.hash === '#horsserie') open();
+  if(preview || (!location.hash && now >= FROM && now < HOME_END)){ landed = true; open(); }
   window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); });
 })();
 </script>
 <!-- HORS-SERIE:fin -->
+<!-- CEREMONIE:debut -->
+<style>
+#cer{position:fixed;inset:0;z-index:4100;background:#000;color:#fff;font-family:'Source Serif 4',serif;display:none;overflow:hidden}
+#cer.on{display:block}
+#cer-app{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#1d5c3b,#06150e 70%);user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#cer *{box-sizing:border-box;margin:0;padding:0}
+#cer-bars{display:flex;gap:4px;padding:10px 10px 0 !important}
+#cer-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
+#cer-bars i.on{background:#FFE49B}
+#cer-top{display:flex;justify-content:space-between;align-items:center;padding:4px 10px !important}
+#cer .cer-k{font:700 .85rem 'Saira Condensed',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#FFE49B}
+#cer button{font:700 1rem 'Saira Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;min-height:44px;padding:0 1.1rem}
+#cer button.cer-go{background:#4ade80;border-color:#4ade80;color:#06150e;width:100%;max-width:22rem;border-radius:14px;min-height:50px;flex:none}
+#cer-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:1rem 1.4rem 2rem !important;gap:1rem;overflow-y:auto}
+#cer h2{font:900 2.5rem/1.05 'Playfair Display',serif;color:#fff}
+#cer p{font-size:1.1rem;line-height:1.5;max-width:22rem}
+#cer .cer-cup{font-size:5.5rem;line-height:1.1;animation:cerPop .5s both}
+#cer .cer-ph{width:min(52vw,210px);aspect-ratio:1;flex:none;border-radius:50%;object-fit:cover;object-position:top;border:5px solid #FFE49B;animation:cerPop .55s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 60px rgba(255,228,155,.35)}
+#cer span.cer-ph{display:grid;place-items:center;font:900 4rem 'Playfair Display',serif;background:#17603a}
+#cer .cer-up{animation:cerUp .5s .2s both}
+#cer-hint{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;opacity:.6;pointer-events:none}
+#cer select{width:100%;max-width:20rem;min-height:48px;border-radius:12px;font-size:1rem;padding:0 .8rem !important;background:#0b1f15;color:#fff;border:1px solid rgba(255,255,255,.35)}
+#cer .cer-card{max-width:100%;max-height:52vh;min-height:0;border-radius:16px;-webkit-touch-callout:default}
+#cer .cer-conf{position:absolute;top:-20px;width:8px;height:14px;animation:cerFall 2.4s linear forwards;pointer-events:none}
+@keyframes cerPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes cerUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cerFall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#cer *{animation:none!important}#cer .cer-conf{display:none}}
+</style>
+<div id="cer" role="dialog" aria-modal="true" aria-label="La cérémonie de la mi-saison"><div id="cer-app"><div id="cer-bars"></div><div id="cer-top"><span class="cer-k">La cérémonie</span><button type="button" id="cer-skip">Passer ✕</button></div><div id="cer-stage" aria-live="polite"></div><div class="cer-k" id="cer-hint"></div></div></div>
+<script>
+(function(){
+  /* La cérémonie de la mi-saison : stories à toucher, jouée une fois avant le hors-série. */
+  var SEEN = 'cer2627_vue';
+var T = [
+ ['🪑','La présence d’or','Il a fait du lundi soir son domicile.','Michael','16 lundis sur 17. Le lundi soir a son meuble.'],
+ ['⏳','L’abonné du banc','La patience faite homme.','Thomas D','6 soirs à attendre un désistement. Et toujours disponible.'],
+ ['👻','La passe fantôme','Tout le monde en parle. Personne ne l’a vue.','Quentin','« 4 ou 5 » passes décisives revendiquées. Aucune image, aucun témoin.'],
+ ['🥅','Le poteau blanc','Un coupable enfin identifié.','Khalid','« Le poteau blanc, surtout celui de droite, m’a perturbé. »'],
+ ['🎤','Le meilleur discours','On a ri, on a pleuré, on a voté.','Landry','Sept votants remerciés, son détracteur aussi, et la fin annoncée des plats du pied.'],
+ ['📣','La conférence de presse','Avant le match, il a des choses à dire.','Hugo','Il annonce, il réclame son équipe, il écrit au service client. Puis il marque.'],
+ ['🌙','La nuit de l’année','Un soir où tout est rentré.','Dylan','16 novembre, 12-7. Angles impossibles compris.'],
+ ['💬','La réplique du semestre','Une phrase, et le vestiaire s’est tu.','Ibrahima','« Je pensais que j’étais blanc. » Nous aussi, parfois.'],
+ ['🌱','La recrue de l’année','Arrivé sur la pointe des pieds. Enfin, au début.','Samba','Invité, deux fois titré, adopté, puis gardien sur une jambe.'],
+ ['👑','Le Steven Gerrard d’or','Un prix dont le lauréat a lui-même soufflé le nom.','Spy','Il s’est attribué le rôle de Gerrard, puis a distribué les autres à ses coéquipiers. La générosité même.'],
+ ['🎯','La lucarne de Noël','La plus belle façon de finir l’année.','Alex','Une frappe en pleine lucarne pour clore 2026. Prière d’en reparler au 7 contre 7.'],
+ ['🏆','Le Ballon d’hiver','Le trophée que le vestiaire a voté.','Johann','25 voix, 4 fois homme du match, et 5 victoires de rang avant les vacances.']
+];
+  var ME = {
+ 'Michael':['La chasuble d’honneur','Se plaint que Claude le mette en blanc. La porte quand même avec un certain succès.'],
+ 'Gugu':['La tête de l’année','Un but de la tête en novembre, commémoré depuis sans interruption.'],
+ 'Spy':['Le discours du capitaine','« Ce trophée, il est à nous tous. Enfin surtout à moi, mais à nous tous. »'],
+ 'Ibrahima':['Les trente ans d’or','Un anniversaire fêté avec un premier titre. Le cap est passé sans une égratignure.'],
+ 'Landry':['Le pointu déposé','Un geste devenu marque, et une susceptibilité qui rapporte des trophées.'],
+ 'Rémi':['La préparation scientifique','Une bière avant le match. Il appelle ça son dopage.'],
+ 'Hugo':['Le service client','Une réclamation officielle contre une publicité qui n’existe pas. Dossier toujours ouvert.'],
+ 'Alex':['La vigie d’or','Guette les désistements avec la ferveur d’un supporter. Quand une place se libère, il est déjà là.'],
+ 'Edouard':['Le métronome suisse','Victoire, défaite, victoire, défaite. Un rythme que rien ne trouble.'],
+ 'Dylan':['Le faux témoignage','Se disait meilleur à l’apéro que sur un terrain. Le terrain a protesté.'],
+ 'Johann':['La couleur maudite','S’est plaint du maillot, puis y a marqué le but en or.'],
+ 'Jack':['L’A86 d’or','Cinq minutes de retard annoncées, pas une de perdue ensuite.'],
+ 'Cyril':['Le short de secours','A demandé un short à la cantonade. On lui a proposé un slip.'],
+ 'Quentin':['La pièce manquante','Toujours à la recherche de la vidéo qui prouvera tout.'],
+ 'Flo':['Le buteur de la 55ᵉ','Il marque quand ça fait déjà -5. Ça reste des buts.'],
+ 'Théo':['Le supporter voyageur','Londres, l’Italie, le comptoir. Et parfois, chez nous.'],
+ 'Khalid':['Le bulletin libre','A découvert qu’on avait voté à sa place, puis envisagé de voter pour lui-même.'],
+ 'Henri':['La disponibilité d’or','Ne peut pas, puis peut. Et quand il vient, ça gagne.'],
+ 'Thomas D':['La formule d’or','« Abou Diaby saison 2009/10 ». Personne n’a fait mieux en une ligne.'],
+ 'Samba':['La promesse solennelle','« Aucune dérouillée n’est prévue de mon côté. » On a gardé la phrase au dossier.']
+};
+  var i = 0, me = '', file = null, el = document.getElementById('cer'), stage = document.getElementById('cer-stage'), hint = document.getElementById('cer-hint');
+  var END = 1 + T.length*2;       /* accueil, (question, lauréat) par trophée, puis ton trophée */
+  function photo(n){ return (typeof _getPhotoSrc === 'function' && _getPhotoSrc(n)) || ''; }
+  function av(n){ var s = photo(n); return s ? '<img class="cer-ph" src="'+_esc(s)+'" alt="'+n+'">' : '<span class="cer-ph">'+n.charAt(0)+'</span>'; }
+  function confetti(){
+    var app = document.getElementById('cer-app');
+    for(var k=0;k<36;k++){ var c = document.createElement('i'); c.className='cer-conf'; c.style.left=Math.random()*100+'%'; c.style.background=['#FFE49B','#4ade80','#fff','#7db7ff'][k%4]; c.style.animationDelay=Math.random()*.7+'s'; app.appendChild(c); setTimeout(function(e){ e.remove(); },3300,c); }
+  }
+  /* La carte à partager : dessinée sur le téléphone, photo comprise (CORS pour les photos de profil). */
+  function card(n){
+    var c = document.createElement('canvas'); c.width=1080; c.height=1350; var g = c.getContext('2d');
+    function wrap(text,y,font,lh){ g.font=font; var w=text.split(' ') /*split-ok: mots d'une carte*/, l='', lines=[]; w.forEach(function(x){ var t=l?l+' '+x:x; if(g.measureText(t).width>900 && l){ lines.push(l); l=x; } else l=t; }); lines.push(l); lines.forEach(function(s,k){ g.fillText(s,540,y+k*lh); }); return y+lines.length*lh; }
+    function draw(img){
+      var bg = g.createLinearGradient(0,0,0,1350); bg.addColorStop(0,'#1d5c3b'); bg.addColorStop(.75,'#06150e'); g.fillStyle=bg; g.fillRect(0,0,1080,1350);
+      g.strokeStyle='#FFE49B'; g.lineWidth=6; g.strokeRect(40,40,1000,1270); g.textAlign='center';
+      g.fillStyle='#FFE49B'; g.font='700 40px "Saira Condensed",sans-serif'; g.fillText('FIVE LUNDI · MI-SAISON 26-27',540,130);
+      g.save(); g.beginPath(); g.arc(540,450,240,0,7); g.clip();
+      if(img){ var s=Math.min(img.width,img.height); g.drawImage(img,(img.width-s)/2,0,s,s,300,210,480,480); }
+      else { g.fillStyle='#17603a'; g.fillRect(300,210,480,480); g.fillStyle='#fff'; g.font='900 220px "Playfair Display",serif'; g.fillText(n.charAt(0),540,525); }
+      g.restore(); g.beginPath(); g.arc(540,450,240,0,7); g.lineWidth=12; g.stroke();
+      g.fillStyle='#fff'; var y = wrap(n,800,'900 96px "Playfair Display",serif',100);
+      g.fillStyle='#FFE49B'; y = wrap(ME[n][0],y+30,'900 70px "Playfair Display",serif',80);
+      g.fillStyle='#e8f2ec'; wrap(ME[n][1],y+50,'56px "Source Serif 4",serif',76);
+      var out = document.getElementById('cer-card'); if(!out || n !== me) return;
+      try {
+        out.src = c.toDataURL('image/jpeg',.9);
+        c.toBlob(function(b){
+          if(!b || n !== me) return;
+          file = new File([b], 'mi-saison.jpg', {type:'image/jpeg'});
+          var btn = document.getElementById('cer-share');
+          if(btn && navigator.canShare && navigator.canShare({files:[file]})) btn.hidden = false;
+        }, 'image/jpeg', .9);
+      } catch(e) {}
+    }
+    var start = function(){
+      var src = photo(n); if(!src) return draw(null);
+      var img = new Image(); img.crossOrigin = 'anonymous';
+      img.onload = function(){ draw(img); }; img.onerror = function(){ draw(null); }; img.src = src;
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  }
+  function show(){
+    var step = i===0 ? 0 : i < END ? Math.ceil(i/2) : T.length+1, bars = '';
+    for(var b=1;b<=T.length+1;b++) bars += '<i class="'+(b<=step?'on':'')+'"></i>';
+    document.getElementById('cer-bars').innerHTML = bars;
+    el.querySelectorAll('.cer-conf').forEach(function(e){ e.remove(); });
+    var h, tip = 'Touche pour continuer';
+    if(i===0) h = '<div class="cer-cup">🏆</div><h2 class="cer-up">La cérémonie de la mi-saison</h2><p class="cer-up">17 lundis, '+T.length+' trophées, et un dernier rien que pour toi.</p>';
+    else if(i < END){
+      var t = T[Math.ceil(i/2)-1];
+      if(i%2){ h = '<div class="cer-cup">'+t[0]+'</div><h2 class="cer-up">'+t[1]+'</h2><p class="cer-up">'+t[2]+'</p>'; tip = 'Touche pour ouvrir l’enveloppe'; }
+      else h = '<div class="cer-k">'+t[1]+'</div>'+av(t[3])+'<h2 class="cer-up">'+t[3]+'</h2><p class="cer-up">'+t[4]+'</p>';
+    } else if(!me){
+      h = '<div class="cer-cup">✉️</div><h2>Et toi ?</h2><p>Il reste une enveloppe.</p><select id="cer-who" aria-label="Ton prénom"><option value="">Choisis ton prénom…</option>'+Object.keys(ME).sort(function(a,b){return a.localeCompare(b,'fr')}).map(function(n){return '<option>'+n+'</option>'}).join('')+'</select>'; tip = '';
+    } else {
+      h = '<div class="cer-k">Ton trophée</div><img class="cer-card" id="cer-card" alt="'+me+' : '+ME[me][0]+'. '+ME[me][1]+'"><button type="button" class="cer-go" id="cer-share" hidden>Partager ma carte</button><p>Ou appui long sur l’image pour l’enregistrer.</p><button type="button" class="cer-go" id="cer-end">Voir le récap de la mi-saison ▸</button>'; tip = '';
+    }
+    stage.innerHTML = h; stage.scrollTop = 0; hint.textContent = tip;
+    if(i>0 && i<END && i%2===0) confetti();
+    if(i === END && me){ confetti(); card(me); }
+  }
+  function go(d){ var j = Math.max(0, Math.min(END, i+d)); if(j !== i){ i = j; if(i === END){ var l = _myLinked(); me = ME[l] ? l : ''; } show(); } }
+  function open(){ i = 0; me = ''; file = null; el.classList.add('on'); document.body.style.overflow = 'hidden'; show(); }
+  function close(){
+    el.classList.remove('on');
+    try { localStorage.setItem(SEEN,'1'); } catch(e) {}
+    var hs = document.getElementById('hs');
+    if(hs.classList.contains('on')) hs.scrollTop = 0; else document.body.style.overflow = '';
+  }
+  window._openCeremonie = open;
+  el.addEventListener('click', function(e){
+    if(e.target.closest('#cer-skip,#cer-end')) return close();
+    if(e.target.closest('#cer-share')){ if(file) navigator.share({files:[file]}).catch(function(){}); return; }
+    if(e.target.closest('select,#cer-card') || i >= END + 1) return;
+    var r = document.getElementById('cer-app').getBoundingClientRect();
+    go(e.clientX - r.left < r.width*.3 ? -1 : 1);
+  });
+  el.addEventListener('change', function(e){ if(e.target.id==='cer-who' && e.target.value){ me = e.target.value; show(); } });
+  /* En capture : Échap ferme la cérémonie sans fermer aussi le hors-série dessous. */
+  window.addEventListener('keydown', function(e){
+    if(!el.classList.contains('on')) return;
+    if(e.key==='Escape'){ e.stopPropagation(); close(); }
+    if(e.key==='ArrowRight') go(1);
+    if(e.key==='ArrowLeft') go(-1);
+  }, true);
+  /* Arrivée directe sur le hors-série : la cérémonie passe devant, la première fois. */
+  var seen = false; try { seen = !!localStorage.getItem(SEEN); } catch(e) {}
+  if(!seen && document.getElementById('hs').classList.contains('on')) open();
+})();
+</script>
+<!-- CEREMONIE:fin -->
 </body>
 </html>
