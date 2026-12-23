@@ -185,8 +185,8 @@ ancre `#horsserie`. Pronos : table
 `pronos`, fonctions `prono_save` / `pronos_etat` (`20261224_pronos.sql`, à appliquer par `push-setup.yml`, champ
 `migration_file`), clôture et publication des réponses le 4 janvier 2027 à 21h30.
 Dernier chapitre « Avant de partir » : photo « ma mi-saison » (Edge Function `season-photo`, espace privé
-`souvenirs`, `20261224_souvenirs.sql` ; une photo par joueur avec lien perso, galerie « Les photos de l'équipe »
-visible des seuls joueurs connectés et cachée tant qu'elle est vide, retrait par l'admin), rappel d'activation des notifications, et demande d'une meilleure photo de profil au seul
+`souvenirs`, `20261224_souvenirs.sql` ; une seule photo par joueur avec lien perso (la supprimer avant d'en déposer une autre), galerie « Les photos de l'équipe »
+visible des seuls joueurs connectés et cachée tant qu'elle est vide, retrait par son auteur ou l'admin), rappel d'activation des notifications, et demande d'une meilleure photo de profil au seul
 joueur connecté dont la photo fait moins de 200 px de large.
 La cérémonie (`<!-- CEREMONIE -->`, fenêtre `#cer`) : stories à toucher (12 trophées puis le trophée personnel et
 sa carte à partager), jouée devant le hors-série à chaque arrivée directe (« Passer » la saute), et rejouable

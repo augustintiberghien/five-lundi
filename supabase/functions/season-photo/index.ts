@@ -3,10 +3,11 @@
  * Espace « souvenirs » PRIVÉ (20261224_souvenirs.sql) : les photos ne sont montrées
  * qu'aux joueurs avec leur lien perso, par des liens signés d'une heure.
  * Le joueur est identifié par son lien perso (x-player-token, vérifié par
- * player_whoami()). Renvoyer une photo remplace la précédente. Un admin peut en retirer une.
+ * player_whoami()). Une seule photo à la fois : il faut retirer la sienne pour en déposer
+ * une autre. Chacun retire la sienne, un admin peut retirer n'importe laquelle.
  *
  * Corps JSON : {photo: base64 JPEG} pour déposer, {action: 'liste'} pour voir,
- * {action: 'retirer', name} (admin) pour supprimer.
+ * {action: 'retirer', name} pour supprimer (la sienne, ou n'importe laquelle pour un admin).
  * Ne jamais relayer tel quel le statut d'une API tierce dans new Response (cf. CLAUDE.md).
  */
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -42,7 +43,7 @@ async function whoami(token: string): Promise<{ name: string; admin: boolean } |
 const slug = (name: string) =>
   name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'joueur'
 
-async function liste() {
+async function liste(moi: string) {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
     method: 'POST',
     headers: { ...svc, 'Content-Type': 'application/json' },
@@ -57,7 +58,8 @@ async function liste() {
       headers: { ...svc, 'Content-Type': 'application/json' },
       body: JSON.stringify({ expiresIn: 3600 }),
     })
-    if (s.ok) out.push({ name: f.name.replace(/\.jpg$/, ''), url: `${SUPABASE_URL}/storage/v1${(await s.json()).signedURL}` })
+    const name = f.name.replace(/\.jpg$/, '')
+    if (s.ok) out.push({ name, mine: name === moi, url: `${SUPABASE_URL}/storage/v1${(await s.json()).signedURL}` })
   }
   return reply(200, out)
 }
@@ -86,10 +88,10 @@ Deno.serve(async (req) => {
     return reply(400, 'JSON invalide')
   }
 
-  if (body.action === 'liste') return liste()
+  if (body.action === 'liste') return liste(slug(me.name))
   if (body.action === 'retirer') {
-    if (!me.admin) return reply(403, 'Réservé à l’organisateur.')
     if (typeof body.name !== 'string' || !/^[a-z0-9-]{1,40}$/.test(body.name)) return reply(400, 'Prénom invalide')
+    if (!me.admin && body.name !== slug(me.name)) return reply(403, 'Tu ne peux retirer que ta photo.')
     const d = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
       method: 'DELETE',
       headers: { ...svc, 'Content-Type': 'application/json' },
@@ -110,11 +112,13 @@ Deno.serve(async (req) => {
   }
   const up = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${DOSSIER}/${slug(me.name)}.jpg`, {
     method: 'POST',
-    headers: { ...svc, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' },
+    headers: { ...svc, 'Content-Type': 'image/jpeg', 'x-upsert': 'false' },
     body: bytes,
   })
   if (!up.ok) {
-    console.error('upload', up.status, await up.text())
+    const why = await up.text()
+    if (up.status === 409 || why.includes('Duplicate')) return reply(400, 'Tu as déjà une photo : supprime-la d’abord.')
+    console.error('upload', up.status, why)
     return reply(502, 'Envoi de la photo impossible')
   }
   console.log(`Photo de mi-saison reçue : ${me.name}`)
