@@ -191,5 +191,5 @@ joueur connecté dont la photo fait moins de 200 px de large.
 La cérémonie (`<!-- CEREMONIE -->`, fenêtre `#cer`) : stories à toucher (12 trophées puis le trophée personnel et
 sa carte à partager), jouée devant le hors-série à la première arrivée directe (`localStorage` `cer2627_vue`), puis
 par le bouton « La cérémonie des trophées ». Textes validés par l'utilisateur.
-C'est une page du site (`#view-hs`), pas une fenêtre : l'en-tête et les onglets restent, la ligne des dates est
-masquée ; un onglet, le badge du lien perso ou une autre ancre la quitte (`html.hs-page`, `.hs-off`).
+C'est une page du site (`#view-hs`), pas une fenêtre : l'en-tête, les dates et les onglets restent, sans
+rien de sélectionné ; une date, un onglet, le badge du lien perso ou une autre ancre la quitte (`html.hs-page`, `.hs-off`).

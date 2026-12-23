@@ -2035,8 +2035,8 @@ html.hs-early body>*:not(header):not(#tabs):not(#view-hs):not(#cer){display:none
 #view-hs{display:none}
 html.hs-early #view-hs,html.hs-page #view-hs{display:block}
 html.hs-page body>.hs-off{display:none!important}
-html.hs-early .cal-block>:not(.nav-row),html.hs-page .cal-block>:not(.nav-row){display:none!important}
-html.hs-page .cal-block .nav-row{border-top:0}
+/* Sur cette page, aucune date ni onglet n'apparaît sélectionné. */
+html.hs-page .day-row .tab.active{background:rgba(255,255,255,.04);color:rgba(255,255,255,.6);border-color:rgba(255,255,255,.12);font-weight:600}
 html.hs-page .nav-row .tab.active{background:none;color:rgba(255,255,255,.82);border-color:transparent}
 </style>
 <script>
