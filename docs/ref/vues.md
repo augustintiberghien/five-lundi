@@ -193,5 +193,6 @@ sa carte à partager), jouée devant le hors-série à chaque arrivée directe (
 par le bouton « La cérémonie des trophées ». Textes validés par l'utilisateur.
 C'est une page du site (`#view-hs`), pas une fenêtre : l'en-tête, les dates et les onglets restent, sans
 rien de sélectionné ; une date, un onglet, le badge du lien perso ou une autre ancre la quitte (`html.hs-page`, `.hs-off`).
-Sur téléphone : la barre montre le chapitre en cours et la progression, « Ma carte » ouvre directement le trophée
-personnel, les bulletins sont des `<details>` (le sien d'abord et ouvert, « Tout déplier »).
+Sur téléphone : la barre montre le chapitre en cours et la progression. La carte du trophée personnel s'ouvre par un
+lien sous la couverture et par un bloc à la toute fin (pas dans la barre) ; les bulletins restent dépliés (choix
+de l'utilisateur).
