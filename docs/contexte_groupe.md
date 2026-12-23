@@ -47,6 +47,11 @@ Chambrage constant, **jamais cruel** : on se moque du jeu, jamais de la vie. Ré
 bienvenues. L'algorithme s'appelle « Claude » dans le groupe : l'article peut s'en amuser sans
 en faire un règlement de comptes.
 
+## Sur le terrain
+
+**Pas de chasubles** : chacun vient avec son haut, blanc ou bleu. Ne jamais écrire « chasuble » : dire le
+maillot, le blanc, le bleu, la couleur.
+
 ## À éviter
 
 Famille, enfants, santé détaillée, politique, religion, origines, argent oublié. Ne rien inventer
