@@ -12745,6 +12745,19 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-five b{display:block;background:#fff;color:#0b1f15;border-radius:8px;font:700 .95rem/1.15 'Saira Condensed',sans-serif;text-transform:uppercase;padding:.15rem 0;margin-top:-6px;position:relative}
 .hs-five small{display:block;font:700 .85rem 'Saira Condensed',sans-serif;color:#FFE49B;text-shadow:0 1px 3px #000}
 .hs-toc a[hidden],#hs-photos[hidden]{display:none}
+/* De l'air : couverture, sommaire et chapitres. */
+.hs-hero{text-align:center;padding:2.8rem 0 0}
+.hs-hero .hs-t{margin:.9rem 0 0}
+.hs-hero .hs-faces{margin:1.8rem 0}
+.hs-hero .hs-p{margin:0 auto;max-width:21rem;line-height:1.75}
+.hs-w [data-cer]{margin:2.4rem 0;padding:1.05rem}
+.hs-toc a{align-items:center;padding:1.1rem 0}
+.hs-sec{padding-top:4rem}
+.hs-h{margin:.55rem 0 1.2rem}
+.hs-sec .hs-p{margin:1rem 0;line-height:1.7}
+.hs-sec .hs-card{margin:1rem 0}
+.hs-sec .hs-bul{padding:1.1rem}
+.hs-sec .hs-bul p{margin:1.1rem 0 .4rem;line-height:1.7}
 .hs-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:.45rem;align-items:end;margin:1rem 0;text-align:center}
 .hs-pod .hs-av{width:66px;height:66px;margin-bottom:.35rem}
 .hs-pod .p1 .hs-av{width:92px;height:92px;box-shadow:0 0 22px rgba(255,228,155,.45)}
@@ -13181,7 +13194,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 
     var box = document.getElementById('hs'), keep = box.scrollTop;
     box.innerHTML = '<div class="hs-w"><div class="hs-bar"><button type="button" data-hs="toc">Sommaire</button><span class="hs-k">Hors-série</span><button type="button" data-hs="close">Fermer ✕</button></div>'
-      + '<div style="text-align:center;padding-top:1.4rem"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
+      + '<div class="hs-hero"><div class="hs-k">Saison 26-27 · Noël 2026</div><div class="hs-t" style="font-size:3.2rem">La mi‑temps</div>'
       + '<div class="hs-faces">'+[rk[1],rk[0],rk[2]].map(function(o){ return av(o.n); }).join('')+'</div>'
       + P_(ms.length+' lundis, '+goals+' buts, un maillot blanc presque imbattable, et vingt bulletins à faire signer.')+'</div>'
       + '<button type="button" class="hs-send" data-cer>🏆 La cérémonie des trophées</button>'
