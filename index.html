@@ -13058,9 +13058,9 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       + '</div>';
     h += '<div class="hs-card"><div class="hs-k">Ne rate plus rien</div><div class="hs-n">Active les notifications</div>'
       + (on ? P_('✅ C’est déjà fait sur cet appareil.')
-            : P_('Ta compo, ta couleur, le vote, les nouveaux créneaux.')
-              + P_('<b>Android ou ordinateur :</b> ouvre ton lien perso, touche 🔔 en haut de la page, puis « Activer » et accepte.')
-              + P_('<b>iPhone (iOS 16.4 ou plus) :</b> ouvre ton lien perso dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ouvre l’appli créée, touche 🔔 puis « Activer ».')
+            : P_((me ? esc(me)+', le site t’a reconnu. ' : '')+'Ta compo, ta couleur, le vote, les nouveaux créneaux.')
+              + P_('<b>Android ou ordinateur :</b> '+(me ? '' : 'ouvre ton lien perso, ')+'touche le bouton ci-dessous, puis « Activer » et accepte.')
+              + P_('<b>iPhone (iOS 16.4 ou plus) :</b> '+(me ? 'dans Safari' : 'ouvre ton lien perso dans Safari')+', touche Partager puis « Sur l’écran d’accueil ». Ouvre l’appli créée, touche 🔔 puis « Activer ».')
               + '<button type="button" class="hs-send" id="hs-notif">🔔 Activer maintenant</button>')
       + '</div>';
     h += '<div class="hs-card"><div class="hs-k">Ta tête sur le terrain</div><div class="hs-n">Ta photo de profil</div><div id="hs-prof">'
