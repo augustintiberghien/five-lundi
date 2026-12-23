@@ -179,8 +179,9 @@ automatiques. Toute nouvelle bulle : l'appeler juste après `appendChild`.
 
 ## Hors-série de la mi-saison 26-27
 Bloc `<!-- HORS-SERIE:debut -->…fin` en fin d'`index.html` : fenêtre `#hs`, figée sur s18 → s34, chiffres
-recalculés depuis `SESSIONS` et les votes (les soirs s20 et s26, « Invité » = Samba). Couverture `#hs-banner` sur
-l'accueil du 24 décembre 2026 au 1er janvier 2027, puis carte dans Presse ; ancre `#horsserie`. Pronos : table
+recalculés depuis `SESSIONS` et les votes (les soirs s20 et s26, « Invité » = Samba). Du 24 décembre 2026 au 1er janvier 2027, une visite sans ancre
+arrive directement dessus (fermer mène à la Presse) ; couverture à la une de la Presse (`_horsSerieCard`) dès le 24 ;
+ancre `#horsserie`. Pronos : table
 `pronos`, fonctions `prono_save` / `pronos_etat` (`20261224_pronos.sql`, à appliquer par `push-setup.yml`, champ
 `migration_file`), clôture et publication des réponses le 4 janvier 2027 à 21h30.
 Dernier chapitre « Avant de partir » : photo « ma mi-saison » (Edge Function `season-photo`, espace privé

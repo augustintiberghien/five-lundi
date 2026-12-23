@@ -2037,7 +2037,6 @@ body > footer{font-size:.69rem;color:rgba(255,255,255,.55)}
 
 <div class="tabs" id="tabs"></div>
 
-<div id="hs-banner"></div>
 <div class="session-header sh-wait" id="session-header">
   <div class="sess-date" id="sess-date"></div>
   <div class="team-side side-a"><span class="team-pill pill-a" id="name-a">—</span></div>
@@ -9867,11 +9866,6 @@ function _prRenderList(){
     h += '</div></article>';
   }
 
-  /* Hors-série de la mi-saison : en tête des comptes rendus à partir de sa parution. */
-  if(!re && scope !== '25-26' && window._horsSerieOut && _horsSerieOut())
-    h = '<article class="pr-card pr-recap" onclick="_openHorsSerie()"><div class="pr-head"><div class="pr-meta"><span class="uc-k">Hors-série</span><span class="uc-kk">Noël 2026</span></div>'
-      + '<div class="pr-title">La mi-temps — le bilan 26-27</div><div class="pr-sub">Bulletins, duos, vestiaire et pronos pour juin.</div><div class="pr-more">Ouvrir le hors-série ▸</div></div></article>' + h;
-
   box.innerHTML = h;
   _fillAdSlots(box);
   _prJumpCounts(rows.length, _prRenderFocus(scope, re, q));
@@ -9951,6 +9945,9 @@ function renderPresseView(){
      liste native ne s'affichait pas. Pastilles maison, visibles tant que le champ a
      le focus, limitees aux prenoms cites sur la periode. */
   h += '<div id="pr-sug" class="pr-sug" hidden></div>';
+
+  /* Hors-série de la mi-saison : à la une de la Presse. */
+  if(scope !== '25-26' && window._horsSerieCard) h += _horsSerieCard();
 
   /* Section 1 : comptes rendus de match */
   h += '<section id="pr-matches" class="st-sec">';
@@ -12683,10 +12680,7 @@ function updateCountdown() {
 </script>
 <!-- HORS-SERIE:debut -->
 <style>
-#hs-banner{width:min(calc(100vw - 2rem),480px);margin:.4rem auto .9rem;display:none}
-#hs-banner.on{display:block}
-body[data-tab="ins"] #hs-banner,body[data-tab="stats"] #hs-banner,body[data-tab="joueurs"] #hs-banner,body[data-tab="presse"] #hs-banner,body[data-tab="recap"] #hs-banner{display:none}
-.hs-cov{display:block;width:100%;border:1px solid rgba(255,228,155,.5);border-radius:16px;padding:1rem 1rem .9rem;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 62%);color:#fff;cursor:pointer;text-align:center;font-family:'Source Serif 4',serif}
+.hs-cov{display:block;width:100%;margin:.6rem 0 1rem;border:1px solid rgba(255,228,155,.5);border-radius:16px;padding:1rem 1rem .9rem;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 62%);color:#fff;cursor:pointer;text-align:center;font-family:'Source Serif 4',serif}
 .hs-k{font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:#FFE49B}
 .hs-t{font:900 2.3rem/1.02 'Playfair Display',serif;margin:.35rem 0;display:block}
 .hs-s{font-size:.86rem;line-height:1.45;color:rgba(255,255,255,.75);display:block}
@@ -12757,6 +12751,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
   /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
   var GUEST = {s20:1, s26:1};
+  var landed = false;
   var votes = null, built = false, pick = '', etat = null, Q = [];
 
   function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
@@ -13190,9 +13185,16 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   function close(){
     document.getElementById('hs').classList.remove('on'); document.body.style.overflow = '';
     if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
+    /* Arrivé directement dessus : on referme sur la Presse, où il reste à la une. */
+    if(landed){ landed = false; showPresse(); }
   }
   window._openHorsSerie = open;
-  window._horsSerieOut = function(){ return _parisNow() >= FROM; };
+  var preview = location.hash === '#horsserie';
+  window._horsSerieCard = function(){
+    if(!preview && _parisNow() < FROM) return '';
+    return '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
+      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
+  };
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
@@ -13212,14 +13214,10 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && box.classList.contains('on')) close(); });
 
+  /* Du 24 décembre au 1er janvier, on arrive directement dessus. Une adresse qui vise
+     autre chose (soirée, onglet) passe avant : on ne gêne ni inscription ni vote. */
   var now = _parisNow();
-  if((now >= FROM && now < HOME_END) || location.hash === '#horsserie'){
-    var ban = document.getElementById('hs-banner');
-    ban.innerHTML = '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
-      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
-    ban.classList.add('on');
-  }
-  if(location.hash === '#horsserie') open();
+  if(preview || (!location.hash && now >= FROM && now < HOME_END)){ landed = true; open(); }
   window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); });
 })();
 </script>
