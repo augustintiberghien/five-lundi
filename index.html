@@ -13056,8 +13056,7 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
       var el = document.getElementById('hs-notifs');
       if(!el || !st || !(st.devices > 0)) return;
       el.innerHTML = '<div class="hs-k">Ne rate plus rien</div><div class="hs-n">Notifications</div>'
-        + P_('✅ '+esc(_myLinked())+', tes notifs sont déjà actives'+(st.devices > 1 ? ' sur '+st.devices+' appareils' : '')+'.')
-        + '<button type="button" class="hs-lien hs-lien-pronos" data-notif>Pas sur ce téléphone ? L’ajouter</button>';
+        + P_('✅ '+esc(_myLinked())+', tes notifs sont déjà actives.');
     }).catch(function(){});
   }
   function outro(){
