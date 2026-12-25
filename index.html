@@ -13432,7 +13432,7 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
 <div id="cer" role="dialog" aria-modal="true" aria-label="La cérémonie de la mi-saison"><div id="cer-app"><div id="cer-bars"></div><div id="cer-top"><span class="cer-k">La cérémonie</span><button type="button" id="cer-skip">Passer ✕</button></div><div id="cer-stage" aria-live="polite"></div><div class="cer-k" id="cer-hint"></div></div></div>
 <script>
 (function(){
-  /* La cérémonie de la mi-saison : stories à toucher, jouée à chaque arrivée devant le hors-série. */
+  /* La cérémonie de la mi-saison : stories à toucher, ouverte seulement depuis un bouton du hors-série. */
 var T = [
  ['🪑','La présence d’or','Il a fait du lundi soir son domicile.','Michael','16 lundis sur 17. Le lundi soir a son meuble.'],
  ['⏳','L’abonné du banc','La patience faite homme.','Thomas D','6 soirs à attendre un désistement. Et toujours disponible.'],
@@ -13555,8 +13555,6 @@ var T = [
     if(e.key==='ArrowRight') go(1);
     if(e.key==='ArrowLeft') go(-1);
   }, true);
-  /* Arrivée directe sur le hors-série : la cérémonie passe devant, « Passer » est là pour sauter. */
-  if(document.getElementById('hs').classList.contains('on')) open();
 })();
 </script>
 <!-- CEREMONIE:fin -->
