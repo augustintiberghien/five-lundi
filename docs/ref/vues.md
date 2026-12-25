@@ -189,8 +189,8 @@ Dernier chapitre « Avant de partir » : photo « ma mi-saison » (Edge Function
 visible des seuls joueurs connectés et cachée tant qu'elle est vide, retrait par son auteur ou l'admin), rappel d'activation des notifications, et demande d'une meilleure photo de profil au seul
 joueur connecté dont la photo fait moins de 200 px de large.
 La cérémonie (`<!-- CEREMONIE -->`, fenêtre `#cer`) : stories à toucher (12 trophées puis le trophée personnel et
-sa carte à partager), jouée devant le hors-série à chaque arrivée directe (« Passer » la saute), et rejouable
-par le bouton « La cérémonie des trophées ». Textes validés par l'utilisateur.
+sa carte à partager), jamais lancée toute seule : elle s'ouvre par le bouton « La cérémonie des trophées »
+(choix de l'utilisateur ; « Passer » la ferme). Textes validés par l'utilisateur.
 C'est une page du site (`#view-hs`), pas une fenêtre : l'en-tête, les dates et les onglets restent, sans
 rien de sélectionné ; une date, un onglet, le badge du lien perso ou une autre ancre la quitte (`html.hs-page`, `.hs-off`).
 Sur téléphone : la barre montre le chapitre en cours et la progression. La carte du trophée personnel s'ouvre par un
