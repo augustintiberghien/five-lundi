@@ -2042,7 +2042,7 @@ html.hs-page .nav-row .tab.active{background:none;color:rgba(255,255,255,.82);bo
 <script>
 (function(){
   var h = location.hash, t = Date.now();
-  if(h !== '#horsserie' && (h || t < Date.UTC(2026,11,23,23) || t >= Date.UTC(2027,0,1,23))) return;
+  if(h.indexOf('#horsserie') !== 0 && (h || t < Date.UTC(2026,11,23,23) || t >= Date.UTC(2027,0,1,23))) return;
   document.documentElement.classList.add('hs-early');
   setTimeout(function(){ document.documentElement.classList.remove('hs-early'); }, 8000);
 })();
@@ -12726,6 +12726,15 @@ span.hs-av{font:700 1.1rem/44px 'Saira Condensed',sans-serif;text-align:center;c
 .hs-tile b{display:block;font:700 1.75rem 'Saira Condensed',sans-serif;color:#FFE49B}
 .hs-tile span{display:block;font:600 .72rem/1.2 'Saira Condensed',sans-serif;text-transform:uppercase;color:rgba(255,255,255,.65)}
 .hs-card{background:#0b1f15;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:.85rem;margin:.6rem 0}
+.hs-pr{display:flex;align-items:center;gap:.7rem;margin:.8rem 0}
+.hs-pr>div{flex:1;min-width:0}
+.hs-pr-l{display:flex;justify-content:space-between;align-items:baseline;font:700 1.05rem 'Playfair Display',serif}
+.hs-pr-l span{font:700 .85rem 'Saira Condensed',sans-serif;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.hs-pr.top .hs-pr-l span{color:#FFE49B}
+.hs-pr-b{height:7px;border-radius:4px;background:rgba(255,255,255,.08);margin:.25rem 0;overflow:hidden}
+.hs-pr-b i{display:block;height:100%;background:rgba(255,255,255,.4)}
+.hs-pr.top .hs-pr-b i{background:#FFE49B}
+.hs-pr:not(.top) .hs-av{border-color:rgba(255,255,255,.3)}
 .hs-row{display:flex;align-items:center;gap:.7rem}
 .hs-n{font:900 1.2rem 'Playfair Display',serif}
 .hs-m{font:600 .82rem 'Saira Condensed',sans-serif;text-transform:uppercase;color:rgba(255,255,255,.65);letter-spacing:.03em}
@@ -12781,7 +12790,6 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
 .hs-lien{display:block;margin:-1.4rem auto 1.6rem;min-height:44px;background:none;border:0;color:#FFE49B;font:700 .95rem 'Saira Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .hs-carte{margin:3rem 0 0;padding:1.8rem 1.1rem;text-align:center;border:2px solid #FFE49B;border-radius:18px;background:radial-gradient(120% 90% at 50% 0,#1a5c37,#0b1f15 65%)}
 .hs-carte .hs-send{background:#FFE49B}
-.hs-lien-pronos{margin:0 auto}
 .hs-w .hs-bar{gap:.5rem}
 .hs-w .hs-bar button{min-height:44px;flex:none;touch-action:manipulation}
 #hs-chap{flex:1;min-width:0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:.08em}
@@ -12837,7 +12845,7 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
   var FROM = new Date(2026,11,24), HOME_END = new Date(2027,0,2);
   /* L'invité de ces deux soirs était Samba, avant son entrée sous son nom. */
   var GUEST = {s20:1, s26:1};
-  var votes = null, built = false, pick = '', etat = null, Q = [], modif = false;
+  var votes = null, built = false, pick = '';
 
   function real(sid, n){ return (GUEST[sid] && n === 'Invité') ? 'Samba' : n; }
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -13134,36 +13142,33 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     return h;
   }
 
-  function saved(){ try { return JSON.parse(localStorage.getItem('hs_pronos') || '{}') || {}; } catch(e){ return {}; } }
+  /* Pronos clos le 1er janvier 2027 : réponses figées ici (ordre : Ballon d’Or, premier titre,
+     série de 5, victoires bleues). */
+  var PRONOS = {
+    Cyril:['Spy','Gugu','Michael','8 et plus'], Dylan:['Johann','Michael','Gugu','4 à 7'],
+    Flo:['Johann','Flo','Michael','0 à 3'], Gugu:['Spy','Michael','Dylan','8 et plus'],
+    Johann:['Johann','Théo','Michael','4 à 7'], Michael:['Samba','Gugu','Dylan','4 à 7'],
+    Spy:['Johann','Alex','Jack','0 à 3'], 'Théo':['Jack','Théo','Michael','0 à 3']};
+  var PQ = [
+    ['Ballon d’Or de la saison','Johann rafle la moitié des voix, dont la sienne. La confiance, ça ne se commente pas.'],
+    ['Prochain premier titre','Égalité à trois. Michael voit Gugu, Gugu voit Michael : on appelle ça un renvoi d’ascenseur. Flo et Théo, eux, ont voté pour eux-mêmes.'],
+    ['Première série de 5 en 2027','La moitié du jury mise sur Michael, qui a préféré miser sur Dylan.'],
+    ['Victoires bleues d’ici juin','Trois pessimistes, trois prudents, deux illuminés. Les Bleus apprécieront.']];
   function results(){
-    var rows = etat.rows || [];
-    if(!rows.length) return P_('Les pronos sont clos. Personne n’a osé.');
-    return P_('Les pronos sont clos : <b>'+rows.length+'</b> déposés. Rendez-vous en juin pour les comptes.')
-      + Q.map(function(q){
-          var c = {};
-          rows.forEach(function(r){ (c[r[q[0]]] || (c[r[q[0]]] = [])).push(r.player); });
-          return '<div class="hs-card"><div class="hs-m">'+q[1]+'</div>'+Object.keys(c).sort(function(a,b){ return c[b].length-c[a].length; })
-            .map(function(k){ return P_('<b>'+esc(k)+'</b> · '+c[k].length+' ('+c[k].map(esc).join(', ')+')'); }).join('')+'</div>';
-        }).join('');
-  }
-  function loadPronos(){
-    sbRpc('pronos_etat').then(function(e){ if(e && JSON.stringify(e) !== JSON.stringify(etat)){ etat = e; render(); } }).catch(function(){});
-  }
-  function send(){
-    var msg = document.getElementById('hs-p-msg'), who = _myLinked() || pick;
-    if(!who){ msg.textContent = 'Choisis d’abord ton prénom.'; return; }
-    var mem = {}; Q.forEach(function(q){ mem[q[0]] = document.getElementById('hs-p-'+q[0]).value; });
-    if(Q.some(function(q){ return !mem[q[0]]; })){ msg.textContent = 'Réponds aux quatre questions.'; return; }
-    msg.textContent = 'Envoi…';
-    sbRpc('prono_save', {p_player:who, p_mvp:mem.mvp, p_premier:mem.premier, p_serie:mem.serie, p_bleus:mem.bleus}).then(function(){
-      mem.who = who;
-      try { localStorage.setItem('hs_pronos', JSON.stringify(mem)); } catch(e){}
-      msg.textContent = '✓ C’est noté, '+who+'.';
-      modif = false; render();
-      var s = document.getElementById('hs-pronos'); if(s) s.scrollIntoView();
-    }).catch(function(e){
-      msg.textContent = / 40[13]$/.test(e.message) ? 'Ce prénom est protégé : passe par ton lien perso.' : 'Envoi impossible pour le moment. Réessaie plus tard.';
-    });
+    var qui = Object.keys(PRONOS);
+    return PQ.map(function(q, i){
+      var c = {};
+      qui.forEach(function(n){ var k = PRONOS[n][i]; (c[k] || (c[k] = [])).push(n); });
+      var l = Object.keys(c).sort(function(a,b){ return c[b].length-c[a].length; }), max = c[l[0]].length;
+      return '<div class="hs-card"><div class="hs-k">'+q[0]+'</div>'
+        + l.map(function(k){
+            return '<div class="hs-pr'+(c[k].length === max ? ' top' : '')+'">'+(i < 3 ? av(k) : '')
+              + '<div><div class="hs-pr-l"><b>'+k+'</b><span>'+c[k].length+' voix</span></div>'
+              + '<div class="hs-pr-b"><i style="width:'+Math.round(c[k].length/qui.length*100)+'%"></i></div>'
+              + '<div class="hs-m">'+c[k].join(' · ')+'</div></div></div>';
+          }).join('')
+        + P_(q[1])+'</div>';
+    }).join('');
   }
 
   function render(){
@@ -13272,20 +13277,6 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     add('vestiaire','Paroles de joueurs','Le mur du vestiaire',
       '<div class="hs-mur">'+WA.concat(votesDits).map(note).join('')+'</div>');
 
-    var opts = function(l, v){ return l.map(function(o){ var t = o.n || o; return '<option'+(t===v?' selected':'')+'>'+t+'</option>'; }).join(''); };
-    var none = '<option value="">Choisis…</option>';
-    var list = by(function(o){ return o.m; }).filter(function(o){ return o.m>=3; }), me = _myLinked() || pick, mem = saved();
-    var names = Object.keys(BUL).filter(function(n){ return P[n]; }).sort();
-    Q = [['mvp','Ballon d’Or de la saison',list],['premier','Prochain premier titre',list.filter(function(o){ return !o.titres; })],['serie','Première série de 5 en 2027',list],['bleus','Combien de victoires bleues d’ici juin ?',['0 à 3','4 à 7','8 et plus']]];
-    var form = (_myLinked() ? '' : '<label class="hs-m" for="hs-p-who">Ton prénom</label><select class="hs-sel" id="hs-p-who"><option value="">Choisis ton prénom…</option>'+opts(names, me)+'</select>')
-      + Q.map(function(q){ return '<label class="hs-m" for="hs-p-'+q[0]+'">'+q[1]+'</label><select class="hs-sel" id="hs-p-'+q[0]+'">'+none+opts(q[2], mem[q[0]])+'</select>'; }).join('')
-      + '<button type="button" class="hs-send" id="hs-send">Valider mes pronos</button><p class="hs-p" id="hs-p-msg" role="status"></p>';
-    /* Pronos déjà envoyés depuis cet appareil : on les rappelle à la place du formulaire. */
-    if(!modif && (!mem.who || mem.who === me) && Q.every(function(q){ return mem[q[0]]; })){
-      form = '<div class="hs-card"><div class="hs-k">✓ C’est noté'+(me ? ', '+esc(me) : '')+'</div>'
-        + Q.map(function(q){ return '<p class="hs-p"><span class="hs-m">'+q[1]+'</span><br><b>'+esc(mem[q[0]])+'</b></p>'; }).join('')
-        + P_('Résultats le 4 janvier au coup d’envoi.')+'<button type="button" class="hs-lien hs-lien-pronos" data-pronos>Modifier mes pronos</button></div>';
-    }
     add('fin','La plume du reporter','Le mot de la fin',
       P_('Voilà, le dossier est presque refermé. Dix-sept lundis, des bulletins sévères mais justes, et pas une seule réclamation recevable. Le service client, saisi par Hugo, étudiera les autres à la rentrée.')
       + P_('La rédaction part en vacances avec quelques affaires non classées. Khalid n’a toujours pas fait la paix avec le poteau de droite. Cyril cherchait un short, on lui proposait un slip. Jack n’a pas fini de se battre avec l’A86. Ibrahima pensait qu’il était blanc. Et Rémi continue d’appeler sa bière une préparation physique, ce que la science, prudente, refuse de commenter.')
@@ -13297,13 +13288,12 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
       + P_('Un soir, on ne sait pas encore lequel, chacun jouera son dernier five sans le savoir. Il aura l’air d’un lundi ordinaire, sauf qu’il ne le sera pas. C’est pour ça qu’il faut venir à tous les prochains (le banc, ça marche aussi).')
       + P_('D’ici là, on se retrouve le 4 janvier, qu’on ait 46 ans et des épaules en béton ou 23 ans et une finition en acier.')
       + P_('<i>Le reporter du Vestiaire, qui pose enfin son stylo.</i>'));
-    add('pronos','Rendez-vous le 4 janvier','La suite, et tes pronos',
+    add('pronos','Les jeux sont faits','La suite, et les pronos',
       P_('<b>La course au Ballon d’Or</b> reste ouverte : '+voix[1].n+' ('+voix[1].voix+' voix) et '+voix[2].n+' ('+voix[2].voix+') sont en embuscade.')
       + P_('<b>Premier titre de la saison :</b> Michael, Gugu, Alex, Théo et Flo ont déjà récolté des voix. Il ne leur manque qu’un soir.')
       + P_('<b>Les Bleus</b> ont gagné le dernier. Déclic ou accident ?')
-      + (etat && etat.clos ? results()
-        : P_('Modifiables jusqu’au <b>lundi 4 janvier, 21h30</b>. Personne ne voit ceux des autres avant.'+(etat && etat.total ? ' Déjà déposés : <b>'+etat.total+'</b>.' : ''))+form)
-      );
+      + P_('<b>Huit pronostiqueurs</b> ont rendu leur copie. Rendez-vous en juin pour les comptes, captures d’écran à l’appui.')
+      + results());
     add('photos','En images','Les photos de l’équipe','<div id="hs-galerie"></div>');
     add('avant','Avant de partir','Trois petites choses', outro()
       + '<div class="hs-carte"><div class="hs-k">Avant de refermer</div><h3 class="hs-h">Emporte ton trophée</h3>'
@@ -13338,12 +13328,11 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     box.classList.add('on');
     if(!built){ render(); built = true; }
     window.scrollTo(0,0);
-    loadPronos();
     sbGetAllVotes().then(function(v){ if(v.length && JSON.stringify(v) !== JSON.stringify(votes)){ votes = v; render(); } });
   }
   function close(){
     document.getElementById('hs').classList.remove('on'); root.classList.remove('hs-page','hs-early');
-    if(location.hash === '#horsserie') history.replaceState(null,'',location.pathname+location.search);
+    if(location.hash.indexOf('#horsserie') === 0) history.replaceState(null,'',location.pathname+location.search);
   }
   window._openHorsSerie = open;
   var tick = false;
@@ -13360,32 +13349,29 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     document.getElementById('hs-chap').textContent = nom;
   }
   window.addEventListener('scroll', function(){ if(!tick){ tick = true; requestAnimationFrame(progress); } }, {passive:true});
-  var preview = location.hash === '#horsserie';
+  var preview = location.hash.indexOf('#horsserie') === 0;
   window._horsSerieCard = function(){
     if(!preview && _parisNow() < FROM) return '';
     return '<button type="button" class="hs-cov" onclick="_openHorsSerie()"><span class="hs-k">Hors-série · Noël 2026</span><span class="hs-t">La mi‑temps</span>'
-      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins et ta mi-saison rien qu’à toi.</span><span class="hs-go">Ouvrir ▸</span></button>';
+      + '<span class="hs-faces">'+av('Michael')+av('Johann')+av('Gugu')+'</span><span class="hs-s">Le bilan, les bulletins, et les pronos sont tombés.</span><span class="hs-go">Ouvrir ▸</span></button>';
   };
 
   var box = document.getElementById('hs');
   box.addEventListener('click', function(e){
-    var t = e.target.closest('[data-hs],[data-to],#hs-send,[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],[data-notif],[data-pronos],#hs-myprof'); if(!t) return;
+    var t = e.target.closest('[data-hs],[data-to],[data-retirer],[data-zoom],[data-ferme],[data-cer],[data-carte],[data-notif],#hs-myprof'); if(!t) return;
     e.preventDefault();
     if(t.dataset.zoom) return zoom(t);
     if(t.hasAttribute('data-ferme')){ if(e.target.tagName !== 'IMG') unzoom(); return; }
     if(t.dataset.retirer) unzoom();
     if(t.hasAttribute('data-cer')) return _openCeremonie();
     if(t.hasAttribute('data-carte')) return _openCarte();
-    if(t.id === 'hs-send') return send();
     if(t.dataset.retirer) return removePhoto(t.dataset.retirer);
     if(t.hasAttribute('data-notif')) return openPushModal('hors-serie');
-    if(t.hasAttribute('data-pronos')){ modif = true; return render(); }
     if(t.id === 'hs-myprof'){ close(); return _openMyProfile(); }
     document.getElementById('hs-'+(t.dataset.to || 'toc')).scrollIntoView({block:'start'});
   });
   box.addEventListener('change', function(e){
     if(e.target.id === 'hs-ph') return sendPhoto(e.target);
-    if(e.target.id === 'hs-p-who') pick = e.target.value;
     if(e.target.id === 'hs-who'){ pick = e.target.value; document.getElementById('hs-mine').innerHTML = mine(compute()); }
   });
   /* Un onglet ou le badge du lien perso : on quitte la page (en capture, avant que la vue demandée s'affiche). */
@@ -13393,12 +13379,24 @@ html.hs-page .fa-toast.show{transform:translate(-50%,0)}
     if(box.classList.contains('on') && e.target.closest('#tabs .tab, #link-badge')) close();
   }, true);
 
+  /* #horsserie-pronos (lien partagé sur WhatsApp) : droit aux résultats. */
+  function versPronos(){
+    if(location.hash !== '#horsserie-pronos') return;
+    /* La page grandit en chargeant (votes, photos) : on revise la position, sauf si le lecteur a pris la main. */
+    var libre = true, stop = function(){ libre = false; };
+    ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ window.addEventListener(e, stop, {once:true, passive:true}); });
+    [300,1200,2500,4500,7000].forEach(function(d){
+      setTimeout(function(){ var s = document.getElementById('hs-pronos'); if(libre && s) s.scrollIntoView(); }, d);
+    });
+  }
+
   /* Du 24 décembre au 1er janvier, on arrive directement dessus. Une adresse qui vise
      autre chose (soirée, onglet) passe avant : on ne gêne ni inscription ni vote. */
   var now = _parisNow();
   if(preview || (!location.hash && now >= FROM && now < HOME_END)) open();
   else root.classList.remove('hs-early');
-  window.addEventListener('hashchange', function(){ if(location.hash === '#horsserie') open(); else if(location.hash) close(); });
+  versPronos();
+  window.addEventListener('hashchange', function(){ if(location.hash.indexOf('#horsserie') === 0) { open(); versPronos(); } else if(location.hash) close(); });
 })();
 </script>
 <!-- HORS-SERIE:fin -->

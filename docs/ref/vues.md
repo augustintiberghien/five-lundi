@@ -181,9 +181,9 @@ automatiques. Toute nouvelle bulle : l'appeler juste après `appendChild`.
 Bloc `<!-- HORS-SERIE:debut -->…fin` en fin d'`index.html` : fenêtre `#hs`, figée sur s18 → s34, chiffres
 recalculés depuis `SESSIONS` et les votes (les soirs s20 et s26, « Invité » = Samba). Du 24 décembre 2026 au 1er janvier 2027, une visite sans ancre
 arrive directement dessus (fermer mène à la Presse) ; couverture à la une de la Presse (`_horsSerieCard`) dès le 24 ;
-ancre `#horsserie`. Pronos : table
-`pronos`, fonctions `prono_save` / `pronos_etat` (`20261224_pronos.sql`, à appliquer par `push-setup.yml`, champ
-`migration_file`), clôture et publication des réponses le 4 janvier 2027 à 21h30.
+ancre `#horsserie` (`#horsserie-pronos` : droit aux résultats). Pronos : **clos le 1er janvier 2027** (avancé par
+l'organisateur), huit réponses figées dans `PRONOS` (`index.html`) ; table `pronos` et `pronos_etat` restent en base
+(`20261224_pronos.sql`). À confronter aux faits en juin.
 Dernier chapitre « Avant de partir » : photo « ma mi-saison » (Edge Function `season-photo`, espace privé
 `souvenirs`, `20261224_souvenirs.sql` ; une seule photo par joueur avec lien perso (la supprimer avant d'en déposer une autre), galerie « Les photos de l'équipe »
 visible des seuls joueurs connectés et cachée tant qu'elle est vide, retrait par son auteur ou l'admin), rappel d'activation des notifications, et demande d'une meilleure photo de profil au seul
