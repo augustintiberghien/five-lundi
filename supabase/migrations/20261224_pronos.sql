@@ -1,7 +1,7 @@
 -- Pronos du hors-série de la mi-saison 26-27 (décembre 2026).
 --
--- Un prono par joueur, modifiable jusqu'au lundi 4 janvier 2027 à 21h30 (heure de Paris).
--- La table est illisible et inmodifiable avec la clé anon : tout passe par les deux
+-- Un prono par joueur. Clos le 2027-01-01 17:51 (heure de Paris), avancé à la demande de l'organisateur
+-- (prévu au départ le 4 janvier). La table est illisible et inmodifiable avec la clé anon : tout passe par les deux
 -- fonctions ci-dessous. Avant la clôture on n'obtient que le nombre de pronos déposés,
 -- après la clôture la liste complète. Un prénom protégé par son lien perso ne peut être
 -- utilisé qu'avec ce lien (_assert_can_act_as, migration 20261212).
@@ -28,7 +28,7 @@ DECLARE
   v_names TEXT[] := ARRAY['Alex','Cyril','Dylan','Edouard','Flo','Gugu','Henri','Hugo','Ibrahima','Jack',
                           'Johann','Khalid','Landry','Michael','Quentin','Rémi','Samba','Spy','Théo','Thomas D'];
 BEGIN
-  IF now() >= TIMESTAMP '2027-01-04 21:30' AT TIME ZONE 'Europe/Paris' THEN
+  IF now() >= TIMESTAMP '2027-01-01 17:51' AT TIME ZONE 'Europe/Paris' THEN
     RAISE EXCEPTION 'pronos_clos';
   END IF;
   IF NOT COALESCE(p_player = ANY(v_names) AND p_mvp = ANY(v_names)
@@ -48,8 +48,8 @@ CREATE OR REPLACE FUNCTION pronos_etat() RETURNS JSON
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, extensions AS $$
   SELECT json_build_object(
     'total', count(*),
-    'clos', now() >= TIMESTAMP '2027-01-04 21:30' AT TIME ZONE 'Europe/Paris',
-    'rows', CASE WHEN now() >= TIMESTAMP '2027-01-04 21:30' AT TIME ZONE 'Europe/Paris'
+    'clos', now() >= TIMESTAMP '2027-01-01 17:51' AT TIME ZONE 'Europe/Paris',
+    'rows', CASE WHEN now() >= TIMESTAMP '2027-01-01 17:51' AT TIME ZONE 'Europe/Paris'
                  THEN json_agg(json_build_object('player', player, 'mvp', mvp, 'premier', premier,
                                                  'serie', serie, 'bleus', bleus) ORDER BY player) END)
   FROM pronos WHERE season = '26-27'
