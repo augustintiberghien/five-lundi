@@ -48,6 +48,10 @@ Chaque niveau n'agit que dans ce que le précédent laisse :
    - Mobilité = `_playerMob(n)` = Vit + End (12 si inconnu), totale par équipe.
    - `pen` : +50 si les deux meilleurs gardiens (`CRITERIA[n][6]`) jouent ensemble ; +2 par équipe sans
      joueur > 6 en Gardien.
+5. **Gugu et Spy ensemble quand l'équilibre le permet** (règle du groupe, 2 janvier 2027, `SOFT_TOGETHER`) :
+   préférence appliquée après les niveaux 1 à 4. La compo réunie remplace la normale si ΔNote ≤ minimum + 1,
+   ΔSM ≤ max(4, ΔSM normal), ΔMob ≤ max(4, ΔMob normal) et les deux meilleurs restent séparés (s'ils
+   l'étaient). Les deux meilleurs gardiens réunis : permis, pénalisé au tri. `together` du créneau prime.
 
 Repères (300 tirages) : top-2 ensemble ~0, gardiens ensemble ~11 %, ΔNote 0,26–0,29, ΔSM ~3, ΔMob 3–4,7. Le
 poids 10 de la mobilité est le meilleur compromis mesuré ; seuil individuel et filtre de mobilité écartés.

@@ -5260,6 +5260,12 @@ function _halfHash(names) {
   return h >>> 0;
 }
 
+/* Regle du groupe (2 janvier 2027) : Gugu et Spy jouent ensemble quand l'equilibre le permet.
+   Preference et non contrainte (`slot.together`) : la compo reunie n'est retenue que si son ecart
+   de notes reste a 1 point du minimum, et ses ecarts de SM et de mobilite a 4 au plus (ou pas
+   au-dela de ceux de la compo normale). Deux gardiens reunis reste permis, mais penalise au tri. */
+var SOFT_TOGETHER = [['Gugu','Spy']];
+
 function _genBalancedTeams(names10, together) {
   // Pre-compute top-2 by adjusted note (à séparer si possible)
   /* Les deux meilleurs joueurs (note ajustee, egalites par ordre alphabetique : le resultat ne
@@ -5371,6 +5377,26 @@ function _genBalancedTeams(names10, together) {
     var wider = _pickAt(1);
     if (wider.dSM <= 4) best = wider;
   }
+
+  /* Paires preferees (SOFT_TOGETHER), appliquees apres le choix normal, qui sert de reference. */
+  var ref = best, kept = [];
+  SOFT_TOGETHER.forEach(function(g){
+    if (!g.every(function(n){ return names10.indexOf(n) !== -1; })) return;
+    var pairs = kept.concat([g]);
+    var ok = allCombos.filter(function(c){
+      return pairs.every(function(p){
+               return p.every(function(n){ return (c.teamA.indexOf(n) !== -1) === (c.teamA.indexOf(p[0]) !== -1); });
+             })
+        && c.dN <= minDN + 1
+        && c.dSM <= Math.max(4, ref.dSM)
+        && c.dMob <= Math.max(4, ref.dMob)
+        && (isTopSplit(c) || !isTopSplit(ref));
+    });
+    if (!ok.length) return;
+    ok.sort(function(a, b){ return _score(a) - _score(b) || a.dN - b.dN; });
+    best = ok[0];
+    kept = pairs;
+  });
 
   /* Orientation des couleurs. Sans arbitrage explicite, c'est l'énumération qui tranchait :
      chaque split apparaît deux fois dans allCombos (une moitié, puis son complément), les
