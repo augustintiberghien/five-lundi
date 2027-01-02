@@ -6662,7 +6662,7 @@ var _PUSH_KINDS = [
   {keys: ['to_bench'], label: 'Tu repasses sur le banc', desc: 'Le titulaire que tu remplaçais revient.'},
   {keys: ['recompo'],  label: 'Compo modifiée', desc: 'Retouchée à la main : vérifie ta couleur.'},
   {keys: ['complet'],  label: 'Tout le monde a confirmé', desc: 'Les dix titulaires ont coché ✅ : c\'est calé.'},
-  {keys: ['relance'],  label: 'Relance du vendredi 9h', desc: 'Titulaire sans réponse sur la feuille de match.'},
+  {keys: ['relance'],  label: 'Relances vendredi et samedi', desc: 'Titulaire sans réponse sur la feuille de match.'},
   {keys: ['manque'],   label: 'Il manque un joueur', desc: 'Une seule fois par lundi, à tout le groupe.'},
   {keys: ['echauffe'], label: 'Échauffement', desc: '20h30 : « tu joues dans 1h ».'},
   {g: 'Après le match', keys: ['vote', 'vote_rappel'], label: 'Vote homme du match', desc: 'À l\'ouverture, puis rappel le lendemain midi.'},
@@ -6871,7 +6871,7 @@ function _pushConfirmLine(elId, sessionId, name, kind) {
   el.style.display = on ? '' : 'none';
 }
 /* Sous le bouton WhatsApp « Relancer » : qui reçoit déjà la relance automatique du
-   vendredi 9h. Le bouton reste — il touche tout le monde, et vaut après vendredi. */
+   vendredi 9h et du samedi 18h. Le bouton reste — il touche tout le monde, et vaut après vendredi. */
 function _pushNudgeNote(sid, names) {
   var slot = /^ins_/.test(sid || '') && INSCRIPTION_SLOTS.find(function(x) { return x.id === sid; });
   if (!slot || slot.tournament || _slotLocked(slot)) return '';
@@ -6879,7 +6879,7 @@ function _pushNudgeNote(sid, names) {
   if (!r.length) return '';
   var who = (r.length > 1 && r.length === names.length) ? 'Tous' : r.join(', ');
   return '<div style="font-family:Saira,sans-serif;font-size:.65rem;color:rgba(134,239,172,.85);margin:-.3rem 0 .6rem;text-align:center">🔔 '
-    + who + (r.length === 1 ? ' reçoit' : ' reçoivent') + ' aussi la relance automatique du vendredi 9h</div>';
+    + who + (r.length === 1 ? ' reçoit' : ' reçoivent') + ' aussi la relance automatique (vendredi 9h, samedi 18h)</div>';
 }
 function _pushIsOn() {
   try { return !!localStorage.getItem('push_on') && _pushSupported() && Notification.permission === 'granted' && !!_myLinked(); }

@@ -26,7 +26,7 @@
 | `recompo` | même `roster_key`, équipes changées (`push_recompo`, geste manuel) | titulaires : « Vérifie ta couleur… » ; `ref` = `_compo_sig`, positions seules ignorées ; **10 min de délai** (21h28 au plus tard le jour J) : plusieurs retouches de suite = un seul message, la dernière compo |
 | `manque` | créneau **avec compo** qui tombe sous 10 (absence, désinscription) | tout le monde, une fois par créneau, jamais l'auteur ni les absents, pas après 21h30 le jour J |
 | `complet` | les dix titulaires ont tous ✅ (`push_confirm_presence`, ou `push_complete_roster` quand un remplaçant déjà ✅ entre) | les dix, jamais le banc ni l'auteur du dernier ✅ ; une fois par créneau et par joueur, 2 min de délai, rien après 21h30 |
-| `relance` | `push_friday_nudge()`, vendredi 9h Paris (`0 7,8 * * 5` UTC) | titulaires des 6 jours à venir sans aucune réponse (❓ compte) ; `push_friday_nudge(true)` pour tester |
+| `relance` | `push_friday_nudge()`, vendredi 9h (`0 7,8 * * 5` UTC) et samedi 18h (`0 16,17 * * 6`) Paris | titulaires des 6 jours à venir sans aucune réponse (❓ compte) ; `push_friday_nudge(true)` pour tester |
 | `echauffe` | `push_tick()` (toutes les 5 min), 20h30 | titulaires disponibles du jour ; « Coup d'envoi à 21h30 » après 20h45 |
 | `vote` | vote réellement ouvert (session présente et 22h30 passées ; lock après minuit → 8h) | joueurs sauf `Invité` et votants |
 | `vote_rappel` | lendemain midi, moins de 10 votes | non-votants |
@@ -53,8 +53,8 @@ ces formats sans lui. Premier passage = initialisation muette (`push_watch_seen`
   fausses (« Edouard reçoit déjà les notifs… · pour de vrai », vrai abonné tiré de `push_reachable`, une fois par
   jour, `push_toast_day`), qui prend la place d'une fausse.
 - WhatsApp reste pour tout le monde ; les confirmations ajoutent « 🔔 Jack sera aussi prévenu »
-  (`_pushConfirmLine`), la feuille de match un 🔔 après les joignables, la relance « reçoit aussi la relance du
-  vendredi 9h » (`_pushNudgeNote`).
+  (`_pushConfirmLine`), la feuille de match un 🔔 après les joignables, la relance « reçoit aussi la relance
+  automatique » (`_pushNudgeNote`).
 - `sw.js` affiche `{title, body, url, tag}` ; clic → la session (`#ins_dec_21`) ou l'onglet déjà ouvert.
 
 ## iPhone
@@ -77,7 +77,7 @@ dépendance** (pour ne pas bloquer `deploy-functions.yml`). Ne jamais relayer le
 
 ## Mise en place et diagnostic
 - Workflow **« Notifications push · mise en place »** (`push-setup.yml`, champ `migration_file`) : applique une
-  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`, `20261221_push_recompo_delay.sql`, `20261221_push_annule.sql`), crée les clés VAPID
+  migration (`20261213_push.sql`, `…_phase2`, `…_phase3`, `20261218_push_funnel.sql`, `20261218_push_complet.sql`, `20261221_push_recompo_delay.sql`, `20261221_push_annule.sql`, `20270102_push_relance_samedi.sql`), crée les clés VAPID
   **seulement si elles n'existent pas** (en changer désabonne tout le monde), vérifie la clé publique servie.
   Migration en échec : la coller dans l'éditeur SQL.
 - `select kind, name, status, detail, send_after from push_outbox order by id desc limit 20;` — `stale` (plus vrai
